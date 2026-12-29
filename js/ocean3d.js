@@ -55,7 +55,7 @@ if (!canvas) {
     : 0;
   let targetScrollDepth = scrollDepth;
   let heroProgress = 0;
-  let lockedScale = Math.min(window.devicePixelRatio || 1, 1) * 0.70;
+  let lockedScale = Math.min(window.devicePixelRatio || 1, 1.0);
 
   /* Pre-allocated reusable objects (zero per-frame allocations) */
   const mouseTarget = new THREE.Vector2(0, 0);
@@ -85,7 +85,7 @@ if (!canvas) {
 
   function applyLockedSize() {
     if (!renderer || !camera) return;
-    lockedScale = Math.min(window.devicePixelRatio || 1, 1) * 0.70;
+    lockedScale = Math.min(window.devicePixelRatio || 1, 1.0);
     const w = Math.max(window.innerWidth, 1);
     const h = Math.max(window.innerHeight, 1);
 
