@@ -1,80 +1,146 @@
 /**
- * Israel Batista Portfolio — State Machine, Accessibility & Optional Audio
- * States: INTRO_TRAILER -> TITLE_INTRO -> TITLE_IDLE -> PORTFOLIO_OPEN
- * Classic script (IIFE) for 100% compatibility with file:// and GitHub Pages.
+ * Israel Batista — Single-Page Underwater Portfolio Controller
+ * Features:
+ *  - Seamless Title Screen -> Enter / PRESS START smooth dive to #hire-me
+ *  - Bilingual EN / ES switcher (default EN) + dynamic single primary CV download button
+ *  - 3-Tab Verified SVG Metrics & 24-Month Histogram (OPSEC-safe)
+ *  - Ultra-light Interactive SVG Footprint Map (DO: SDO/SCB + US + "Choose Next Pin")
+ *  - Scalable Data-Driven Project Grid & Category Filter (reads js/data.js)
+ *  - Optional Web Audio tones (muted by default)
  */
 (function () {
   'use strict';
 
-  /* ========================================================================
-     CONFIGURATION FLAGS
-     ======================================================================== */
-  const ENABLE_INTRO_TRAILER = false; // Phase 2 hook for 3-act Sapphire-inspired intro
-  const CONTACT_EMAIL = 'batistaquo@gmail.com'; // Public contact email (opens mailto + copies to clipboard)
+  const DATA = window.PORTFOLIO_DATA;
+  if (!DATA) return;
 
   /* ========================================================================
-     CONSTANTS & STATE
+     STATE & DOM REFERENCES
      ======================================================================== */
-  const STATES = {
-    INTRO_TRAILER: 'INTRO_TRAILER',
-    TITLE_INTRO: 'TITLE_INTRO',
-    TITLE_IDLE: 'TITLE_IDLE',
-    PORTFOLIO_OPEN: 'PORTFOLIO_OPEN'
-  };
+  let lang = 'en';
+  try {
+    const saved = window.localStorage.getItem('ib_portfolio_lang');
+    if (saved === 'es' || saved === 'en') lang = saved;
+  } catch (e) {}
 
-  const SECTION_IDS = ['work', 'story', 'hire'];
-  const DEFAULT_MAIL_SUBJECT = 'Cybersecurity Role — Israel Batista';
-
-  let currentState = STATES.TITLE_INTRO;
-  let activeSection = 'work';
-  let introTimers = [];
-  let flashTimer = null;
+  let activeChart = 'throughput';
+  let activeLocation = 'sdo';
+  let activeFilter = 'all';
+  let nextPinSelected = false;
   let audioCtx = null;
   let audioEnabled = false;
 
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   let isReducedMotion = reducedMotionQuery.matches;
 
-  /* ========================================================================
-     DOM REFERENCES
-     ======================================================================== */
-  const body = document.body;
-  const flashEl = document.getElementById('gba-flash');
-  const introTrailerSlot = document.getElementById('intro-trailer-slot');
-  const skipIntroBtn = document.getElementById('skip-intro-btn');
-  const titleStage = document.getElementById('title-stage');
-  const backCanvas = document.getElementById('bubbles-back');
-  const frontCanvas = document.getElementById('bubbles-front');
+  const oceanPulse = document.getElementById('ocean-pulse');
+  const topScrollVeil = document.getElementById('top-scroll-veil');
+  const surfaceNav = document.getElementById('surfaceNav');
   const pressStartBtn = document.getElementById('press-start-btn');
-  const quickHireBtn = document.getElementById('quick-hire-btn');
-  const portfolioShell = document.getElementById('portfolio-shell');
-  const backToTitleBtn = document.getElementById('back-to-title-btn');
-  const backToTitleMobileBtn = document.getElementById('back-to-title-mobile-btn');
+  const bubbleShockwave = document.getElementById('bubble-shockwave');
+  const bubbleBurstLayer = document.getElementById('bubble-burst-layer');
+  const heroStage = document.getElementById('hero-stage');
+
+  /* Pooled one-shot bubble burst state */
+  const BURST_COUNT = 18;
+  let burstDroplets = null;
+  let isBubblePopping = false;
+  let bubbleRestoreTimer = null;
+
+  /* Cached zero-reflow top-edge alpha fade arrays */
+  let fadeEls = [];
+  let fadeMetric = new Float32Array(0);
+  let fadeIsBottom = new Uint8Array(0);
+  let fadeState = new Uint8Array(0);
+  let fadeResizeTimer = null;
+
+  const langToggleBtn = document.getElementById('langToggle');
+  const ecoToggleBtn = document.getElementById('ecoToggle');
+  const audioToggleBtn = document.getElementById('audioToggle');
+  const mobileToggle = document.getElementById('mobileToggle');
+  const mobileDrawer = document.getElementById('mobileDrawer');
+
+  let ecoMode = false;
+  try {
+    ecoMode = window.localStorage.getItem('ib_portfolio_eco') === '1';
+  } catch (e) {}
+
+  const hudCvBtn = document.getElementById('hud-cv-btn');
+  const hudCvLabel = document.getElementById('hud-cv-label');
+  const primaryCvBtn = document.getElementById('primary-cv-btn');
+  const primaryCvLabel = document.getElementById('primary-cv-label');
+  const primaryCvSub = document.getElementById('primary-cv-sub');
+
   const directEmailBtn = document.getElementById('direct-email-btn');
-  const directEmailSub = document.getElementById('direct-email-sub');
   const emailCopyStatus = document.getElementById('email-copy-status');
+  const nextPinBanner = document.getElementById('next-pin-banner');
 
-  const audioButtons = [
-    document.getElementById('audio-toggle-btn'),
-    document.getElementById('portfolio-audio-btn'),
-    document.getElementById('portfolio-audio-desktop-btn')
-  ].filter(Boolean);
+  const kpiGrid = document.getElementById('kpi-grid');
+  const chartTabs = Array.prototype.slice.call(document.querySelectorAll('[data-chart-tab]'));
+  const chartStage = document.getElementById('chart-stage');
+  const chartTooltip = document.getElementById('chart-tooltip');
 
-  const tabButtons = Array.prototype.slice.call(document.querySelectorAll('[role="tab"][data-section]'));
-  const panels = {
-    work: document.getElementById('panel-work'),
-    story: document.getElementById('panel-story'),
-    hire: document.getElementById('panel-hire')
-  };
+  const mapSvg = document.getElementById('world-footprint-svg');
+  const mapHoverTooltip = document.getElementById('map-hover-tooltip');
+  const mapInfoCard = document.getElementById('map-info-card');
+  const mapQuickPills = Array.prototype.slice.call(document.querySelectorAll('[data-loc-btn]'));
+  const chooseNextPinBtn = document.getElementById('choose-next-pin-btn');
+  let mapPins = [];
+  let selectedNextBlockId = null;
+
+  const filterBtns = Array.prototype.slice.call(document.querySelectorAll('[data-filter]'));
+  const projectsGrid = document.getElementById('projects-grid');
+
+  const hireRolesList = document.getElementById('hire-roles-list');
+  const credsList = document.getElementById('creds-list');
+  const frameworksList = document.getElementById('frameworks-list');
+  const navLinks = Array.prototype.slice.call(document.querySelectorAll('.surface-links a[data-section]'));
 
   /* ========================================================================
-     OPTIONAL SUBTLE UI AUDIO (Muted by default; explicit user unlock only)
+     UTILITIES
+     ======================================================================== */
+  function getDict() {
+    return DATA.i18n[lang] || DATA.i18n.en;
+  }
+
+  function getNested(obj, path) {
+    return path.split('.').reduce(function (acc, key) {
+      return acc && acc[key] !== undefined ? acc[key] : undefined;
+    }, obj);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function triggerPulse() {
+    if (!oceanPulse || isReducedMotion) return;
+    oceanPulse.classList.remove('is-active');
+    void oceanPulse.offsetWidth;
+    oceanPulse.classList.add('is-active');
+  }
+
+  function diveToSection(sectionId) {
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+    triggerPulse();
+    playTone(392.0, 587.33, 0.16, 0.032);
+    target.scrollIntoView({ behavior: isReducedMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  /* ========================================================================
+     OPTIONAL SUBTLE UI AUDIO (Muted by default)
      ======================================================================== */
   function ensureAudioContext() {
     if (audioCtx) return audioCtx;
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return null;
-    audioCtx = new AudioContextClass();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
     return audioCtx;
   }
 
@@ -82,9 +148,7 @@
     if (!audioEnabled) return;
     const ctx = ensureAudioContext();
     if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(function () {});
-    }
+    if (ctx.state === 'suspended') ctx.resume().catch(function () {});
 
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
@@ -94,9 +158,8 @@
     if (freqEnd && freqEnd !== freqStart) {
       osc.frequency.exponentialRampToValueAtTime(freqEnd, now + durationSec);
     }
-
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(gainPeak || 0.032, now + 0.015);
+    gain.gain.linearRampToValueAtTime(gainPeak || 0.03, now + 0.014);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
     osc.connect(gain);
@@ -105,400 +168,970 @@
     osc.stop(now + durationSec + 0.02);
   }
 
-  function syncAudioButtons() {
-    audioButtons.forEach(function (btn) {
-      btn.setAttribute('aria-pressed', audioEnabled ? 'true' : 'false');
-      btn.setAttribute('aria-label', audioEnabled ? 'Mute interface audio' : 'Unmute interface audio');
-      const label = btn.querySelector('.audio-label');
-      if (label) {
-        label.textContent = audioEnabled ? 'SFX ON' : 'SFX OFF';
-      }
-    });
-  }
-
-  function toggleAudio() {
-    audioEnabled = !audioEnabled;
-    if (audioEnabled) {
-      ensureAudioContext();
-      playTone(523.25, 659.25, 0.14, 0.032);
-    }
-    syncAudioButtons();
-  }
-
   /* ========================================================================
-     TIMERS & FLASH EFFECT
+     BILINGUAL i18n + DYNAMIC SINGLE CV SWITCH
      ======================================================================== */
-  function clearIntroTimers() {
-    while (introTimers.length > 0) {
-      window.clearTimeout(introTimers.pop());
-    }
-  }
+  function applyLanguage() {
+    const dict = getDict();
+    document.documentElement.lang = lang;
+    document.body.setAttribute('data-lang', lang);
 
-  function triggerFlash(durationMs) {
-    if (!flashEl || isReducedMotion) return;
-    if (flashTimer !== null) {
-      window.clearTimeout(flashTimer);
-      flashTimer = null;
-    }
-    flashEl.style.setProperty('--flash-duration', (durationMs || 260) + 'ms');
-    flashEl.classList.remove('is-flashing');
-    // Force reflow to restart animation reliably
-    void flashEl.offsetWidth;
-    flashEl.classList.add('is-flashing');
-    flashTimer = window.setTimeout(function () {
-      flashEl.classList.remove('is-flashing');
-      flashTimer = null;
-    }, (durationMs || 260) + 40);
-  }
-
-  function setState(nextState) {
-    currentState = nextState;
-    body.setAttribute('data-state', nextState);
-  }
-
-  function setIntroStep(step) {
-    body.setAttribute('data-intro-step', String(step));
-  }
-
-  /* ========================================================================
-     STATE MACHINE TRANSITIONS
-     ======================================================================== */
-  function startIntroTrailer() {
-    clearIntroTimers();
-    setState(STATES.INTRO_TRAILER);
-    if (introTrailerSlot) {
-      introTrailerSlot.hidden = false;
-      introTrailerSlot.setAttribute('aria-hidden', 'false');
-    }
-    if (skipIntroBtn) {
-      skipIntroBtn.focus();
-    }
-  }
-
-  function skipIntro() {
-    if (currentState === STATES.INTRO_TRAILER) {
-      if (introTrailerSlot) {
-        introTrailerSlot.hidden = true;
-        introTrailerSlot.setAttribute('aria-hidden', 'true');
-      }
-      enterTitleIdle();
-      return;
-    }
-    if (currentState === STATES.TITLE_INTRO) {
-      enterTitleIdle();
-    }
-  }
-
-  function startTitleIntro() {
-    clearIntroTimers();
-
-    if (introTrailerSlot) {
-      introTrailerSlot.hidden = true;
-      introTrailerSlot.setAttribute('aria-hidden', 'true');
+    if (langToggleBtn) {
+      langToggleBtn.textContent = lang.toUpperCase();
+      langToggleBtn.classList.add('is-active');
     }
 
-    if (isReducedMotion) {
-      enterTitleIdle();
-      return;
-    }
-
-    setState(STATES.TITLE_INTRO);
-    setIntroStep(0);
-    triggerFlash(260);
-
-    // Calibrated Sapphire-inspired entrance (~2.15s total, skippable anytime)
-    introTimers.push(window.setTimeout(function () {
-      setIntroStep(1); // Logo appears centered with radial pulse & diagonal sheen
-    }, 160));
-
-    introTimers.push(window.setTimeout(function () {
-      setIntroStep(2); // Logo rises to upper third & subtitle appears
-    }, 1050));
-
-    introTimers.push(window.setTimeout(function () {
-      setIntroStep(3); // Abyss reveal + Guardian SVG + bubbles + circuit ignition
-    }, 1350));
-
-    introTimers.push(window.setTimeout(function () {
-      enterTitleIdle(); // PRESS START activates with calm cadence
-    }, 2150));
-  }
-
-  function enterTitleIdle() {
-    clearIntroTimers();
-    if (introTrailerSlot) {
-      introTrailerSlot.hidden = true;
-      introTrailerSlot.setAttribute('aria-hidden', 'true');
-    }
-    if (portfolioShell) {
-      portfolioShell.hidden = true;
-    }
-    setIntroStep(3);
-    setState(STATES.TITLE_IDLE);
-  }
-
-  function selectSection(sectionId, moveFocus) {
-    const validId = SECTION_IDS.indexOf(sectionId) !== -1 ? sectionId : 'work';
-    activeSection = validId;
-    body.setAttribute('data-active-section', validId);
-
-    tabButtons.forEach(function (tab) {
-      const isSelected = tab.getAttribute('data-section') === validId;
-      tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-      tab.setAttribute('tabindex', isSelected ? '0' : '-1');
-      if (isSelected && moveFocus) {
-        tab.focus();
-      }
+    /* Static text nodes */
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      const val = getNested(dict, el.getAttribute('data-i18n'));
+      if (typeof val === 'string') el.textContent = val;
     });
 
-    SECTION_IDS.forEach(function (id) {
-      if (panels[id]) {
-        panels[id].hidden = id !== validId;
-      }
+    /* SVG text labels */
+    document.querySelectorAll('[data-i18n-svg]').forEach(function (el) {
+      const val = getNested(dict, el.getAttribute('data-i18n-svg'));
+      if (typeof val === 'string') el.textContent = val;
     });
+
+    /* Single Primary CV Download Button (auto-swaps EN <-> ES PDF) */
+    const cvInfo = DATA.contact.cv[lang] || DATA.contact.cv.en;
+    if (primaryCvBtn) {
+      primaryCvBtn.setAttribute('href', cvInfo.href);
+      primaryCvBtn.setAttribute('download', cvInfo.download);
+    }
+    if (primaryCvLabel) primaryCvLabel.textContent = cvInfo.label;
+    if (primaryCvSub) primaryCvSub.textContent = cvInfo.sub;
+    if (hudCvBtn) {
+      hudCvBtn.setAttribute('href', cvInfo.href);
+      hudCvBtn.setAttribute('download', cvInfo.download);
+    }
+    if (hudCvLabel) hudCvLabel.textContent = cvInfo.shortLabel;
+
+    /* Next-pin banner if active */
+    if (nextPinSelected && nextPinBanner) {
+      nextPinBanner.textContent = dict.hire.nextPinBanner;
+      nextPinBanner.hidden = false;
+    }
+
+    /* Render dynamic lists & modules */
+    renderRolesAndStory();
+    renderKpis();
+    renderChart();
+    renderMapInfo(activeLocation);
+    renderProjects();
+    refreshFadeTargets();
   }
 
-  function openPortfolio(sectionId) {
-    clearIntroTimers();
-    const target = SECTION_IDS.indexOf(sectionId) !== -1 ? sectionId : 'work';
-    const wasOpen = currentState === STATES.PORTFOLIO_OPEN;
-
-    if (!wasOpen) {
-      triggerFlash(220);
-      playTone(392.0, 587.33, 0.16, 0.036);
+  function renderRolesAndStory() {
+    const dict = getDict();
+    if (hireRolesList) {
+      hireRolesList.innerHTML = dict.hire.roles
+        .map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; })
+        .join('');
     }
-
-    if (introTrailerSlot) {
-      introTrailerSlot.hidden = true;
-      introTrailerSlot.setAttribute('aria-hidden', 'true');
+    if (credsList) {
+      credsList.innerHTML = dict.story.creds
+        .map(function (c) {
+          return '<li><span>' + escapeHtml(c.title) + '</span><span class="cred-meta">' + escapeHtml(c.meta) + '</span></li>';
+        })
+        .join('');
     }
-
-    setIntroStep(3);
-    selectSection(target, false);
-    if (portfolioShell) {
-      portfolioShell.hidden = false;
-    }
-    setState(STATES.PORTFOLIO_OPEN);
-    window.scrollTo(0, 0);
-
-    // Move keyboard focus cleanly into the active navigation tab
-    const activeTab = document.getElementById('tab-' + target);
-    if (activeTab) {
-      window.setTimeout(function () {
-        activeTab.focus({ preventScroll: true });
-      }, 60);
-    }
-  }
-
-  function returnToTitle() {
-    playTone(440.0, 329.63, 0.14, 0.028);
-    if (portfolioShell) {
-      portfolioShell.hidden = true;
-    }
-    setIntroStep(3);
-    setState(STATES.TITLE_IDLE);
-    window.scrollTo(0, 0);
-    if (pressStartBtn) {
-      pressStartBtn.focus({ preventScroll: true });
+    if (frameworksList) {
+      frameworksList.innerHTML = dict.story.fws
+        .map(function (f) {
+          return '<div class="fw-item"><span class="fw-code">' + escapeHtml(f.code) + '</span><p>' + escapeHtml(f.desc) + '</p></div>';
+        })
+        .join('');
     }
   }
 
   /* ========================================================================
-     DIRECT EMAIL CONTACT (Zero fabricated email displayed)
+     METRICS: KPI CARDS + 3-TAB SVG CHARTS
      ======================================================================== */
-  function initEmailControl() {
-    if (!directEmailBtn) return;
+  function renderKpis() {
+    if (!kpiGrid) return;
+    kpiGrid.innerHTML = DATA.kpis.map(function (k) {
+      const copy = k[lang] || k.en;
+      const cls = k.tone === 'amber' ? 'kpi-card kpi-card-amber' : 'kpi-card';
+      return '<div class="' + cls + '">' +
+        '<p class="kpi-value">' + escapeHtml(k.value) + '<span>' + escapeHtml(k.suffix) + '</span></p>' +
+        '<p class="kpi-label">' + escapeHtml(copy.label) + '</p>' +
+        '<p class="kpi-detail">' + escapeHtml(copy.detail) + '</p>' +
+      '</div>';
+    }).join('');
+  }
 
-    const cleanEmail = CONTACT_EMAIL.trim();
-    if (cleanEmail && directEmailSub) {
-      directEmailSub.textContent = cleanEmail + ' (click to email & copy)';
+  function renderChart() {
+    if (!chartStage) return;
+    const dict = getDict();
+
+    chartTabs.forEach(function (tab) {
+      const active = tab.getAttribute('data-chart-tab') === activeChart;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    if (activeChart === 'throughput') {
+      renderThroughputHistogram(dict);
+    } else if (activeChart === 'category') {
+      renderCategoryBars();
+    } else {
+      renderGrowthCards();
     }
+  }
 
-    directEmailBtn.addEventListener('click', function () {
-      const subject = encodeURIComponent(DEFAULT_MAIL_SUBJECT);
-      if (cleanEmail) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(cleanEmail).then(function () {
-            if (emailCopyStatus) {
-              emailCopyStatus.textContent = 'Email copied to clipboard: ' + cleanEmail;
-              emailCopyStatus.hidden = false;
-            }
-          }).catch(function () {});
+  function renderThroughputHistogram(dict) {
+    const t = DATA.monthlyThroughput;
+    const maxVal = Math.max.apply(null, t.met.map(function (v, i) { return v + t.backlog[i]; }));
+    const svgW = 920;
+    const svgH = 265;
+    const padL = 42;
+    const padR = 16;
+    const padT = 26;
+    const padB = 46;
+    const innerW = svgW - padL - padR;
+    const innerH = svgH - padT - padB;
+    const slotW = innerW / t.labels.length;
+    const barW = Math.max(12, slotW - 9);
+
+    let gridLines = '';
+    [0, 40, 80, 120, 160].forEach(function (tick) {
+      if (tick > maxVal + 10) return;
+      const y = padT + innerH - (tick / maxVal) * innerH;
+      gridLines += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (svgW - padR) + '" y2="' + y.toFixed(1) + '" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 4"/>';
+      gridLines += '<text x="' + (padL - 8) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" fill="#7C8FA8" font-family="JetBrains Mono, monospace" font-size="10">' + tick + '</text>';
+    });
+
+    let bars = '';
+    t.labels.forEach(function (lbl, i) {
+      const met = t.met[i];
+      const back = t.backlog[i];
+      const metH = (met / maxVal) * innerH;
+      const backH = (back / maxVal) * innerH;
+      const x = padL + i * slotW + (slotW - barW) / 2;
+      const yMet = padT + innerH - metH;
+      const yBack = yMet - backH;
+      const isSprint = i === t.sprintIndex;
+
+      bars += '<g class="hist-bar-group" tabindex="0" role="button" data-bar-idx="' + i + '" aria-label="' + escapeHtml(lbl) + ': ' + met + ' met SLA, ' + back + ' backlog burn-down">';
+      bars += '<rect class="hist-bar-met" x="' + x.toFixed(1) + '" y="' + yMet.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(metH, 2).toFixed(1) + '" rx="2" fill="#0EA5E9"/>';
+      if (back > 0) {
+        bars += '<rect class="hist-bar-backlog" x="' + x.toFixed(1) + '" y="' + Math.max(padT, yBack).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(backH, 3).toFixed(1) + '" rx="2" fill="#F59E0B"/>';
+      }
+      if (isSprint) {
+        bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (padT - 8) + '" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">110+ Remediated</text>';
+      }
+      if (i % 3 === 0 || isSprint) {
+        bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (svgH - 22) + '" text-anchor="middle" fill="' + (isSprint ? '#FCD34D' : '#7C8FA8') + '" font-family="JetBrains Mono, monospace" font-size="9.5">' + escapeHtml(lbl) + '</text>';
+      }
+      bars += '</g>';
+    });
+
+    chartStage.innerHTML =
+      '<div class="chart-legend-inline">' +
+        '<span><i class="legend-dot" style="background:#0EA5E9"></i>' + escapeHtml(dict.metrics.legendMet) + '</span>' +
+        '<span><i class="legend-dot" style="background:#F59E0B"></i>' + escapeHtml(dict.metrics.legendBacklog) + '</span>' +
+      '</div>' +
+      '<svg class="histogram-svg" viewBox="0 0 ' + svgW + ' ' + svgH + '" role="img" aria-label="24-month SLA throughput histogram">' +
+        gridLines + bars +
+      '</svg>';
+
+    if (chartTooltip) chartTooltip.textContent = dict.metrics.sprintNote;
+
+    chartStage.querySelectorAll('[data-bar-idx]').forEach(function (g) {
+      function showInfo() {
+        const idx = Number(g.getAttribute('data-bar-idx'));
+        const lbl = t.labels[idx];
+        const met = t.met[idx];
+        const back = t.backlog[idx];
+        const total = met + back;
+        if (!chartTooltip) return;
+        if (idx === t.sprintIndex) {
+          chartTooltip.textContent = lang === 'es'
+            ? lbl + ' — Hito: Sprint de Remediación (110+ vulnerabilidades heredadas cerradas sin caída operativa)'
+            : lbl + ' — Milestone: Remediation Sprint (110+ legacy vulnerabilities cleared with zero downtime)';
+        } else {
+          chartTooltip.textContent = lang === 'es'
+            ? lbl + ' — Tendencia mensual agregada (SLAs en objetivo + remediación)'
+            : lbl + ' — Aggregated monthly trend (on-target SLAs + remediation)';
         }
-        window.location.href = 'mailto:' + cleanEmail + '?subject=' + subject;
-      } else {
-        window.location.href = 'mailto:?subject=' + subject;
       }
+      g.addEventListener('mouseenter', showInfo);
+      g.addEventListener('focus', showInfo);
     });
   }
 
+  function renderCategoryBars() {
+    chartStage.innerHTML = '<div class="category-bars">' +
+      DATA.categorySla.map(function (c) {
+        const copy = c[lang] || c.en;
+        const isAmber = c.tone === 'amber';
+        return '<div>' +
+          '<div class="cat-row-top">' +
+            '<span><span class="cat-code">' + escapeHtml(c.code) + '</span><span class="cat-name">' + escapeHtml(copy.name) + '</span></span>' +
+            '<span class="cat-pct' + (isAmber ? ' cat-pct-amber' : '') + '">' + c.pct.toFixed(1) + '%</span>' +
+          '</div>' +
+          '<div class="cat-track"><div class="cat-fill' + (isAmber ? ' cat-fill-amber' : '') + '" style="width:' + c.pct + '%"></div></div>' +
+          '<p class="cat-note">' + escapeHtml(copy.note) + '</p>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+
+    if (chartTooltip) {
+      chartTooltip.textContent = lang === 'es'
+        ? 'Desempeño operativo agregado y sanitizado (2024–2026).'
+        : 'Aggregated, OPSEC-sanitized operational SLA performance (2024–2026).';
+    }
+  }
+
+  function renderGrowthCards() {
+    chartStage.innerHTML = '<div class="growth-grid">' +
+      DATA.growth.map(function (g) {
+        const copy = g[lang] || g.en;
+        const isAmber = g.tone === 'amber';
+        const cols = g.points.map(function (pt) {
+          const hPct = Math.max(12, Math.round((pt.value / g.max) * 100));
+          return '<div class="growth-col">' +
+            '<span class="growth-val">' + pt.value + (g.unit === '%' ? '%' : '') + '</span>' +
+            '<div class="growth-rect' + (isAmber ? ' growth-rect-amber' : '') + '" style="height:' + hPct + '%"></div>' +
+            '<span class="growth-lbl">' + escapeHtml(pt.label) + '</span>' +
+          '</div>';
+        }).join('');
+        return '<div class="growth-card">' +
+          '<div class="growth-top">' +
+            '<p class="growth-title">' + escapeHtml(copy.name) + '</p>' +
+            '<span class="growth-delta">' + escapeHtml(g.delta) + '</span>' +
+          '</div>' +
+          '<div class="growth-bars">' + cols + '</div>' +
+          '<p class="cat-note">' + escapeHtml(copy.note) + '</p>' +
+        '</div>';
+      }).join('') +
+    '</div>';
+
+    if (chartTooltip) {
+      chartTooltip.textContent = lang === 'es'
+        ? 'Evolución operativa verificada y sanitizada (2024–2026).'
+        : 'Sanitized, verified operational progression (2024–2026).';
+    }
+  }
+
   /* ========================================================================
-     EVENT LISTENERS
+     REAL ADM1 CHOROPLETH OPERATIONS MAP (zero runtime D3 / zero rAF)
+     ======================================================================== */
+  function buildChoroplethMap() {
+    const MD = window.MAP_DATA;
+    if (!mapSvg || !MD) return;
+
+    const usStatesHtml = MD.us.states.map(function (s) {
+      const cls = 'map-block' + (s.tier ? ' tier-1' : '') + (s.active ? ' is-active' : '');
+      const locAttr = s.active ? ' data-loc="usa"' : '';
+      return '<path class="' + cls + '" data-block-id="US-' + escapeHtml(s.id) + '" data-block-name="' + escapeHtml(s.name) + '" data-block-active="' + (s.active ? '1' : '0') + '"' + locAttr + ' tabindex="0" d="' + s.d + '"/>';
+    }).join('');
+
+    const domProvsHtml = MD.dom.provinces.map(function (p) {
+      const cls = 'map-block' + (p.tier ? ' tier-1' : '') + (p.active ? ' is-active' : '');
+      const locAttr = p.loc ? ' data-loc="' + escapeHtml(p.loc) + '"' : '';
+      return '<path class="' + cls + '" data-block-id="DO-' + escapeHtml(p.id) + '" data-block-name="' + escapeHtml(p.name) + '" data-block-active="' + (p.active ? '1' : '0') + '"' + locAttr + ' tabindex="0" d="' + p.d + '"/>';
+    }).join('');
+
+    const usPin = MD.us.pin;
+    const sdoPin = MD.dom.sdoPin;
+    const scbPin = MD.dom.scbPin;
+    const arcCtrlX = Math.round((usPin[0] + sdoPin[0]) * 0.5);
+    const arcCtrlY = Math.min(usPin[1], sdoPin[1]) - 92;
+
+    mapSvg.innerHTML =
+      '<defs>' +
+        '<clipPath id="usPanelClip"><rect x="14" y="38" width="546" height="364" rx="10"/></clipPath>' +
+        '<clipPath id="domInsetClip"><rect x="580" y="38" width="326" height="364" rx="10"/></clipPath>' +
+      '</defs>' +
+      /* Dual cartographic panel frames */
+      '<rect x="14" y="38" width="546" height="364" rx="10" fill="rgba(4, 10, 22, 0.72)" stroke="rgba(56, 189, 248, 0.22)" stroke-width="1"/>' +
+      '<rect x="580" y="38" width="326" height="364" rx="10" fill="rgba(5, 13, 28, 0.86)" stroke="rgba(56, 189, 248, 0.36)" stroke-width="1.2"/>' +
+      /* Headers — wide horizontal clearance so text never overlaps */
+      '<text x="20" y="24" text-anchor="start" class="map-panel-header">USA · ADM1 STATES</text>' +
+      '<text x="556" y="24" text-anchor="end" class="map-panel-sub">EST / UTC-4 ALIGNMENT</text>' +
+      '<text x="584" y="24" text-anchor="start" class="map-panel-header">DOMINICAN REPUBLIC · ADM1</text>' +
+      '<text x="904" y="24" text-anchor="end" class="map-panel-sub">18.49° N · 69.93° W</text>' +
+      /* US Layer */
+      '<g clip-path="url(#usPanelClip)">' +
+        '<path class="map-graticule" d="' + MD.us.graticule + '"/>' +
+        '<g class="map-us-states">' + usStatesHtml + '</g>' +
+        '<path class="map-mesh-borders" d="' + MD.us.mesh + '"/>' +
+      '</g>' +
+      /* Dominican Republic ADM1 Inset + Haiti Context */
+      '<g clip-path="url(#domInsetClip)">' +
+        '<path class="map-graticule" d="' + MD.dom.graticule + '"/>' +
+        '<path class="map-haiti" d="' + MD.dom.haiti + '"/>' +
+        '<text x="598" y="230" class="map-muted-label">HT</text>' +
+        '<g class="map-dom-provs">' + domProvsHtml + '</g>' +
+      '</g>' +
+      /* Geodesic arc connecting Santo Domingo <-> US East Coast */
+      '<path class="map-flight-arc" d="M ' + sdoPin[0] + ' ' + sdoPin[1] + ' Q ' + arcCtrlX + ' ' + arcCtrlY + ' ' + usPin[0] + ' ' + usPin[1] + '"/>' +
+      /* Projected Pin: US East Coast */
+      '<g class="map-pin" data-loc="usa" tabindex="0" role="button" aria-label="United States — Remote Alignment">' +
+        '<circle class="pin-ring" cx="' + usPin[0] + '" cy="' + usPin[1] + '" r="10"/>' +
+        '<circle class="pin-dot" cx="' + usPin[0] + '" cy="' + usPin[1] + '" r="4.5"/>' +
+        '<g transform="translate(' + (usPin[0] - 88) + ',' + (usPin[1] - 26) + ')">' +
+          '<rect width="16" height="10" rx="1.5" fill="#F8FAFC"/>' +
+          '<rect width="16" height="2" fill="#B22234"/>' +
+          '<rect y="4" width="16" height="2" fill="#B22234"/>' +
+          '<rect y="8" width="16" height="2" fill="#B22234"/>' +
+          '<rect width="7" height="6" fill="#3C3B6E"/>' +
+        '</g>' +
+        '<text x="' + (usPin[0] - 68) + '" y="' + (usPin[1] - 18) + '" class="pin-label">USA · EST</text>' +
+      '</g>' +
+      /* Projected Pin: San Cristóbal (SCB) — leader line lower-left */
+      '<g class="map-pin" data-loc="scb" tabindex="0" role="button" aria-label="San Cristóbal, Dominican Republic">' +
+        '<line class="pin-leader" x1="' + scbPin[0] + '" y1="' + scbPin[1] + '" x2="' + (scbPin[0] - 28) + '" y2="' + (scbPin[1] + 32) + '"/>' +
+        '<circle class="pin-ring" cx="' + scbPin[0] + '" cy="' + scbPin[1] + '" r="8"/>' +
+        '<circle class="pin-dot" cx="' + scbPin[0] + '" cy="' + scbPin[1] + '" r="3.8"/>' +
+        '<text x="' + (scbPin[0] - 32) + '" y="' + (scbPin[1] + 38) + '" text-anchor="end" class="pin-label">San Cristóbal</text>' +
+      '</g>' +
+      /* Projected Pin: Santo Domingo (SDO) — leader line upper-right + DR flag */
+      '<g class="map-pin is-selected" data-loc="sdo" tabindex="0" role="button" aria-label="Santo Domingo, Dominican Republic">' +
+        '<line class="pin-leader" x1="' + sdoPin[0] + '" y1="' + sdoPin[1] + '" x2="' + (sdoPin[0] + 22) + '" y2="' + (sdoPin[1] - 36) + '"/>' +
+        '<circle class="pin-ring" cx="' + sdoPin[0] + '" cy="' + sdoPin[1] + '" r="9.5"/>' +
+        '<circle class="pin-dot" cx="' + sdoPin[0] + '" cy="' + sdoPin[1] + '" r="4.5"/>' +
+        '<g transform="translate(' + (sdoPin[0] + 26) + ',' + (sdoPin[1] - 46) + ')">' +
+          '<rect width="15" height="10" rx="1.5" fill="#002D62"/>' +
+          '<rect x="7.5" width="7.5" height="4.5" fill="#CE1126"/>' +
+          '<rect y="5.5" width="7.5" height="4.5" fill="#CE1126"/>' +
+          '<rect x="6" width="3" height="10" fill="#F8FAFC"/>' +
+          '<rect y="3.5" width="15" height="3" fill="#F8FAFC"/>' +
+        '</g>' +
+        '<text x="' + (sdoPin[0] + 26) + '" y="' + (sdoPin[1] - 24) + '" text-anchor="start" class="pin-label">Santo Domingo</text>' +
+      '</g>' +
+      /* Next-Pin Amber Beacon */
+      '<g id="next-pin-marker" class="map-pin-next" hidden>' +
+        '<circle class="pin-ring-amber" cx="288" cy="200" r="13"/>' +
+        '<circle class="pin-dot-amber" cx="288" cy="200" r="5"/>' +
+        '<text x="288" y="180" text-anchor="middle" class="pin-label-amber">★ NEXT PIN</text>' +
+      '</g>' +
+      /* Bottom metadata bar */
+      '<text x="20" y="422" class="map-panel-sub">SOURCES: US-ATLAS ADM1 · GEOBOUNDARIES DOM ADM1 (32 SUBDIVISIONS) · WORLD-ATLAS HT</text>' +
+      '<text x="900" y="422" text-anchor="end" class="map-panel-sub">STATIC SVG · 0% IDLE CPU</text>';
+
+    mapPins = Array.prototype.slice.call(mapSvg.querySelectorAll('.map-pin[data-loc]'));
+
+    /* Bind hover tooltip + click interactivity on every ADM1 block */
+    mapSvg.querySelectorAll('.map-block').forEach(function (blk) {
+      const name = blk.getAttribute('data-block-name');
+      const isAct = blk.getAttribute('data-block-active') === '1';
+      const loc = blk.getAttribute('data-loc');
+      const blockId = blk.getAttribute('data-block-id');
+
+      function showTip() {
+        if (!mapHoverTooltip) return;
+        const statusTxt = isAct
+          ? (lang === 'es' ? 'Activo / Alineado' : 'Active / Aligned')
+          : (lang === 'es' ? 'Próxima oportunidad' : 'Open Opportunity');
+        mapHoverTooltip.textContent = name + ' · ' + statusTxt;
+        mapHoverTooltip.hidden = false;
+      }
+
+      function hideTip() {
+        if (mapHoverTooltip) mapHoverTooltip.hidden = true;
+      }
+
+      function selectBlk() {
+        if (loc) {
+          selectedNextBlockId = null;
+          playTone(493.88, 587.33, 0.08, 0.02);
+          renderMapInfo(loc);
+        } else {
+          selectedNextBlockId = blockId;
+          nextPinSelected = true;
+          mapSvg.querySelectorAll('.map-block.is-next').forEach(function (el) { el.classList.remove('is-next'); });
+          blk.classList.add('is-next');
+          renderMapInfo('next', name);
+        }
+      }
+
+      blk.addEventListener('mouseenter', showTip);
+      blk.addEventListener('focus', showTip);
+      blk.addEventListener('mouseleave', hideTip);
+      blk.addEventListener('blur', hideTip);
+      blk.addEventListener('click', selectBlk);
+      blk.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          selectBlk();
+        }
+      });
+    });
+
+    mapPins.forEach(function (pin) {
+      function select() {
+        const locId = pin.getAttribute('data-loc');
+        if (!locId) return;
+        selectedNextBlockId = null;
+        playTone(493.88, 587.33, 0.08, 0.02);
+        renderMapInfo(locId);
+      }
+      pin.addEventListener('click', select);
+      pin.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          select();
+        }
+      });
+    });
+  }
+
+  function renderMapInfo(locId, customPlaceName) {
+    const loc = DATA.locations[locId] || DATA.locations.sdo;
+    activeLocation = loc.id;
+    const copy = loc[lang] || loc.en;
+    const isAmber = loc.id === 'next';
+
+    mapPins.forEach(function (pin) {
+      pin.classList.toggle('is-selected', pin.getAttribute('data-loc') === loc.id);
+    });
+    mapQuickPills.forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-loc-btn') === loc.id);
+    });
+    if (mapSvg) {
+      mapSvg.querySelectorAll('.map-block').forEach(function (blk) {
+        const match = blk.getAttribute('data-loc') === loc.id;
+        blk.classList.toggle('is-selected', match && !isAmber);
+        if (!isAmber) blk.classList.remove('is-next');
+      });
+      if (isAmber && selectedNextBlockId) {
+        const targetBlk = mapSvg.querySelector('[data-block-id="' + selectedNextBlockId + '"]');
+        if (targetBlk) targetBlk.classList.add('is-next');
+      }
+    }
+
+    const displayTitle = (isAmber && customPlaceName)
+      ? customPlaceName + ' — ' + (lang === 'es' ? 'Próximo Pin' : 'Next Pin')
+      : copy.title;
+
+    if (mapInfoCard) {
+      mapInfoCard.innerHTML =
+        '<span class="map-status-pill' + (isAmber ? ' is-amber' : '') + '">' + escapeHtml(copy.status) + '</span>' +
+        '<h3 class="map-info-title">' + escapeHtml(displayTitle) + '</h3>' +
+        '<p class="map-info-role">' + escapeHtml(copy.role) + '</p>' +
+        '<p class="map-info-desc">' + escapeHtml(copy.desc) + '</p>' +
+        '<div class="map-info-meta"><span>' + escapeHtml(loc.coords) + '</span><span>' + escapeHtml(loc.volume) + '</span></div>';
+    }
+  }
+
+  /* ========================================================================
+     SCALABLE PROJECTS REGISTRY
+     ======================================================================== */
+  function renderProjects() {
+    if (!projectsGrid) return;
+    const dict = getDict();
+
+    filterBtns.forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-filter') === activeFilter);
+    });
+
+    const filtered = DATA.projects.filter(function (p) {
+      return activeFilter === 'all' || p.category === activeFilter;
+    });
+
+    projectsGrid.innerHTML = filtered.map(function (p) {
+      const copy = p[lang] || p.en;
+      const tagsHtml = (p.tags || []).map(function (tg) {
+        return '<span class="tag-pill">' + escapeHtml(tg) + '</span>';
+      }).join('');
+
+      const repoHtml = p.repoUrl
+        ? '<a class="repo-link" href="' + escapeHtml(p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.projects.viewRepo) + ' &#8599;</a>'
+        : '';
+
+      const pipeHtml = p.pipeline
+        ? '<div class="pipeline-row">' + p.pipeline.map(function (st) {
+            return '<div class="pipe-step"><span class="pipe-num">' + escapeHtml(st.num) + '</span>' +
+              '<span class="pipe-code">' + escapeHtml(st.code) + '</span>' +
+              '<p class="pipe-desc">' + escapeHtml(st[lang] || st.en) + '</p></div>';
+          }).join('') + '</div>'
+        : '';
+
+      return '<article class="glass-card project-card' + (p.featured ? ' is-featured' : '') + '">' +
+        '<div class="project-head">' +
+          '<div>' +
+            '<span class="project-badge">' + escapeHtml(copy.badge) + '</span>' +
+            '<h3 class="project-title">' + escapeHtml(copy.title) + '</h3>' +
+          '</div>' +
+          repoHtml +
+        '</div>' +
+        '<div class="tag-list">' + tagsHtml + '</div>' +
+        pipeHtml +
+        '<div class="par-grid">' +
+          '<div class="par-box"><p class="par-label">' + escapeHtml(dict.projects.lblProblem) + '</p><p class="par-text">' + escapeHtml(copy.problem) + '</p></div>' +
+          '<div class="par-box"><p class="par-label">' + escapeHtml(dict.projects.lblArch) + '</p><p class="par-text">' + escapeHtml(copy.architecture) + '</p></div>' +
+          '<div class="par-box par-box-result"><p class="par-label">' + escapeHtml(dict.projects.lblResult) + '</p><p class="par-text">' + escapeHtml(copy.result) + '</p></div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  /* ========================================================================
+     ZERO-REFLOW TOP-EDGE SCROLL ALPHA DISSOLVE (0.0ms forced layout on scroll)
+     ======================================================================== */
+  function refreshFadeTargets() {
+    const sy = window.scrollY;
+    // Restore previous styles cleanly before measuring
+    for (let i = 0; i < fadeEls.length; i += 1) {
+      fadeEls[i].style.opacity = '';
+      fadeEls[i].style.transform = '';
+    }
+
+    const atomicSelector = [
+      '#hero-stage .hero-eyebrow',
+      '#hero-stage .hero-title',
+      '#hero-stage .hero-subtitle',
+      '#bubble-cta-stage',
+      '#hero-stage .hero-hint',
+      '#hero-stage .dive-indicator',
+      '.ocean-section .section-kicker',
+      '.ocean-section .section-title',
+      '.ocean-section .section-lead',
+      '#next-pin-banner:not([hidden])',
+      '.kpi-card',
+      '.filter-bar',
+      '.registry-note',
+      '.timeline-card',
+      '.recruiter-grid > div',
+      '.action-tile',
+      '#email-copy-status:not([hidden])',
+      '.chart-tabs',
+      '.chart-legend-inline',
+      '.category-bars > div',
+      '.growth-card',
+      '.chart-tooltip',
+      '.method-note',
+      '.map-info-card',
+      '.map-quick-pills',
+      '#choose-next-pin-btn',
+      '.project-head',
+      '.tag-list',
+      '.pipe-step',
+      '.par-box',
+      '.story-bottom-grid .card-heading',
+      '.credential-list li',
+      '.fw-item'
+    ].join(',');
+
+    const atomicNodes = Array.prototype.slice.call(document.querySelectorAll(atomicSelector));
+    const cardNodes = Array.prototype.slice.call(document.querySelectorAll('.glass-card'));
+    const total = atomicNodes.length + cardNodes.length;
+
+    fadeEls = new Array(total);
+    fadeMetric = new Float32Array(total);
+    fadeIsBottom = new Uint8Array(total);
+    fadeState = new Uint8Array(total);
+
+    let idx = 0;
+    for (let i = 0; i < atomicNodes.length; i += 1) {
+      const el = atomicNodes[i];
+      const rect = el.getBoundingClientRect();
+      fadeEls[idx] = el;
+      fadeMetric[idx] = rect.top + sy;
+      fadeIsBottom[idx] = 0;
+      fadeState[idx] = 2;
+      idx += 1;
+    }
+    for (let j = 0; j < cardNodes.length; j += 1) {
+      const el = cardNodes[j];
+      const rect = el.getBoundingClientRect();
+      fadeEls[idx] = el;
+      fadeMetric[idx] = rect.bottom + sy;
+      fadeIsBottom[idx] = 1;
+      fadeState[idx] = 2;
+      idx += 1;
+    }
+
+    updateTopEdgeFade(sy);
+  }
+
+  function updateTopEdgeFade(sy) {
+    if (topScrollVeil) {
+      topScrollVeil.classList.toggle('is-active', sy > 18);
+    }
+    const FADE_START = 130;
+    const FADE_END = 58;
+    const SPAN = FADE_START - FADE_END;
+
+    for (let i = 0; i < fadeEls.length; i += 1) {
+      const edgeY = fadeMetric[i] - sy;
+      const el = fadeEls[i];
+      if (edgeY >= FADE_START) {
+        if (fadeState[i] !== 2) {
+          el.style.opacity = '';
+          el.style.transform = '';
+          fadeState[i] = 2;
+        }
+      } else if (edgeY <= FADE_END) {
+        if (fadeState[i] !== 0) {
+          el.style.opacity = '0';
+          fadeState[i] = 0;
+        }
+      } else {
+        const t = (edgeY - FADE_END) / SPAN;
+        el.style.opacity = t.toFixed(3);
+        if (!fadeIsBottom[i] && !isReducedMotion) {
+          el.style.transform = 'translate3d(0,' + ((-1 - (1 - t) * 5).toFixed(1)) + 'px,0)';
+        }
+        fadeState[i] = 1;
+      }
+    }
+  }
+
+  /* ========================================================================
+     ONE-SHOT SELF-TERMINATING BUBBLE POP & RESTORE (0% lingering CPU)
+     ======================================================================== */
+  function ensureBurstPool() {
+    if (burstDroplets || !bubbleBurstLayer) return burstDroplets || [];
+    burstDroplets = [];
+    for (let i = 0; i < BURST_COUNT; i += 1) {
+      const drop = document.createElement('span');
+      drop.className = 'burst-droplet';
+      bubbleBurstLayer.appendChild(drop);
+      burstDroplets.push(drop);
+    }
+    return burstDroplets;
+  }
+
+  function restoreStartBubble() {
+    if (bubbleRestoreTimer !== null) {
+      window.clearTimeout(bubbleRestoreTimer);
+      bubbleRestoreTimer = null;
+    }
+    if (pressStartBtn) pressStartBtn.classList.remove('is-popping');
+    isBubblePopping = false;
+  }
+
+  function popStartBubbleAndDive() {
+    if (isReducedMotion || ecoMode || !pressStartBtn) {
+      diveToSection('hire-me');
+      return;
+    }
+    if (isBubblePopping) return;
+    isBubblePopping = true;
+
+    playTone(340, 860, 0.08, 0.028);
+    pressStartBtn.classList.remove('is-popping');
+    void pressStartBtn.offsetWidth;
+    pressStartBtn.classList.add('is-popping');
+
+    if (bubbleShockwave) {
+      bubbleShockwave.classList.remove('is-active');
+      void bubbleShockwave.offsetWidth;
+      bubbleShockwave.classList.add('is-active');
+    }
+
+    const drops = ensureBurstPool();
+    const rx0 = (pressStartBtn.offsetWidth || 180) * 0.44;
+    const ry0 = (pressStartBtn.offsetHeight || 48) * 0.44;
+
+    for (let i = 0; i < drops.length; i += 1) {
+      const d = drops[i];
+      const ang = (i / drops.length) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
+      const dist = 46 + Math.random() * 68;
+      const bx0 = Math.cos(ang) * rx0;
+      const by0 = Math.sin(ang) * ry0;
+      const bx1 = bx0 + Math.cos(ang) * dist;
+      const by1 = by0 + Math.sin(ang) * dist - 26;
+      const size = 4.5 + Math.random() * 6.0;
+      const delay = Math.round(Math.random() * 32);
+
+      d.classList.remove('is-active');
+      d.style.setProperty('--bx0', bx0.toFixed(1) + 'px');
+      d.style.setProperty('--by0', by0.toFixed(1) + 'px');
+      d.style.setProperty('--bx1', bx1.toFixed(1) + 'px');
+      d.style.setProperty('--by1', by1.toFixed(1) + 'px');
+      d.style.setProperty('--bsize', size.toFixed(1) + 'px');
+      d.style.setProperty('--bdelay', delay + 'ms');
+      void d.offsetWidth;
+      d.classList.add('is-active');
+    }
+
+    window.setTimeout(function () {
+      diveToSection('hire-me');
+    }, 145);
+
+    window.setTimeout(function () {
+      if (bubbleShockwave) bubbleShockwave.classList.remove('is-active');
+      for (let i = 0; i < drops.length; i += 1) {
+        drops[i].classList.remove('is-active');
+      }
+      isBubblePopping = false;
+    }, 450);
+
+    if (bubbleRestoreTimer !== null) window.clearTimeout(bubbleRestoreTimer);
+    bubbleRestoreTimer = window.setTimeout(restoreStartBubble, 850);
+  }
+
+  /* ========================================================================
+     SCROLL DEPTH & ACTIVE NAV
+     ======================================================================== */
+  function updateScrollState() {
+    const doc = document.documentElement;
+    const sy = window.scrollY;
+    const maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 1);
+    const depth = Math.max(0, Math.min(1, sy / maxScroll));
+    const heroH = heroStage ? heroStage.offsetHeight : window.innerHeight;
+    const scrolledPastHero = sy > heroH - 72;
+    doc.style.setProperty('--scroll-depth', depth.toFixed(3));
+    if (surfaceNav) {
+      surfaceNav.classList.toggle('is-scrolled', scrolledPastHero);
+    }
+    if (sy < heroH * 0.55) {
+      navLinks.forEach(function (a) {
+        a.classList.remove('is-active');
+        a.removeAttribute('aria-current');
+      });
+    }
+    if (sy > heroH * 0.65 && pressStartBtn && pressStartBtn.classList.contains('is-popping')) {
+      restoreStartBubble();
+    }
+    if (sy === 0 && window.location.hash) {
+      try {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch (e) {}
+    }
+    updateTopEdgeFade(sy);
+    window.__OCEAN_SCROLL_DEPTH__ = depth;
+    if (window.AbyssalOcean3D && window.AbyssalOcean3D.setScrollDepth) {
+      window.AbyssalOcean3D.setScrollDepth(depth);
+    }
+  }
+
+  /* ========================================================================
+     EVENTS
      ======================================================================== */
   function bindEvents() {
-    // Skip hook for future 3-act intro trailer
-    if (skipIntroBtn) {
-      skipIntroBtn.addEventListener('click', function (event) {
-        event.stopPropagation();
-        skipIntro();
-      });
-    }
-
-    // Never trap user during TITLE_INTRO: click anywhere skips to TITLE_IDLE
-    if (titleStage) {
-      titleStage.addEventListener('click', function (event) {
-        if (currentState !== STATES.TITLE_INTRO) return;
-        const target = event.target;
-        if (target && target.closest && (target.closest('#quick-hire-btn') || target.closest('#audio-toggle-btn'))) {
-          return;
-        }
-        skipIntro();
-      });
-    }
-
-    // PRESS START button
     if (pressStartBtn) {
-      pressStartBtn.addEventListener('click', function (event) {
-        event.stopPropagation();
-        if (currentState === STATES.TITLE_INTRO) {
-          skipIntro();
-          return;
-        }
-        openPortfolio('work');
+      pressStartBtn.addEventListener('click', function () {
+        popStartBubbleAndDive();
       });
     }
 
-    // Discreet recruiter shortcut: Hire Me / CV
-    if (quickHireBtn) {
-      quickHireBtn.addEventListener('click', function (event) {
-        event.stopPropagation();
-        openPortfolio('hire');
-      });
-    }
-
-    // Return to Title Screen buttons
-    if (backToTitleBtn) {
-      backToTitleBtn.addEventListener('click', returnToTitle);
-    }
-    if (backToTitleMobileBtn) {
-      backToTitleMobileBtn.addEventListener('click', returnToTitle);
-    }
-
-    // Synced audio toggle buttons
-    audioButtons.forEach(function (btn) {
-      btn.addEventListener('click', function (event) {
-        event.stopPropagation();
-        toggleAudio();
+    document.querySelectorAll('.footer-top-link, .surface-brand').forEach(function (el) {
+      el.addEventListener('click', function () {
+        restoreStartBubble();
       });
     });
 
-    // Sidebar menu tab clicks & keyboard arrow navigation
-    tabButtons.forEach(function (tab, index) {
-      tab.addEventListener('click', function () {
-        const targetSection = tab.getAttribute('data-section');
-        if (targetSection !== activeSection) {
-          playTone(587.33, 659.25, 0.08, 0.025);
-        }
-        selectSection(targetSection, false);
-      });
-
-      tab.addEventListener('keydown', function (event) {
-        let nextIndex = null;
-        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-          nextIndex = (index + 1) % tabButtons.length;
-        } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-          nextIndex = (index - 1 + tabButtons.length) % tabButtons.length;
-        } else if (event.key === 'Home') {
-          nextIndex = 0;
-        } else if (event.key === 'End') {
-          nextIndex = tabButtons.length - 1;
-        }
-
-        if (nextIndex !== null) {
-          event.preventDefault();
-          const nextTab = tabButtons[nextIndex];
-          playTone(587.33, 659.25, 0.07, 0.022);
-          selectSection(nextTab.getAttribute('data-section'), true);
-        }
-      });
-    });
-
-    // Global keyboard shortcuts (Enter, Space, Escape)
+    /* Enter / Space when on Hero dives directly into #hire-me */
     document.addEventListener('keydown', function (event) {
       const key = event.key;
       const target = event.target;
-      const isInteractiveTarget = target && target.closest && target.closest('button, a, input, textarea, select');
-
-      if (currentState === STATES.INTRO_TRAILER) {
-        if (key === 'Enter' || key === ' ' || key === 'Escape') {
-          event.preventDefault();
-          skipIntro();
-        }
-        return;
-      }
-
-      if (currentState === STATES.TITLE_INTRO) {
-        if (key === 'Enter' || key === ' ' || key === 'Escape') {
-          if (target && target.closest && (target.closest('#quick-hire-btn') || target.closest('#audio-toggle-btn'))) {
-            return;
-          }
-          event.preventDefault();
-          skipIntro();
-        }
-        return;
-      }
-
-      if (currentState === STATES.TITLE_IDLE) {
-        if ((key === 'Enter' || key === ' ') && !isInteractiveTarget) {
-          event.preventDefault();
-          openPortfolio('work');
-        }
-        return;
-      }
-
-      if (currentState === STATES.PORTFOLIO_OPEN) {
-        if (key === 'Escape') {
-          event.preventDefault();
-          returnToTitle();
-        }
+      const isInteractive = target && target.closest && target.closest('button, a, input, textarea, select, [role="button"]');
+      if (isInteractive) return;
+      if ((key === 'Enter' || key === ' ') && heroStage && window.scrollY < heroStage.offsetHeight * 0.55) {
+        event.preventDefault();
+        popStartBubbleAndDive();
       }
     });
 
-    // React dynamically to system reduced-motion changes
+    if (langToggleBtn) {
+      langToggleBtn.addEventListener('click', function () {
+        lang = lang === 'en' ? 'es' : 'en';
+        try { window.localStorage.setItem('ib_portfolio_lang', lang); } catch (e) {}
+        playTone(523.25, 659.25, 0.09, 0.024);
+        applyLanguage();
+      });
+    }
+
+    if (ecoToggleBtn) {
+      ecoToggleBtn.addEventListener('click', function () {
+        ecoMode = !ecoMode;
+        try { window.localStorage.setItem('ib_portfolio_eco', ecoMode ? '1' : '0'); } catch (e) {}
+        document.body.classList.toggle('is-low-motion', ecoMode);
+        document.body.classList.toggle('eco-mode', ecoMode);
+        ecoToggleBtn.setAttribute('aria-pressed', ecoMode ? 'true' : 'false');
+        if (window.AbyssalOcean3D && window.AbyssalOcean3D.setLowMotion) {
+          window.AbyssalOcean3D.setLowMotion(ecoMode);
+        }
+      });
+    }
+
+    if (mobileToggle && mobileDrawer) {
+      mobileToggle.addEventListener('click', function () {
+        const open = mobileToggle.getAttribute('aria-expanded') === 'true';
+        mobileToggle.setAttribute('aria-expanded', String(!open));
+        mobileDrawer.hidden = open;
+      });
+      mobileDrawer.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () {
+          mobileToggle.setAttribute('aria-expanded', 'false');
+          mobileDrawer.hidden = true;
+        });
+      });
+    }
+
+    /* Zero-cost IntersectionObserver Scroll-Spy */
+    if ('IntersectionObserver' in window && navLinks.length) {
+      const spySections = navLinks
+        .map(function (a) { return document.getElementById(a.getAttribute('data-section')); })
+        .filter(Boolean);
+      if (spySections.length) {
+        const spyIo = new IntersectionObserver(function (entries) {
+          if (heroStage && window.scrollY < heroStage.offsetHeight * 0.55) return;
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            navLinks.forEach(function (a) {
+              const active = a.getAttribute('data-section') === entry.target.id;
+              a.classList.toggle('is-active', active);
+              if (active) a.setAttribute('aria-current', 'page');
+              else a.removeAttribute('aria-current');
+            });
+          });
+        }, { rootMargin: '-35% 0px -55% 0px' });
+        spySections.forEach(function (sec) { spyIo.observe(sec); });
+      }
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      document.body.classList.toggle('is-paused', document.hidden);
+    });
+
+    /* Pause all CSS animations inside #hero-stage whenever scrolled out of view */
+    if (heroStage && 'IntersectionObserver' in window) {
+      const heroObs = new IntersectionObserver(function (entries) {
+        heroStage.classList.toggle('is-offscreen', !entries[0].isIntersecting);
+      }, { threshold: 0.01 });
+      heroObs.observe(heroStage);
+    }
+
+    if (audioToggleBtn) {
+      audioToggleBtn.addEventListener('click', function () {
+        audioEnabled = !audioEnabled;
+        audioToggleBtn.setAttribute('aria-pressed', audioEnabled ? 'true' : 'false');
+        audioToggleBtn.setAttribute('aria-label', audioEnabled ? 'Mute interface audio' : 'Unmute interface audio');
+        if (audioEnabled) {
+          ensureAudioContext();
+          playTone(523.25, 659.25, 0.14, 0.03);
+        }
+      });
+    }
+
+    if (directEmailBtn) {
+      directEmailBtn.addEventListener('click', function () {
+        const email = DATA.contact.email;
+        const subject = encodeURIComponent('Cybersecurity Role — Israel Batista');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(function () {
+            if (emailCopyStatus) {
+              emailCopyStatus.textContent = getDict().hire.copied;
+              emailCopyStatus.hidden = false;
+              refreshFadeTargets();
+            }
+          }).catch(function () {});
+        }
+        window.location.href = 'mailto:' + email + '?subject=' + subject;
+      });
+    }
+
+    chartTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        activeChart = tab.getAttribute('data-chart-tab');
+        playTone(587.33, 659.25, 0.07, 0.02);
+        renderChart();
+        refreshFadeTargets();
+      });
+    });
+
+    mapQuickPills.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        selectedNextBlockId = null;
+        playTone(493.88, 587.33, 0.08, 0.02);
+        renderMapInfo(btn.getAttribute('data-loc-btn'));
+      });
+    });
+
+    if (chooseNextPinBtn) {
+      chooseNextPinBtn.addEventListener('click', function () {
+        nextPinSelected = true;
+        const marker = document.getElementById('next-pin-marker');
+        if (marker) marker.hidden = false;
+        renderMapInfo('next');
+        if (nextPinBanner) {
+          nextPinBanner.textContent = getDict().hire.nextPinBanner;
+          nextPinBanner.hidden = false;
+          refreshFadeTargets();
+        }
+        playTone(440, 659.25, 0.18, 0.032);
+        window.setTimeout(function () {
+          diveToSection('hire-me');
+        }, 420);
+      });
+    }
+
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeFilter = btn.getAttribute('data-filter');
+        playTone(523.25, 587.33, 0.07, 0.02);
+        renderProjects();
+        refreshFadeTargets();
+      });
+    });
+
+    window.addEventListener('resize', function () {
+      if (fadeResizeTimer !== null) window.clearTimeout(fadeResizeTimer);
+      fadeResizeTimer = window.setTimeout(function () {
+        fadeResizeTimer = null;
+        refreshFadeTargets();
+      }, 200);
+    }, { passive: true });
+
+    let scrollTicking = false;
+    window.addEventListener('scroll', function () {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      window.requestAnimationFrame(function () {
+        updateScrollState();
+        scrollTicking = false;
+      });
+    }, { passive: true });
+
     if (reducedMotionQuery.addEventListener) {
-      reducedMotionQuery.addEventListener('change', handleMotionPreferenceChange);
-    } else if (reducedMotionQuery.addListener) {
-      reducedMotionQuery.addListener(handleMotionPreferenceChange);
+      reducedMotionQuery.addEventListener('change', function (e) {
+        isReducedMotion = e.matches;
+        if (window.AbyssalOcean3D && window.AbyssalOcean3D.setReducedMotion) {
+          window.AbyssalOcean3D.setReducedMotion(isReducedMotion);
+        }
+      });
     }
   }
 
-  function handleMotionPreferenceChange(event) {
-    isReducedMotion = event.matches;
-    if (window.AbyssalBubbles) {
-      window.AbyssalBubbles.setReducedMotion(isReducedMotion);
-    }
-    if (isReducedMotion && currentState === STATES.TITLE_INTRO) {
-      enterTitleIdle();
-    }
+  /* ========================================================================
+     SOCIAL PNG ERROR FALLBACK (ensures zero broken images ever appear)
+     ======================================================================== */
+  function bindSocialFallbacks() {
+    document.querySelectorAll('.seabed-social-img').forEach(function (img) {
+      function swap() {
+        const parent = img.closest('.seabed-social-btn');
+        if (parent) parent.classList.add('is-fallback');
+      }
+      img.addEventListener('error', swap, { once: true });
+      if (img.complete && img.naturalWidth === 0) swap();
+    });
   }
 
   /* ========================================================================
      BOOTSTRAP
      ======================================================================== */
   function init() {
-    if (window.AbyssalBubbles) {
-      window.AbyssalBubbles.init(backCanvas, frontCanvas, { reducedMotion: isReducedMotion });
+    if (ecoMode) {
+      document.body.classList.add('is-low-motion');
+      document.body.classList.add('eco-mode');
+      if (ecoToggleBtn) ecoToggleBtn.setAttribute('aria-pressed', 'true');
     }
-
-    syncAudioButtons();
-    initEmailControl();
+    buildChoroplethMap();
     bindEvents();
-
-    if (ENABLE_INTRO_TRAILER && !isReducedMotion) {
-      startIntroTrailer();
-    } else {
-      startTitleIntro();
+    bindSocialFallbacks();
+    applyLanguage();
+    updateScrollState();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(refreshFadeTargets).catch(function () {});
     }
+    if (window.initSeabedFooter) window.initSeabedFooter();
   }
 
   init();

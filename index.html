@@ -4,707 +4,166 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#070D19">
-  <meta name="description" content="Israel Batista — Cybersecurity &amp; Vulnerability Management Analyst, SOC Operations, and Endpoint Security (EDR) engineer protecting corporate and industrial IT/OT environments.">
+  <meta name="theme-color" content="#050B16">
+  <meta name="description" content="Israel Batista — Bilingual Cybersecurity &amp; Vulnerability Management Analyst, SOC Operations, and Endpoint Security (EDR) engineer protecting Fortune 500 corporate and industrial IT/OT environments.">
   <meta property="og:title" content="Israel Batista — Cybersecurity &amp; Vulnerability Management">
-  <meta property="og:description" content="Interactive SecOps portfolio featuring open-source PowerShell remediation automation, hardened Linux/Docker homelab, and IT/OT vulnerability management.">
+  <meta property="og:description" content="Single-page Abyssal Sapphire SecOps portfolio with verified SLA telemetry, interactive footprint map, and open-source PowerShell remediation automation.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://israelbatistaalmanzar.github.io/">
   <title>Israel Batista — Cybersecurity &amp; Vulnerability Management</title>
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23070D19'/%3E%3Cpolygon points='32,8 54,18 50,42 32,56 14,42 10,18' fill='%230B1220' stroke='%2338BDF8' stroke-width='3'/%3E%3Cpolygon points='32,21 41,32 32,43 23,32' fill='%23F59E0B'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23050B16'/%3E%3Cpolygon points='32,8 54,18 50,42 32,56 14,42 10,18' fill='%230B1220' stroke='%2338BDF8' stroke-width='3'/%3E%3Cpolygon points='32,21 41,32 32,43 23,32' fill='%23F59E0B'/%3E%3C/svg%3E">
 
+  <!-- Fontshare Official: Gambetta (Editorial Display Serif) + General Sans (Clean Modern Body) -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=gambetta@500,600,700&f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+
+  <!-- Google Fonts: JetBrains Mono (tabular metrics, technical labels & badges) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Press+Start+2P&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body data-state="TITLE_INTRO" data-intro-step="0" data-active-section="work">
-  <!-- Brief GBA-style transition flash (GPU opacity only) -->
-  <div id="gba-flash" aria-hidden="true"></div>
+<body data-lang="en">
+  <!-- Brief underwater sonar/flash pulse when diving from Title Screen -->
+  <div id="ocean-pulse" aria-hidden="true"></div>
 
-  <!-- Future phase hook: 3-act intro trailer slot (ENABLE_INTRO_TRAILER = false in js/app.js) -->
-  <section id="intro-trailer-slot" class="intro-trailer-slot" hidden aria-hidden="true" aria-label="Intro sequence">
-    <div class="intro-trailer-inner">
-      <p class="intro-trailer-label">INTRO SEQUENCE READY // PHASE 2 HOOK</p>
-      <p class="intro-trailer-copy">Modular container prepared for a skippable 3-act Sapphire-inspired sequence.</p>
-      <button type="button" id="skip-intro-btn" class="hud-btn hud-btn-accent">SKIP</button>
-    </div>
-  </section>
-
-  <!-- 7-LAYER ABYSSAL TITLE STAGE -->
-  <div id="title-stage" class="title-stage">
-    <!-- Layer 0: Abyssal navy background + top halo + faint technical grid -->
-    <div id="layer-abyss" class="layer-abyss" aria-hidden="true">
-      <div class="abyss-grid"></div>
-      <div class="abyss-halo-top"></div>
-      <div class="abyss-halo-bottom"></div>
-    </div>
-
-    <!-- Layer 1: Distant slow bubbles (Canvas 2D) -->
-    <canvas id="bubbles-back" class="bubbles-canvas bubbles-back" aria-hidden="true"></canvas>
-
-    <!-- Layer 2: Modular Hero Visual Slot (inline monumental SVG; swap-ready for .webp photo) -->
-    <div id="hero-visual-slot" class="hero-visual-slot" data-hero-mode="svg">
-      <!--
-        Future photo swap slot (uncomment & set data-hero-mode="photo" to replace SVG):
-        <div class="hero-photo-layer">
-          <img src="assets/hero-desk.webp" alt="Israel Batista cybersecurity workstation" loading="eager">
-        </div>
-      -->
-      <svg id="guardian-svg" class="guardian-svg" viewBox="0 0 960 640" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Original Cyber Guardian and SOC Digital Shield emblem">
-        <defs>
-          <radialGradient id="abyssBacklight" cx="50%" cy="54%" r="46%">
-            <stop offset="0%" stop-color="#1E3A8A" stop-opacity="0.52"/>
-            <stop offset="48%" stop-color="#0F254E" stop-opacity="0.26"/>
-            <stop offset="100%" stop-color="#070D19" stop-opacity="0"/>
-          </radialGradient>
-          <linearGradient id="hullDark" x1="50%" y1="0%" x2="50%" y2="100%">
-            <stop offset="0%" stop-color="#0B152B"/>
-            <stop offset="55%" stop-color="#060B18"/>
-            <stop offset="100%" stop-color="#040812"/>
-          </linearGradient>
-          <linearGradient id="wingArmor" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#0D1A35"/>
-            <stop offset="50%" stop-color="#070E1F"/>
-            <stop offset="100%" stop-color="#040811"/>
-          </linearGradient>
-          <linearGradient id="shieldPlate" x1="50%" y1="0%" x2="50%" y2="100%">
-            <stop offset="0%" stop-color="#102140"/>
-            <stop offset="45%" stop-color="#070E1E"/>
-            <stop offset="100%" stop-color="#040812"/>
-          </linearGradient>
-          <linearGradient id="coreGlowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#FEF3C7"/>
-            <stop offset="45%" stop-color="#F59E0B"/>
-            <stop offset="100%" stop-color="#B45309"/>
-          </linearGradient>
-          <linearGradient id="cyanEdgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.15"/>
-            <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.72"/>
-            <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.15"/>
-          </linearGradient>
-        </defs>
-
-        <!-- Backlit abyssal aura -->
-        <ellipse cx="480" cy="365" rx="440" ry="255" fill="url(#abyssBacklight)"/>
-
-        <!-- Subtle technical targeting arcs behind guardian (exact axis x=480) -->
-        <g fill="none" stroke="rgba(56, 189, 248, 0.14)" stroke-width="1">
-          <path d="M 180 410 A 300 300 0 0 1 780 410"/>
-          <path d="M 248 410 A 232 232 0 0 1 712 410" stroke-dasharray="6 10"/>
-          <line x1="480" y1="74" x2="480" y2="626" stroke="rgba(56, 189, 248, 0.08)"/>
-          <line x1="120" y1="368" x2="840" y2="368" stroke="rgba(56, 189, 248, 0.06)"/>
-        </g>
-
-        <!-- Monumental Cybernetic Leviathan Wings (exact mirror symmetry around x=480) -->
-        <g id="guardian-wings">
-          <!-- Left outer swept wing-fin -->
-          <polygon points="348,292 224,226 112,172 68,214 106,304 176,364 102,412 146,498 258,518 358,486"
-                   fill="url(#wingArmor)" stroke="#1E3A8A" stroke-width="1.5"/>
-          <!-- Right outer swept wing-fin -->
-          <polygon points="612,292 736,226 848,172 892,214 854,304 784,364 858,412 814,498 702,518 602,486"
-                   fill="url(#wingArmor)" stroke="#1E3A8A" stroke-width="1.5"/>
-
-          <!-- Left inner armored bevel plate -->
-          <polygon points="354,322 252,268 158,224 134,256 176,324 274,386 196,422 226,472 346,456"
-                   fill="#091326" stroke="rgba(56, 189, 248, 0.2)" stroke-width="1"/>
-          <!-- Right inner armored bevel plate -->
-          <polygon points="606,322 708,268 802,224 826,256 784,324 686,386 764,422 734,472 614,456"
-                   fill="#091326" stroke="rgba(56, 189, 248, 0.2)" stroke-width="1"/>
-
-          <!-- Lower sweeping abyssal tail/stabilizer fins -->
-          <polygon points="366,476 266,530 162,566 198,622 332,608 416,560"
-                   fill="url(#hullDark)" stroke="#1E3A8A" stroke-width="1.3"/>
-          <polygon points="594,476 694,530 798,566 762,622 628,608 544,560"
-                   fill="url(#hullDark)" stroke="#1E3A8A" stroke-width="1.3"/>
-
-          <!-- Secondary wing rib accents -->
-          <g fill="#050914" stroke="rgba(56, 189, 248, 0.16)" stroke-width="1">
-            <polygon points="222,258 108,214 136,274 216,304"/>
-            <polygon points="738,258 852,214 824,274 744,304"/>
-            <polygon points="256,374 134,416 170,468 278,438"/>
-            <polygon points="704,374 826,416 790,468 682,438"/>
-            <polygon points="324,522 206,574 252,604 366,562"/>
-            <polygon points="636,522 754,574 708,604 594,562"/>
-          </g>
-        </g>
-
-        <!-- Central Dragon Crest & Digital SOC Shield Chassis -->
-        <g id="guardian-chassis">
-          <!-- Outer base shadow hull -->
-          <polygon points="480,104 552,148 592,226 626,274 606,456 544,560 480,614 416,560 354,456 334,274 368,226 408,148"
-                   fill="#040812" stroke="#1E3A8A" stroke-width="1.8"/>
-
-          <!-- Symmetric Dragon Guardian Upper Horns / Crown -->
-          <polygon points="418,176 352,118 326,144 374,228 408,222"
-                   fill="url(#hullDark)" stroke="rgba(56, 189, 248, 0.34)" stroke-width="1.3"/>
-          <polygon points="542,176 608,118 634,144 586,228 552,222"
-                   fill="url(#hullDark)" stroke="rgba(56, 189, 248, 0.34)" stroke-width="1.3"/>
-
-          <!-- Secondary inner crown spines -->
-          <polygon points="438,162 398,108 426,192"
-                   fill="#0A162D" stroke="rgba(56, 189, 248, 0.28)" stroke-width="1.1"/>
-          <polygon points="522,162 562,108 534,192"
-                   fill="#0A162D" stroke="rgba(56, 189, 248, 0.28)" stroke-width="1.1"/>
-
-          <!-- Main Digital SOC Shield Outer Plate -->
-          <polygon points="480,224 604,276 588,438 530,536 480,584 430,536 372,438 356,276"
-                   fill="url(#shieldPlate)" stroke="url(#cyanEdgeGrad)" stroke-width="2"/>
-
-          <!-- Recessed inner tactical shield bevel -->
-          <polygon points="480,256 572,298 558,426 516,502 480,542 444,502 402,426 388,298"
-                   fill="#050914" stroke="rgba(56, 189, 248, 0.24)" stroke-width="1.2"/>
-
-          <!-- Shoulder pauldrons locking wings to shield -->
-          <polygon points="356,276 286,256 266,308 326,356 368,340"
-                   fill="#0B162C" stroke="rgba(56, 189, 248, 0.28)" stroke-width="1.2"/>
-          <polygon points="604,276 674,256 694,308 634,356 592,340"
-                   fill="#0B162C" stroke="rgba(56, 189, 248, 0.28)" stroke-width="1.2"/>
-
-          <!-- Guardian Head / Visor Crest -->
-          <polygon points="480,126 534,166 544,218 480,264 416,218 426,166"
-                   fill="url(#hullDark)" stroke="rgba(56, 189, 248, 0.36)" stroke-width="1.5"/>
-          <polygon points="480,148 518,178 514,216 480,242 446,216 442,178"
-                   fill="#050914" stroke="rgba(56, 189, 248, 0.22)" stroke-width="1"/>
-
-          <!-- Lower vertical keel / spinal armor -->
-          <polygon points="480,446 516,496 480,602 444,496"
-                   fill="#071024" stroke="rgba(56, 189, 248, 0.22)" stroke-width="1.1"/>
-        </g>
-
-        <!-- Concentric SOC Reactor Core Geometry -->
-        <g id="soc-core-frame">
-          <polygon points="480,296 542,332 542,404 480,440 418,404 418,332"
-                   fill="#081327" stroke="rgba(56, 189, 248, 0.38)" stroke-width="1.5"/>
-          <polygon points="480,318 524,344 524,392 480,418 436,392 436,344"
-                   fill="#050914" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1"/>
-          <polygon points="480,336 510,368 480,400 450,368"
-                   fill="#141A24" stroke="rgba(245, 158, 11, 0.45)" stroke-width="1.4"/>
-        </g>
-
-        <!-- PALETTE CYCLING LAYER 1: Primary Cyan Circuits (double-stroke faux glow, GPU opacity only) -->
-        <g class="circuit-group pulse-primary" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <!-- Soft wide backing halo -->
-          <g stroke="#38BDF8" stroke-opacity="0.24" stroke-width="6.5">
-            <!-- Shield perimeter trace -->
-            <path d="M480,236 L588,282 L574,432 L522,522 L480,566 L438,522 L386,432 L372,282 Z"/>
-            <!-- Dorsal wing trunks -->
-            <path d="M356,312 L262,262 L182,226 L128,198"/>
-            <path d="M604,312 L698,262 L778,226 L832,198"/>
-            <!-- Lower wing trunks -->
-            <path d="M372,418 L280,418 L204,442 L152,478"/>
-            <path d="M588,418 L680,418 L756,442 L808,478"/>
-            <!-- Central spinal circuit -->
-            <path d="M480,256 L480,296"/>
-            <path d="M480,440 L480,566"/>
-          </g>
-          <!-- Razor-sharp neon cyan inner trace -->
-          <g stroke="#38BDF8" stroke-width="2">
-            <path d="M480,236 L588,282 L574,432 L522,522 L480,566 L438,522 L386,432 L372,282 Z"/>
-            <path d="M356,312 L262,262 L182,226 L128,198"/>
-            <path d="M604,312 L698,262 L778,226 L832,198"/>
-            <path d="M372,418 L280,418 L204,442 L152,478"/>
-            <path d="M588,418 L680,418 L756,442 L808,478"/>
-            <path d="M480,256 L480,296"/>
-            <path d="M480,440 L480,566"/>
-          </g>
-          <!-- Primary circuit anchor nodes -->
-          <g fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5">
-            <circle cx="372" cy="282" r="3.6"/>
-            <circle cx="588" cy="282" r="3.6"/>
-            <circle cx="386" cy="432" r="3.4"/>
-            <circle cx="574" cy="432" r="3.4"/>
-            <circle cx="480" cy="566" r="4"/>
-            <circle cx="262" cy="262" r="3.4"/>
-            <circle cx="698" cy="262" r="3.4"/>
-          </g>
-        </g>
-
-        <!-- PALETTE CYCLING LAYER 2: Secondary Light-Cyan Outer Wave -->
-        <g class="circuit-group pulse-secondary" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <g stroke="#7DD3FC" stroke-opacity="0.22" stroke-width="5.5">
-            <path d="M332,344 L232,326 L160,290 L108,228"/>
-            <path d="M628,344 L728,326 L800,290 L852,228"/>
-            <path d="M366,476 L278,512 L212,556 L186,594"/>
-            <path d="M594,476 L682,512 L748,556 L774,594"/>
-            <path d="M418,332 L388,308"/>
-            <path d="M542,332 L572,308"/>
-            <path d="M418,404 L388,426"/>
-            <path d="M542,404 L572,426"/>
-            <path d="M416,188 L352,134"/>
-            <path d="M544,188 L608,134"/>
-          </g>
-          <g stroke="#7DD3FC" stroke-width="1.6">
-            <path d="M332,344 L232,326 L160,290 L108,228"/>
-            <path d="M628,344 L728,326 L800,290 L852,228"/>
-            <path d="M366,476 L278,512 L212,556 L186,594"/>
-            <path d="M594,476 L682,512 L748,556 L774,594"/>
-            <path d="M418,332 L388,308"/>
-            <path d="M542,332 L572,308"/>
-            <path d="M418,404 L388,426"/>
-            <path d="M542,404 L572,426"/>
-            <path d="M416,188 L352,134"/>
-            <path d="M544,188 L608,134"/>
-          </g>
-          <!-- Outer glyph nodes -->
-          <g fill="#7DD3FC">
-            <circle cx="128" cy="198" r="3.2"/>
-            <circle cx="832" cy="198" r="3.2"/>
-            <circle cx="108" cy="228" r="2.8"/>
-            <circle cx="852" cy="228" r="2.8"/>
-            <circle cx="152" cy="478" r="3"/>
-            <circle cx="808" cy="478" r="3"/>
-            <circle cx="186" cy="594" r="3"/>
-            <circle cx="774" cy="594" r="3"/>
-            <circle cx="352" cy="134" r="2.8"/>
-            <circle cx="608" cy="134" r="2.8"/>
-          </g>
-        </g>
-
-        <!-- PALETTE CYCLING LAYER 3: Amber Eyes, Crown Node & Central SOC Core -->
-        <g class="circuit-group pulse-core">
-          <!-- Ambient amber halo rings (no Gaussian blur) -->
-          <circle cx="480" cy="368" r="40" fill="#F59E0B" opacity="0.16"/>
-          <circle cx="480" cy="368" r="26" fill="#F59E0B" opacity="0.28"/>
-
-          <!-- Central core diamond -->
-          <polygon points="480,342 504,368 480,394 456,368" fill="url(#coreGlowGrad)"/>
-          <polygon points="480,354 492,368 480,382 468,368" fill="#FEF3C7"/>
-
-          <!-- Crown diamond node -->
-          <polygon points="480,154 492,168 480,182 468,168" fill="#F59E0B" opacity="0.34"/>
-          <polygon points="480,158 488,168 480,178 472,168" fill="#FCD34D"/>
-
-          <!-- Slanted geometric Guardian Eyes (exact mirror symmetry) -->
-          <polygon points="442,196 470,206 466,214 440,206" fill="#F59E0B" opacity="0.45"/>
-          <polygon points="518,196 490,206 494,214 520,206" fill="#F59E0B" opacity="0.45"/>
-          <polygon points="445,198 468,207 465,212 444,205" fill="#FEF3C7"/>
-          <polygon points="515,198 492,207 495,212 516,205" fill="#FEF3C7"/>
-
-          <!-- Side SOC accent pips on shield -->
-          <polygon points="436,368 424,362 424,374" fill="#F59E0B"/>
-          <polygon points="524,368 536,362 536,374" fill="#F59E0B"/>
-          <rect x="477" y="454" width="6" height="18" rx="2" fill="#F59E0B" opacity="0.9"/>
-        </g>
-      </svg>
-    </div>
-
-    <!-- Layer 3: Foreground translucent bubbles with crisp rim passing IN FRONT of silhouette -->
-    <canvas id="bubbles-front" class="bubbles-canvas bubbles-front" aria-hidden="true"></canvas>
-
-    <!-- Layer 4: Upper title lockup (metallic diagonal sheen sweep) -->
-    <header id="title-lockup" class="title-lockup">
-      <div class="logo-backlight-burst" aria-hidden="true"></div>
-      <p class="title-eyebrow">SECOPS &middot; VULNERABILITY MANAGEMENT &middot; EDR</p>
-      <div class="logo-wrapper">
-        <h1 class="brand-logo" data-text="ISRAEL BATISTA">
-          <span class="brand-logo-text">ISRAEL BATISTA</span>
-          <span class="logo-sheen" aria-hidden="true">ISRAEL BATISTA</span>
-        </h1>
-      </div>
-      <div class="subtitle-bar">
-        <span class="subtitle-rule" aria-hidden="true"></span>
-        <p class="brand-subtitle">CYBERSECURITY &amp; VM</p>
-        <span class="subtitle-rule" aria-hidden="true"></span>
-      </div>
-    </header>
-
-    <!-- Layer 5: Top-right utility bar + PRESS START CTA -->
-    <div id="top-utility-bar" class="top-utility-bar">
-      <button type="button" id="audio-toggle-btn" class="hud-btn hud-btn-icon" aria-pressed="false" aria-label="Unmute interface audio" title="Toggle subtle UI audio (muted by default)">
-        <svg class="icon-audio icon-muted" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <line x1="23" y1="9" x2="17" y2="15"></line>
-          <line x1="17" y1="9" x2="23" y2="15"></line>
-        </svg>
-        <svg class="icon-audio icon-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-        </svg>
-        <span class="audio-label">SFX OFF</span>
-      </button>
-      <button type="button" id="quick-hire-btn" class="hud-btn hud-btn-accent">
-        Hire Me / CV
-      </button>
-    </div>
-
-    <div id="title-cta-zone" class="title-cta-zone">
-      <button type="button" id="press-start-btn" class="press-start-btn" aria-label="Enter portfolio menu">
-        <span class="press-start-text">PRESS START</span>
-      </button>
-      <p class="press-start-hint" aria-hidden="true">CLICK &middot; ENTER &middot; SPACE</p>
-    </div>
-
-    <!-- Layer 6: Subtle bottom credits -->
-    <footer id="title-credits" class="title-credits">
-      &copy; 2026 ISRAEL BATISTA &middot; SECOPS &amp; VULNERABILITY MANAGEMENT &middot; UTC-4
-    </footer>
+  <!-- Continuous Full-Viewport 3D Underwater Ocean Backdrop (zero seam + hero culling) -->
+  <div id="ocean-backdrop" class="ocean-backdrop" aria-hidden="true">
+    <div class="ocean-gradient"></div>
+    <canvas id="ocean-canvas" class="ocean-canvas"></canvas>
+    <div class="ocean-grid"></div>
   </div>
 
-  <!-- PORTFOLIO MENU SHELL (Slides in when PRESS START or Hire Me / CV is activated) -->
-  <div id="portfolio-shell" class="portfolio-shell" hidden>
-    <div class="portfolio-layout">
-      <!-- Left sidebar menu (modernized GBA save-menu aesthetic; responsive top bar on mobile) -->
-      <aside class="portfolio-sidebar" aria-label="Portfolio navigation">
-        <div class="sidebar-header">
-          <div class="sidebar-brand">
-            <span class="sidebar-badge" aria-hidden="true"></span>
+  <!-- Top-Edge Scroll Dissolve Veil (sits between page content z-20 and navbar z-30) -->
+  <div id="top-scroll-veil" class="top-scroll-veil" aria-hidden="true"></div>
+
+  <!-- Seamless Borderless Transparent Navbar -->
+  <header class="surface-nav" id="surfaceNav" role="banner">
+    <div class="surface-nav__inner">
+      <a href="#hero-stage" class="surface-brand" aria-label="Israel Batista — Top">
+        <span class="surface-brand__badge">IB</span>
+        <span class="surface-brand__name">Israel Batista</span>
+      </a>
+
+      <!-- Enlaces principales flotando en la línea de agua -->
+      <nav class="surface-links" aria-label="Primary navigation">
+        <a href="#hire-me" data-section="hire-me" data-i18n="nav.hire">Hire Me</a>
+        <a href="#metrics" data-section="metrics" data-i18n="nav.metrics">Metrics</a>
+        <a href="#footprint-map" data-section="footprint-map" data-i18n="nav.map">Map</a>
+        <a href="#projects" data-section="projects" data-i18n="nav.projects">Projects</a>
+        <a href="#story" data-section="story" data-i18n="nav.story">Story</a>
+      </nav>
+
+      <!-- Controles agrupados sin ruido + CTA prioritario para reclutadores -->
+      <div class="surface-actions">
+        <div class="util-capsule" role="group" aria-label="Preferences">
+          <button type="button" class="util-btn is-active" id="langToggle" aria-label="Toggle language" title="Language (EN / ES)">EN</button>
+          <span class="util-sep" aria-hidden="true"></span>
+          <button type="button" class="util-btn" id="ecoToggle" aria-pressed="false" aria-label="Toggle low-power eco mode" title="Low-power / Eco mode">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>
+          </button>
+          <span class="util-sep" aria-hidden="true"></span>
+          <button type="button" class="util-btn" id="audioToggle" aria-pressed="false" aria-label="Unmute interface audio" title="Toggle subtle UI audio (muted by default)">
+            <svg class="icon-audio icon-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="22" y1="9" x2="16" y2="15"/>
+              <line x1="16" y1="9" x2="22" y2="15"/>
+            </svg>
+            <svg class="icon-audio icon-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+          </button>
+        </div>
+
+        <a id="hud-cv-btn" href="./assets/Israel_Batista_CV.pdf" download="Israel_Batista_CV_EN.pdf" class="cv-cta">
+          <span id="hud-cv-label">CV (EN)</span>
+        </a>
+
+        <button type="button" class="mobile-toggle" id="mobileToggle" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Open menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menú móvil desplegable -->
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile menu" hidden>
+      <a href="#hire-me" data-i18n="nav.hire">Hire Me</a>
+      <a href="#metrics" data-i18n="nav.metrics">Metrics</a>
+      <a href="#footprint-map" data-i18n="nav.map">Map</a>
+      <a href="#projects" data-i18n="nav.projects">Projects</a>
+      <a href="#story" data-i18n="nav.story">Story</a>
+    </nav>
+  </header>
+
+  <main class="page-flow">
+    <!-- SECTION 0: SUBMERGED 3D HERO (shield + bubbles culled upward before section 01) -->
+    <section id="hero-stage" class="hero-stage" aria-label="Introduction">
+      <div class="hero-legibility-veil" aria-hidden="true"></div>
+      <div class="hero-content">
+        <p class="hero-eyebrow" data-i18n="hero.eyebrow">SECOPS · VULNERABILITY MANAGEMENT · IT/OT EDR</p>
+        <h1 class="hero-title" data-text="Israel Batista">
+          <span class="hero-title-main">Israel Batista</span>
+          <span class="hero-title-sheen" aria-hidden="true">Israel Batista</span>
+        </h1>
+        <p class="hero-subtitle" data-i18n="hero.subtitle">Protecting corporate &amp; industrial environments with measurable remediation, strict governance, and calm automation.</p>
+
+        <div class="hero-cta-wrap">
+          <div class="bubble-cta-stage" id="bubble-cta-stage">
+            <button type="button" id="press-start-btn" class="press-start-btn">
+              <span class="press-start-label" data-i18n="hero.pressStart">PRESS START</span>
+            </button>
+            <span class="bubble-shockwave" id="bubble-shockwave" aria-hidden="true"></span>
+            <div class="bubble-burst-layer" id="bubble-burst-layer" aria-hidden="true"></div>
+          </div>
+          <p class="hero-hint" data-i18n="hero.hint">ENTER · SPACE · SCROLL TO EXPLORE</p>
+        </div>
+      </div>
+
+      <a href="#hire-me" class="dive-indicator" aria-label="Scroll to Hire Me section">
+        <span data-i18n="hero.scrollLabel">Dive into portfolio</span>
+        <span class="dive-chevron" aria-hidden="true">&darr;</span>
+      </a>
+    </section>
+
+    <!-- SECTION 1: HIRE ME (Recruiter Fast-Track — First stop after Enter / PRESS START) -->
+    <section id="hire-me" class="ocean-section" aria-labelledby="hire-heading">
+      <div class="section-shell">
+        <div class="section-header">
+          <p class="section-kicker" data-i18n="hire.kicker">01 // RECRUITER FAST-TRACK</p>
+          <h2 id="hire-heading" class="section-title" data-i18n="hire.title">Ready to reduce risk from day one.</h2>
+          <p class="section-lead" data-i18n="hire.lead">Cybersecurity &amp; Vulnerability Management Analyst protecting Fortune 500 corporate and industrial (IT/OT) environments with measurable remediation and practical automation.</p>
+        </div>
+
+        <p id="next-pin-banner" class="next-pin-banner" role="status" aria-live="polite" hidden></p>
+
+        <div class="glass-card recruiter-card">
+          <div class="recruiter-grid">
             <div>
-              <p class="sidebar-name">ISRAEL BATISTA</p>
-              <p class="sidebar-role">Cybersecurity &amp; VM</p>
+              <p class="mini-kicker" data-i18n="hire.rolesLabel">TARGET ROLES</p>
+              <ul id="hire-roles-list" class="role-list"></ul>
             </div>
-          </div>
-          <div class="sidebar-mobile-actions">
-            <button type="button" id="portfolio-audio-btn" class="hud-btn hud-btn-icon hud-btn-compact" aria-pressed="false" aria-label="Unmute interface audio" title="Toggle subtle UI audio">
-              <svg class="icon-audio icon-muted" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <line x1="23" y1="9" x2="17" y2="15"></line>
-                <line x1="17" y1="9" x2="23" y2="15"></line>
-              </svg>
-              <svg class="icon-audio icon-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-              </svg>
-            </button>
-            <button type="button" id="back-to-title-mobile-btn" class="hud-btn hud-btn-compact" aria-label="Return to Title Screen">
-              &larr; Title
-            </button>
-          </div>
-        </div>
-
-        <nav class="menu-nav" role="tablist" aria-label="Portfolio sections" aria-orientation="vertical">
-          <button type="button" role="tab" id="tab-work" class="menu-item" data-section="work" aria-selected="true" aria-controls="panel-work">
-            <span class="menu-chevron" aria-hidden="true">&#9656;</span>
-            <span class="menu-label">My Work</span>
-            <span class="menu-index" aria-hidden="true">01</span>
-          </button>
-          <button type="button" role="tab" id="tab-story" class="menu-item" data-section="story" aria-selected="false" aria-controls="panel-story" tabindex="-1">
-            <span class="menu-chevron" aria-hidden="true">&#9656;</span>
-            <span class="menu-label">My Story</span>
-            <span class="menu-index" aria-hidden="true">02</span>
-          </button>
-          <button type="button" role="tab" id="tab-hire" class="menu-item" data-section="hire" aria-selected="false" aria-controls="panel-hire" tabindex="-1">
-            <span class="menu-chevron" aria-hidden="true">&#9656;</span>
-            <span class="menu-label">Hire Me</span>
-            <span class="menu-index" aria-hidden="true">03</span>
-          </button>
-        </nav>
-
-        <div class="sidebar-footer">
-          <div class="status-meta">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span>UTC-4 &middot; Bilingual EN / ES</span>
-          </div>
-          <p class="status-sub">Remote &middot; US &amp; Multinational</p>
-          <div class="sidebar-controls">
-            <button type="button" id="back-to-title-btn" class="back-title-btn">
-              &larr; Title Screen
-            </button>
-            <button type="button" id="portfolio-audio-desktop-btn" class="hud-btn hud-btn-icon hud-btn-compact" aria-pressed="false" aria-label="Unmute interface audio" title="Toggle subtle UI audio">
-              <svg class="icon-audio icon-muted" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <line x1="23" y1="9" x2="17" y2="15"></line>
-                <line x1="17" y1="9" x2="23" y2="15"></line>
-              </svg>
-              <svg class="icon-audio icon-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-              </svg>
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      <!-- Main dynamic panel area -->
-      <main id="portfolio-main" class="portfolio-main" tabindex="-1">
-        <!-- PANEL 1: MY WORK -->
-        <section id="panel-work" class="portfolio-panel" role="tabpanel" aria-labelledby="tab-work">
-          <div class="panel-header">
-            <p class="panel-kicker">01 // SELECTED ENGINEERING</p>
-            <h2 class="panel-title">My Work</h2>
-            <p class="panel-lead">Practical security engineering and automated remediation built to reduce risk across enterprise environments without disrupting operations.</p>
-          </div>
-
-          <!-- Project 1: SecOps PowerShell Remediation Kit -->
-          <article class="surface-card project-featured">
-            <div class="project-top">
-              <div>
-                <div class="tag-row">
-                  <span class="tag tag-cyan">Open Source</span>
-                  <span class="tag tag-neutral">MIT</span>
-                  <span class="tag tag-amber">CI Passing</span>
-                  <span class="tag tag-neutral">Pester v5</span>
-                </div>
-                <h3 class="project-title">SecOps PowerShell Remediation Kit</h3>
-              </div>
-              <a class="action-link" href="https://github.com/israelbatistaalmanzar/secops-powershell-remediation-kit" target="_blank" rel="noopener noreferrer">
-                View Repository
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7 17 17 7"></path>
-                  <path d="M7 7h10v10"></path>
-                </svg>
-              </a>
-            </div>
-            <p class="project-desc">Four-stage enterprise remediation pipeline designed for safe vulnerability patching, strict static analysis, and audit-ready SOC telemetry across Windows PowerShell 5.1 and 7.4+.</p>
-
-            <!-- 4-Stage Pipeline Visual Diagram -->
-            <div class="pipeline-grid" role="list" aria-label="Four-stage SecOps remediation pipeline">
-              <div class="pipeline-step" role="listitem">
-                <span class="step-num">01</span>
-                <h4 class="step-title">AST Security Gate</h4>
-                <code class="step-code">Test-EnterpriseScriptGate.ps1</code>
-                <p class="step-desc">Blocks hardcoded secrets, <code>Invoke-Expression</code>, legacy WMI, syntax errors, and <code>PSScriptAnalyzer</code> issues.</p>
-              </div>
-              <div class="pipeline-step" role="listitem">
-                <span class="step-num">02</span>
-                <h4 class="step-title">Dry-Run &amp; Rollback</h4>
-                <code class="step-code">-WhatIf Mandatory</code>
-                <p class="step-desc">Enforces dry-run verification with pre/post validation checks and structured rollback metadata before production execution.</p>
-              </div>
-              <div class="pipeline-step" role="listitem">
-                <span class="step-num">03</span>
-                <h4 class="step-title">Remote Patch</h4>
-                <code class="step-code">Invoke-RemoteVulnerabilityPatch.ps1</code>
-                <p class="step-desc">Executes remediations remotely via WinRM/CIM with dual compatibility for PowerShell 5.1 and 7.4+.</p>
-              </div>
-              <div class="pipeline-step" role="listitem">
-                <span class="step-num">04</span>
-                <h4 class="step-title">SOC &amp; Audit Evidence</h4>
-                <code class="step-code">JSON per Host &middot; CI</code>
-                <p class="step-desc">Generates structured per-host JSON ready for ServiceNow, Microsoft Sentinel, Splunk, or Wazuh. Verified with Pester v5 &amp; GitHub Actions.</p>
-              </div>
-            </div>
-          </article>
-
-          <!-- Project 2: Zero-Exposure Linux & Container Security Lab -->
-          <article class="surface-card project-secondary">
-            <div class="project-top">
-              <div>
-                <div class="tag-row">
-                  <span class="tag tag-cyan">Ubuntu LTS</span>
-                  <span class="tag tag-neutral">Docker Compose</span>
-                  <span class="tag tag-neutral">UFW</span>
-                  <span class="tag tag-neutral">Nginx</span>
-                  <span class="tag tag-amber">Tinyauth SSO</span>
-                  <span class="tag tag-neutral">AdGuard DNS</span>
-                </div>
-                <h3 class="project-title">Zero-Exposure Linux &amp; Container Security Lab</h3>
-              </div>
-            </div>
-            <p class="project-desc">24/7 hardened Ubuntu LTS server enforcing default-deny UFW LAN firewalling, Ed25519 key-only SSH, loopback-isolated (<code>127.0.0.1</code>) Docker services behind Nginx Proxy Manager, centralized ForwardAuth SSO (Tinyauth), split-horizon DNS malware/tracker sinkholing (AdGuard DNS), and automated PowerShell disaster-recovery backups.</p>
-          </article>
-
-          <!-- Tech Stack Matrix -->
-          <section class="stack-section" aria-labelledby="stack-heading">
-            <h3 id="stack-heading" class="sub-heading">Technical Stack &amp; Standards</h3>
-            <div class="stack-grid">
-              <div class="surface-card stack-card">
-                <h4 class="stack-cat">Vulnerability &amp; EDR</h4>
-                <ul class="pill-list">
-                  <li>Tenable.io (Nessus Agents)</li>
-                  <li>Microsoft Defender for Endpoint (EDR)</li>
-                </ul>
-              </div>
-              <div class="surface-card stack-card">
-                <h4 class="stack-cat">ITSM, Network &amp; IAM</h4>
-                <ul class="pill-list">
-                  <li>ServiceNow</li>
-                  <li>Cisco &amp; Palo Alto</li>
-                  <li>Fortinet Switches</li>
-                  <li>WireGuard &amp; UFW</li>
-                  <li>Active Directory</li>
-                  <li>Okta</li>
-                </ul>
-              </div>
-              <div class="surface-card stack-card">
-                <h4 class="stack-cat">Automation &amp; Infra</h4>
-                <ul class="pill-list">
-                  <li>PowerShell</li>
-                  <li>Python</li>
-                  <li>Linux</li>
-                  <li>Docker</li>
-                  <li>Nginx &amp; AdGuard DNS</li>
-                </ul>
-              </div>
-              <div class="surface-card stack-card">
-                <h4 class="stack-cat">Frameworks &amp; Governance</h4>
-                <ul class="pill-list">
-                  <li>NIST CSF 2.0</li>
-                  <li>ISO/IEC 27001</li>
-                  <li>ITIL 4</li>
-                </ul>
-              </div>
-            </div>
-          </section>
-        </section>
-
-        <!-- PANEL 2: MY STORY -->
-        <section id="panel-story" class="portfolio-panel" role="tabpanel" aria-labelledby="tab-story" hidden>
-          <div class="panel-header">
-            <p class="panel-kicker">02 // BACKGROUND &amp; CREDENTIALS</p>
-            <h2 class="panel-title">My Story</h2>
-            <p class="panel-lead">Systems Engineer and Cybersecurity Analyst protecting corporate and industrial (IT/OT) environments in a Fortune 500 manufacturing operation.</p>
-          </div>
-
-          <div class="surface-card story-summary">
-            <h3 class="card-heading">Executive Summary</h3>
-            <p>At <strong>Jabil</strong>, I focus on <strong>Vulnerability Management</strong>, <strong>Endpoint Security (EDR)</strong>, and practical remediation automation that reduces exposure without interrupting production or business operations.</p>
-            <p>My engineering workflow pairs structured IT/OT risk prioritization with repeatable scripting (PowerShell &amp; Python), clear change governance, and audit-ready evidence aligned to recognized industry frameworks.</p>
-          </div>
-
-          <div class="two-col-grid">
-            <article class="surface-card">
-              <p class="mini-kicker">EXPERIENCE</p>
-              <h3 class="card-heading">Jabil &mdash; Fortune 500 (IT/OT)</h3>
-              <p class="credential-meta" style="display:block; margin-top:0.25rem;">Support Technician II &mdash; Endpoint Security &amp; IT/OT Infrastructure &middot; Jul 2024 &ndash; Present</p>
-              <p class="card-copy">Promoted to Support Technician II within 13 months. Administer Microsoft Defender for Endpoint across <strong>200+ corporate and industrial devices</strong>, execute vulnerability remediation via Tenable.io (Nessus Agents) &amp; ServiceNow, enforce Cisco &amp; Palo Alto IT/OT segmentation, manage Active Directory (GPO) &amp; Okta (SSO/MFA/RBAC), and build PowerShell/Python automation.</p>
-              <div style="margin-top:1.15rem; padding-top:0.95rem; border-top:1px solid rgba(56, 189, 248, 0.14);">
-                <p class="mini-kicker" style="margin-bottom:0.25rem;">PREVIOUS INTERNSHIP</p>
-                <p class="credential-title">Contralor&iacute;a General de la Rep&uacute;blica</p>
-                <p class="credential-meta" style="margin:0.12rem 0 0;">Network Support Specialist &middot; Feb 2024 &ndash; Mar 2024</p>
-                <p class="card-copy" style="margin-top:0.35rem; font-size:0.86rem;">Fortinet LAN switch hardening, backup switching security controls, and proactive monitoring tuning.</p>
-              </div>
-            </article>
-
-            <article class="surface-card">
-              <p class="mini-kicker">EDUCATION, CERTIFICATIONS &amp; RECOGNITION</p>
-              <ul class="credential-list">
-                <li class="credential-item">
-                  <span class="credential-title">B.S. in Computer Systems Engineering (Cum Laude)</span>
-                  <span class="credential-meta">Universidad APEC (UNAPEC) &middot; 2024</span>
-                </li>
-                <li class="credential-item">
-                  <span class="credential-title">Lean Six Sigma Bronze Certified</span>
-                  <span class="credential-meta">Jabil &middot; Aug 2025 &ndash; Aug 2027</span>
-                </li>
-                <li class="credential-item">
-                  <span class="credential-title">Diploma in Cybersecurity &amp; Cyber Risk Auditing (DACC)</span>
-                  <span class="credential-meta">Specialized Continuing Education &middot; 2024</span>
-                </li>
-                <li class="credential-item">
-                  <span class="credential-title">Cisco Networking Academy Verified Badges</span>
-                  <span class="credential-meta">Network Support &amp; Security &middot; CCNA Labs &middot; Intro to Cybersecurity</span>
-                </li>
-                <li class="credential-item">
-                  <span class="credential-title">Corporate Recognitions</span>
-                  <span class="credential-meta">Respect. Recognize. Reward. &middot; IT Management Recognition &middot; EHS MVP Award (Jabil)</span>
-                </li>
-                <li class="credential-item">
-                  <span class="credential-title">U.S. Work &amp; Travel International Exchange</span>
-                  <span class="credential-meta">Ocean City, MD &middot; Summers 2021 &amp; 2022 &middot; Bilingual EN (B2+/C1) &amp; ES (Native)</span>
-                </li>
-              </ul>
-            </article>
-          </div>
-
-          <section class="stack-section" aria-labelledby="frameworks-heading">
-            <h3 id="frameworks-heading" class="sub-heading">Standards &amp; Operational Alignment</h3>
-            <div class="three-col-grid">
-              <div class="surface-card framework-card">
-                <span class="framework-code">NIST CSF 2.0</span>
-                <p>Structured asset visibility, vulnerability prioritization, detection alignment, and measurable remediation cycles.</p>
-              </div>
-              <div class="surface-card framework-card">
-                <span class="framework-code">ISO/IEC 27001</span>
-                <p>Documentation discipline, repeatable security controls, and traceable audit evidence across endpoint changes.</p>
-              </div>
-              <div class="surface-card framework-card">
-                <span class="framework-code">ITIL 4</span>
-                <p>Safe change control, ServiceNow ticket governance, and rollback readiness that protect operational uptime.</p>
-              </div>
-            </div>
-          </section>
-        </section>
-
-        <!-- PANEL 3: HIRE ME -->
-        <section id="panel-hire" class="portfolio-panel" role="tabpanel" aria-labelledby="tab-hire" hidden>
-          <div class="panel-header">
-            <p class="panel-kicker">03 // REMOTE OPPORTUNITIES</p>
-            <h2 class="panel-title">Hire Me</h2>
-            <p class="panel-lead">Open to remote roles with U.S. and multinational security teams aligned to <strong>US Eastern Time (UTC-4)</strong>.</p>
-          </div>
-
-          <div class="surface-card availability-card">
-            <div class="availability-grid">
-              <div>
-                <p class="mini-kicker">TARGET ROLES</p>
-                <ul class="role-list">
-                  <li>Cybersecurity &amp; Vulnerability Management Analyst</li>
-                  <li>SOC Operations</li>
-                  <li>Cybersecurity Engineer</li>
-                </ul>
-              </div>
-              <div>
-                <p class="mini-kicker">LOGISTICS</p>
-                <div class="logistics-meta">
-                  <div class="logistics-row">
-                    <span class="logistics-label">Timezone</span>
-                    <span class="logistics-val">US Eastern Time (UTC-4)</span>
-                  </div>
-                  <div class="logistics-row">
-                    <span class="logistics-label">Languages</span>
-                    <span class="logistics-val">Bilingual EN / ES</span>
-                  </div>
-                  <div class="logistics-row">
-                    <span class="logistics-label">Modality</span>
-                    <span class="logistics-val">Remote &middot; US &amp; Multinational</span>
-                  </div>
-                </div>
-              </div>
+            <div>
+              <p class="mini-kicker" data-i18n="hire.metaLabel">SNAPSHOT</p>
+              <dl class="snapshot-list">
+                <div><dt data-i18n="hire.tzKey">Timezone</dt><dd data-i18n="hire.tzVal">UTC-4 (US Eastern)</dd></div>
+                <div><dt data-i18n="hire.langKey">Languages</dt><dd data-i18n="hire.langVal">Bilingual EN / ES</dd></div>
+                <div><dt data-i18n="hire.modeKey">Modality</dt><dd data-i18n="hire.modeVal">Remote · US &amp; Global</dd></div>
+                <div><dt data-i18n="hire.expKey">SLA Track</dt><dd data-i18n="hire.expVal">98.5% INC · 2,050+ Resolved</dd></div>
+              </dl>
             </div>
           </div>
 
-          <div class="contact-grid">
-            <button type="button" id="direct-email-btn" class="surface-card contact-tile contact-tile-primary">
-              <span class="contact-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                  <path d="m22 7-10 6L2 7"></path>
-                </svg>
-              </span>
-              <span class="contact-content">
-                <span class="contact-label">Direct Email</span>
-                <span id="direct-email-sub" class="contact-sub">batistaquo@gmail.com</span>
-              </span>
-              <span class="contact-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-
-            <a class="surface-card contact-tile" href="https://www.linkedin.com/in/israelbatistaalmanzar/" target="_blank" rel="noopener noreferrer">
-              <span class="contact-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"></path>
-                  <rect x="2" y="9" width="4" height="12"></rect>
-                  <circle cx="4" cy="4" r="2"></circle>
-                </svg>
-              </span>
-              <span class="contact-content">
-                <span class="contact-label">LinkedIn</span>
-                <span class="contact-sub">linkedin.com/in/israelbatistaalmanzar</span>
-              </span>
-              <span class="contact-arrow" aria-hidden="true">&#8599;</span>
-            </a>
-
-            <a class="surface-card contact-tile" href="https://github.com/israelbatistaalmanzar" target="_blank" rel="noopener noreferrer">
-              <span class="contact-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4"></path>
-                  <path d="M9 18c-4.51 2-5-2-7-2"></path>
-                </svg>
-              </span>
-              <span class="contact-content">
-                <span class="contact-label">GitHub</span>
-                <span class="contact-sub">github.com/israelbatistaalmanzar</span>
-              </span>
-              <span class="contact-arrow" aria-hidden="true">&#8599;</span>
-            </a>
-
-            <a class="surface-card contact-tile" href="./assets/Israel_Batista_CV.pdf" download="Israel_Batista_CV.pdf">
-              <span class="contact-icon contact-icon-amber" aria-hidden="true">
+          <!-- Primary Single CV Download + Contact Tiles -->
+          <div class="hire-actions-grid">
+            <a id="primary-cv-btn" class="action-tile action-tile-cv" href="./assets/Israel_Batista_CV.pdf" download="Israel_Batista_CV_EN.pdf">
+              <span class="action-icon action-icon-amber" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                   <polyline points="14 2 14 8 20 8"></polyline>
@@ -712,22 +171,239 @@
                   <polyline points="9 15 12 18 15 15"></polyline>
                 </svg>
               </span>
-              <span class="contact-content">
-                <span class="contact-label">Download CV (PDF)</span>
-                <span class="contact-sub">Israel_Batista_CV.pdf (English &middot; ATS Ready)</span>
+              <span class="action-copy">
+                <span id="primary-cv-label" class="action-label">Download CV (EN · PDF)</span>
+                <span id="primary-cv-sub" class="action-sub">Cybersecurity &amp; Infrastructure · ATS Ready</span>
               </span>
-              <span class="contact-arrow" aria-hidden="true">&darr;</span>
+              <span class="action-arrow" aria-hidden="true">&darr;</span>
+            </a>
+
+            <button type="button" id="direct-email-btn" class="action-tile action-tile-primary">
+              <span class="action-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <path d="m22 7-10 6L2 7"></path>
+                </svg>
+              </span>
+              <span class="action-copy">
+                <span class="action-label" data-i18n="hire.emailTitle">Direct Email</span>
+                <span class="action-sub" data-i18n="hire.emailSub">batistaquo@gmail.com (click to email &amp; copy)</span>
+              </span>
+              <span class="action-arrow" aria-hidden="true">&rarr;</span>
+            </button>
+
+            <a class="action-tile" href="https://www.linkedin.com/in/israelbatistaalmanzar/" target="_blank" rel="noopener noreferrer">
+              <span class="action-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                  <rect x="2" y="9" width="4" height="12"></rect>
+                  <circle cx="4" cy="4" r="2"></circle>
+                </svg>
+              </span>
+              <span class="action-copy">
+                <span class="action-label">LinkedIn</span>
+                <span class="action-sub" data-i18n="hire.linkedinSub">linkedin.com/in/israelbatistaalmanzar</span>
+              </span>
+              <span class="action-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+
+            <a class="action-tile" href="https://github.com/israelbatistaalmanzar" target="_blank" rel="noopener noreferrer">
+              <span class="action-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4"></path>
+                  <path d="M9 18c-4.51 2-5-2-7-2"></path>
+                </svg>
+              </span>
+              <span class="action-copy">
+                <span class="action-label">GitHub</span>
+                <span class="action-sub" data-i18n="hire.githubSub">github.com/israelbatistaalmanzar</span>
+              </span>
+              <span class="action-arrow" aria-hidden="true">&#8599;</span>
             </a>
           </div>
+          <p id="email-copy-status" class="copy-toast" role="status" aria-live="polite" hidden></p>
+        </div>
+      </div>
+    </section>
 
-          <p id="email-copy-status" class="email-copy-status" role="status" aria-live="polite" hidden></p>
-        </section>
-      </main>
+    <!-- SECTION 2: VERIFIED METRICS & HISTOGRAM -->
+    <section id="metrics" class="ocean-section" aria-labelledby="metrics-heading">
+      <div class="section-shell">
+        <div class="section-header">
+          <p class="section-kicker" data-i18n="metrics.kicker">02 // VERIFIED TELEMETRY (OPSEC-SAFE)</p>
+          <h2 id="metrics-heading" class="section-title" data-i18n="metrics.title">Impact Measured in Production</h2>
+          <p class="section-lead" data-i18n="metrics.lead">Aggregated operational metrics across multi-year Fortune 500 IT/OT operations (2024–2026). All figures are sanitized and abstracted for strict OPSEC compliance.</p>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div id="kpi-grid" class="kpi-grid"></div>
+
+        <!-- Interactive 3-Tab Chart Container -->
+        <div class="glass-card chart-panel">
+          <div class="chart-tabs" role="tablist" aria-label="Metrics views">
+            <button type="button" role="tab" class="chart-tab is-active" data-chart-tab="throughput" aria-selected="true" data-i18n="metrics.tabThroughput">24-Month Histogram</button>
+            <button type="button" role="tab" class="chart-tab" data-chart-tab="category" aria-selected="false" data-i18n="metrics.tabCategory">SLA by Category</button>
+            <button type="button" role="tab" class="chart-tab" data-chart-tab="growth" aria-selected="false" data-i18n="metrics.tabGrowth">2024 → 2026 Growth</button>
+          </div>
+
+          <div id="chart-stage" class="chart-stage">
+            <!-- Rendered dynamically as crisp pure SVG by js/app.js -->
+          </div>
+
+          <div id="chart-tooltip" class="chart-tooltip" role="status" aria-live="polite" data-i18n="metrics.tooltipHint">
+            Hover or focus any bar to inspect monthly breakdown.
+          </div>
+
+          <p class="method-note" data-i18n="metrics.methodNote">
+            Methodology: Metrics reflect sanitized, aggregated SLA governance and vulnerability remediation sprints across corporate and industrial (IT/OT) endpoints, prioritizing safe risk reduction without disrupting production uptime.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: ULTRA-LIGHTWEIGHT INTERACTIVE FOOTPRINT MAP -->
+    <section id="footprint-map" class="ocean-section" aria-labelledby="map-heading">
+      <div class="section-shell">
+        <div class="section-header">
+          <p class="section-kicker" data-i18n="map.kicker">03 // GLOBAL FOOTPRINT</p>
+          <h2 id="map-heading" class="section-title" data-i18n="map.title">Where I Operate — And Where Next</h2>
+          <p class="section-lead" data-i18n="map.lead">Greyed zones represent regions not yet covered. Active sites and remote alignment are illuminated in Sapphire.</p>
+        </div>
+
+        <div class="glass-card map-layout">
+          <div class="map-canvas-wrap">
+            <svg id="world-footprint-svg" class="footprint-svg" viewBox="0 0 920 440" role="img" aria-label="Cartographically accurate choropleth map showing United States ADM1 states and Dominican Republic ADM1 provinces"></svg>
+            <div id="map-hover-tooltip" class="map-hover-tooltip" role="status" aria-live="polite" hidden></div>
+
+            <div class="map-legend">
+              <span><i class="swatch swatch-active"></i> <span data-i18n="map.legendActive">Active / Worked</span></span>
+              <span><i class="swatch swatch-grey"></i> <span data-i18n="map.legendGrey">Not Yet Covered</span></span>
+              <span><i class="swatch swatch-next"></i> <span data-i18n="map.legendNext">Next Opportunity</span></span>
+            </div>
+          </div>
+
+          <!-- Selected Location Details + "Choose Next Pin" CTA -->
+          <div class="map-info-panel">
+            <div id="map-info-card" class="map-info-card">
+              <!-- Populated dynamically by js/app.js -->
+            </div>
+
+            <div class="map-quick-pills">
+              <button type="button" class="pill-btn is-active" data-loc-btn="sdo">DO · Santo Domingo</button>
+              <button type="button" class="pill-btn" data-loc-btn="scb">DO · San Cristóbal</button>
+              <button type="button" class="pill-btn" data-loc-btn="usa">US · Remote</button>
+            </div>
+
+            <button type="button" id="choose-next-pin-btn" class="next-pin-cta">
+              <span class="next-pin-star" aria-hidden="true">&#9733;</span>
+              <span data-i18n="map.ctaNextPin">You choose the next pin on this map</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SCALABLE PROJECTS REGISTRY -->
+    <section id="projects" class="ocean-section" aria-labelledby="projects-heading">
+      <div class="section-shell">
+        <div class="section-header">
+          <p class="section-kicker" data-i18n="projects.kicker">04 // SCALABLE CASE STUDIES</p>
+          <h2 id="projects-heading" class="section-title" data-i18n="projects.title">Engineering &amp; Security Projects</h2>
+          <p class="section-lead" data-i18n="projects.lead">Structured as Problem → Architecture → Verified Result. Built on a modular data registry ready for continuous additions.</p>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Filter projects by category">
+          <button type="button" class="filter-btn is-active" data-filter="all" data-i18n="projects.filterAll">All</button>
+          <button type="button" class="filter-btn" data-filter="automation" data-i18n="projects.filterAuto">Automation</button>
+          <button type="button" class="filter-btn" data-filter="vm" data-i18n="projects.filterVm">Vulnerability Mgmt</button>
+          <button type="button" class="filter-btn" data-filter="infra" data-i18n="projects.filterInfra">Infrastructure</button>
+        </div>
+
+        <div id="projects-grid" class="projects-grid">
+          <!-- Rendered dynamically from window.PORTFOLIO_DATA.projects -->
+        </div>
+
+        <p class="registry-note" data-i18n="projects.futureNote">Modular registry: new projects plug directly into js/data.js without modifying HTML or CSS.</p>
+      </div>
+    </section>
+
+    <!-- SECTION 5: STORY, TIMELINE & CREDENTIALS -->
+    <section id="story" class="ocean-section" aria-labelledby="story-heading">
+      <div class="section-shell">
+        <div class="section-header">
+          <p class="section-kicker" data-i18n="story.kicker">05 // TRAJECTORY &amp; CREDENTIALS</p>
+          <h2 id="story-heading" class="section-title" data-i18n="story.title">Career Evolution &amp; Standards</h2>
+          <p class="section-lead" data-i18n="story.lead">Promoted through measurable reliability, continuous improvement, and IT/OT security ownership.</p>
+        </div>
+
+        <div class="timeline-grid">
+          <article class="glass-card timeline-card">
+            <span class="timeline-year" data-i18n="story.t1Year">2024 · FOUNDATION</span>
+            <h3 class="timeline-title" data-i18n="story.t1Title">Support Technician I → Promoted to II</h3>
+            <p class="timeline-desc" data-i18n="story.t1Desc">Led 95%+ patching &amp; vulnerability remediation, earned Lean Bronze Certification, and boosted bandwidth by 60% at -50% cost.</p>
+          </article>
+          <article class="glass-card timeline-card timeline-card-highlight">
+            <span class="timeline-year" data-i18n="story.t2Year">2025 · IMPACT</span>
+            <h3 class="timeline-title" data-i18n="story.t2Title">Multi-Site IT/OT Ownership (SDO + SCB)</h3>
+            <p class="timeline-desc" data-i18n="story.t2Desc">Consistent High Standards evaluation (+16.7% YoY growth). Delivered 98.5% Incident SLA compliance, 12 process improvements, 64% SAM compliance, and focused vulnerability burn-down sprints.</p>
+          </article>
+          <article class="glass-card timeline-card">
+            <span class="timeline-year" data-i18n="story.t3Year">2026 · SCALING</span>
+            <h3 class="timeline-title" data-i18n="story.t3Title">SecOps Automation &amp; 98% VM Target</h3>
+            <p class="timeline-desc" data-i18n="story.t3Desc">Driving 98% monthly remediation for Critical &amp; High vulnerabilities, 70% SAM target, PowerShell/Python remediation automation, and open-source SecOps tooling.</p>
+          </article>
+        </div>
+
+        <div class="story-bottom-grid">
+          <div class="glass-card">
+            <h3 class="card-heading" data-i18n="story.credsTitle">Certifications &amp; Corporate Recognition</h3>
+            <ul id="creds-list" class="credential-list"></ul>
+          </div>
+          <div class="glass-card">
+            <h3 class="card-heading" data-i18n="story.fwTitle">Frameworks &amp; Governance</h3>
+            <div id="frameworks-list" class="frameworks-stack"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="seabed-footer">
+    <!-- Photorealistic Benthic Abyssal Seabed Panorama (lazy one-shot, 0% idle CPU, < 3.5 MB RAM) -->
+    <div class="seabed-finale">
+      <canvas id="seabed-panorama-canvas" class="seabed-panorama-canvas" width="1440" height="440" aria-hidden="true"></canvas>
     </div>
-  </div>
 
-  <!-- Deferred classic scripts for 100% file:// and GitHub Pages compatibility (no build step required) -->
-  <script defer src="js/bubbles.js"></script>
+    <div class="footer-bar">
+      <div class="footer-inner">
+        <p data-i18n="footer.copy">© 2026 Israel Batista · SecOps &amp; Vulnerability Management · UTC-4</p>
+        <div class="footer-right-controls">
+          <div class="footer-socials" aria-label="Social links">
+            <a href="https://github.com/israelbatistaalmanzar" target="_blank" rel="noopener noreferrer" class="seabed-social-btn" aria-label="Israel Batista on GitHub" title="GitHub">
+              <img src="./assets/github.png" alt="" width="18" height="18" class="seabed-social-img" loading="lazy" decoding="async">
+              <svg class="seabed-social-fallback" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12c0 4.64 3.01 8.58 7.18 9.97.52.1.72-.23.72-.5v-1.78c-2.92.64-3.54-1.41-3.54-1.41-.48-1.22-1.17-1.54-1.17-1.54-.95-.65.07-.64.07-.64 1.05.07 1.61 1.08 1.61 1.08.94 1.6 2.45 1.14 3.05.87.1-.68.37-1.14.67-1.4-2.33-.26-4.78-1.16-4.78-5.18 0-1.15.41-2.08 1.08-2.82-.11-.27-.47-1.33.1-2.77 0 0 .88-.28 2.89 1.08a10 10 0 0 1 5.26 0c2-1.36 2.88-1.08 2.88-1.08.58 1.44.22 2.5.11 2.77.67.74 1.08 1.67 1.08 2.82 0 4.03-2.46 4.91-4.8 5.17.38.33.72.97.72 1.95v2.89c0 .28.19.61.73.5A10.5 10.5 0 0 0 22.5 12C22.5 6.2 17.8 1.5 12 1.5Z"/>
+              </svg>
+            </a>
+            <a href="https://www.linkedin.com/in/israelbatistaalmanzar/" target="_blank" rel="noopener noreferrer" class="seabed-social-btn" aria-label="Israel Batista on LinkedIn" title="LinkedIn">
+              <img src="./assets/linkedin.png" alt="" width="18" height="18" class="seabed-social-img" loading="lazy" decoding="async">
+              <svg class="seabed-social-fallback" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M19.5 3h-15A1.5 1.5 0 0 0 3 4.5v15A1.5 1.5 0 0 0 4.5 21h15a1.5 1.5 0 0 0 1.5-1.5v-15A1.5 1.5 0 0 0 19.5 3ZM8.34 18.34H5.67V9.75h2.67v8.59ZM7 8.58a1.55 1.55 0 1 1 0-3.1 1.55 1.55 0 0 1 0 3.1Zm11.34 9.76h-2.66v-4.18c0-1-.02-2.28-1.39-2.28-1.39 0-1.6 1.09-1.6 2.21v4.25h-2.66V9.75h2.56v1.17h.04c.36-.68 1.23-1.39 2.53-1.39 2.7 0 3.2 1.78 3.2 4.09v4.72Z"/>
+              </svg>
+            </a>
+          </div>
+          <a href="#hero-stage" class="footer-top-link" data-i18n="footer.top">Back to Surface ↑</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Build-free classic scripts (100% compatible with file:// and GitHub Pages) -->
+  <script defer src="js/data.js"></script>
+  <script defer src="js/mapdata.js"></script>
+  <script type="module" src="js/ocean3d.js"></script>
+  <script defer src="js/seabed-footer.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 </html>
