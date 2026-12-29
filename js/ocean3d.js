@@ -49,7 +49,14 @@ if (!canvas) {
   let lastDt = 0;
   let accumulator = 0;
   let elapsed = 0;
-  let scrollBoostUntil = 0;
+
+  /* Lightweight frame-locked desktop wheel smoothing (zero libraries) */
+  const finePointerQuery = window.matchMedia('(pointer: fine)');
+  let isWheelSmoothing = false;
+  let currentScrollY = window.scrollY || 0;
+  let targetScrollY = currentScrollY;
+  let lastProgrammaticScrollY = currentScrollY;
+  let cachedMaxScroll = 0;
 
   let scrollDepth = typeof window.__OCEAN_SCROLL_DEPTH__ === 'number'
     ? Math.max(0, Math.min(1, window.__OCEAN_SCROLL_DEPTH__))
@@ -84,6 +91,10 @@ if (!canvas) {
     return !destroyed && !isReducedMotion && !isLowMotion && !document.hidden;
   }
 
+  function refreshMaxScroll() {
+    cachedMaxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
+  }
+
   function applyLockedSize() {
     if (!renderer || !camera) return;
     lockedScale = Math.min(window.devicePixelRatio || 1, 1.0);
@@ -94,6 +105,7 @@ if (!canvas) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    refreshMaxScroll();
 
     if (backdropMat) backdropMat.uniforms.uAspect.value = camera.aspect;
     if (snowMat) snowMat.uniforms.uPixelRatio.value = lockedScale;
@@ -455,9 +467,10 @@ if (!canvas) {
   /* ========================================================================
      SCROLL CULLING (ZERO setSize / setPixelRatio during scroll!)
      ======================================================================== */
-  function updateHeroCulling() {
+  function updateHeroCulling(activeScrollY) {
     const heroH = heroStage ? Math.max(heroStage.offsetHeight, 1) : Math.max(window.innerHeight, 1);
-    heroProgress = Math.max(0, window.scrollY / heroH);
+    const sy = typeof activeScrollY === 'number' ? activeScrollY : (window.scrollY || 0);
+    heroProgress = Math.max(0, sy / heroH);
 
     if (heroGroup) {
       heroGroup.position.y = heroProgress * 11.8;
@@ -465,9 +478,10 @@ if (!canvas) {
     }
   }
 
-  function renderOnce() {
+  function renderOnce(activeScrollY) {
     if (!renderer || !scene || !camera || destroyed) return;
 
+    const sy = typeof activeScrollY === 'number' ? activeScrollY : (window.scrollY || 0);
     scrollDepth += (targetScrollDepth - scrollDepth) * 0.14;
     mouseSmooth.x += (mouseTarget.x - mouseSmooth.x) * 0.06;
     mouseSmooth.y += (mouseTarget.y - mouseSmooth.y) * 0.06;
@@ -490,9 +504,9 @@ if (!canvas) {
       bubbleMat.uniforms.uTime.value = elapsed;
     }
 
-    updateHeroCulling();
+    updateHeroCulling(sy);
     if (capBubbles) {
-      capBubbles.syncAndUpdate(lastDt, elapsed, scrollDepth, camera, mouseSmooth, isLowMotion, isReducedMotion);
+      capBubbles.syncAndUpdate(lastDt, elapsed, scrollDepth, camera, mouseSmooth, isLowMotion, isReducedMotion, sy);
     }
     renderer.render(scene, camera);
   }
@@ -504,21 +518,40 @@ if (!canvas) {
     }
     rafId = window.requestAnimationFrame(tick);
 
-    const bubblesActive = Boolean(capBubbles && capBubbles.isVisible());
-    const isScrollBoosting = bubblesActive && (nowMs < scrollBoostUntil);
-    const interval = isScrollBoosting
-      ? 0
-      : (((isHeroVisible && heroProgress < 0.88) || bubblesActive)
-          ? HERO_FPS_INTERVAL
-          : DEEP_FPS_INTERVAL);
     if (!lastFrameMs) lastFrameMs = nowMs;
     const rawDt = Math.min((nowMs - lastFrameMs) / 1000, 0.12);
     lastFrameMs = nowMs;
-    accumulator += rawDt;
 
+    // Frame-rate-independent exponential desktop wheel smoothing
+    if (isWheelSmoothing) {
+      const wDt = Math.min(rawDt, 0.05);
+      currentScrollY += (targetScrollY - currentScrollY) * (1 - Math.exp(-wDt * 12.0));
+      if (Math.abs(targetScrollY - currentScrollY) < 0.35) {
+        currentScrollY = targetScrollY;
+        isWheelSmoothing = false;
+        document.documentElement.style.scrollBehavior = '';
+      }
+      lastProgrammaticScrollY = currentScrollY;
+      window.scrollTo(0, currentScrollY);
+    }
+
+    const activeScrollY = isWheelSmoothing ? currentScrollY : (window.scrollY || 0);
+    if (cachedMaxScroll > 0) {
+      targetScrollDepth = Math.max(0, Math.min(1, activeScrollY / cachedMaxScroll));
+    }
+
+    // Steady native 60 FPS inside Section 01 (or during active wheel glide); throttled elsewhere
+    const bubblesActive = Boolean(capBubbles && capBubbles.isVisible());
+    const runNative60 = bubblesActive || isWheelSmoothing;
+    const interval = runNative60
+      ? 0
+      : ((isHeroVisible && heroProgress < 0.88) ? HERO_FPS_INTERVAL : DEEP_FPS_INTERVAL);
+
+    accumulator += rawDt;
     // Early return on throttled frames: NEVER clear buffer when skipping a frame
     if (interval > 0 && accumulator < interval) return;
-    const dt = Math.min(accumulator, 0.085);
+
+    const dt = runNative60 ? Math.min(rawDt, 0.05) : Math.min(accumulator, 0.085);
     accumulator = 0;
     lastDt = dt;
     elapsed += dt;
@@ -526,7 +559,7 @@ if (!canvas) {
     if (pelagic) {
       pelagic.update(dt, elapsed, scrollDepth);
     }
-    renderOnce();
+    renderOnce(activeScrollY);
   }
 
   function startLoop() {
@@ -570,20 +603,88 @@ if (!canvas) {
     mouseTarget.y = -(e.clientY / Math.max(window.innerHeight, 1)) * 2 + 1;
   }
 
-  function handleScrollBoost() {
-    if (isLowMotion || isReducedMotion || document.hidden) return;
-    if ((capBubbles && capBubbles.isVisible()) || (isHeroVisible && window.scrollY > 32)) {
-      scrollBoostUntil = performance.now() + 200;
+  function cancelWheelSmoothing() {
+    if (isWheelSmoothing) {
+      isWheelSmoothing = false;
+      document.documentElement.style.scrollBehavior = '';
+    }
+    currentScrollY = window.scrollY || 0;
+    targetScrollY = currentScrollY;
+    lastProgrammaticScrollY = currentScrollY;
+  }
+
+  function hasScrollableAncestor(target, deltaY) {
+    let el = target && target.nodeType === 1 ? target : null;
+    while (el && el !== document.body && el !== document.documentElement) {
+      if (el.scrollHeight > el.clientHeight + 2) {
+        const oy = window.getComputedStyle(el).overflowY;
+        if (oy === 'auto' || oy === 'scroll') {
+          if ((deltaY < 0 && el.scrollTop > 0) || (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight)) {
+            return true;
+          }
+        }
+      }
+      el = el.parentElement;
+    }
+    return false;
+  }
+
+  function handleWheel(e) {
+    if (destroyed || isLowMotion || isReducedMotion || document.hidden) return;
+    if (!finePointerQuery.matches || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    let dy = e.deltaY;
+    if (dy === 0) return;
+    if (e.deltaMode === 1) dy *= 36;
+    else if (e.deltaMode === 2) dy *= window.innerHeight * 0.85;
+    if (hasScrollableAncestor(e.target, dy)) return;
+
+    e.preventDefault();
+    if (!isWheelSmoothing) {
+      refreshMaxScroll();
+      currentScrollY = window.scrollY || 0;
+      targetScrollY = currentScrollY;
+      lastProgrammaticScrollY = currentScrollY;
+      document.documentElement.style.scrollBehavior = 'auto';
+      isWheelSmoothing = true;
+    }
+    targetScrollY = Math.max(0, Math.min(cachedMaxScroll, targetScrollY + dy));
+    startLoop();
+  }
+
+  function handleExternalScroll() {
+    if (!isWheelSmoothing) return;
+    if (Math.abs((window.scrollY || 0) - lastProgrammaticScrollY) > 2.5) {
+      cancelWheelSmoothing();
+    }
+  }
+
+  function handleKeyCancel(e) {
+    const k = e.key;
+    if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'PageDown' || k === 'PageUp' || k === 'Home' || k === 'End' || k === ' ' || k === 'Enter') {
+      cancelWheelSmoothing();
+    }
+  }
+
+  function handlePointerCancel(e) {
+    if (
+      e.pointerType === 'touch' ||
+      e.button === 1 ||
+      e.clientX >= document.documentElement.clientWidth ||
+      (e.target && e.target.closest && e.target.closest('a[href^="#"], #press-start-btn, #choose-next-pin-btn'))
+    ) {
+      cancelWheelSmoothing();
     }
   }
 
   function handleVisibilityChange() {
+    if (document.hidden) cancelWheelSmoothing();
     syncLoopState();
   }
 
   function destroy() {
     if (destroyed) return;
     destroyed = true;
+    cancelWheelSmoothing();
     stopLoop();
     if (resizeTimer !== null) {
       window.clearTimeout(resizeTimer);
@@ -595,7 +696,10 @@ if (!canvas) {
     }
     window.removeEventListener('resize', handleResize);
     window.removeEventListener('pointermove', handlePointerMove);
-    window.removeEventListener('scroll', handleScrollBoost);
+    window.removeEventListener('wheel', handleWheel);
+    window.removeEventListener('scroll', handleExternalScroll);
+    window.removeEventListener('keydown', handleKeyCancel);
+    window.removeEventListener('pointerdown', handlePointerCancel);
     document.removeEventListener('visibilitychange', handleVisibilityChange);
     if (pelagic) {
       pelagic.dispose();
@@ -656,48 +760,55 @@ if (!canvas) {
 
       window.addEventListener('resize', handleResize, { passive: true });
       window.addEventListener('pointermove', handlePointerMove, { passive: true });
-      window.addEventListener('scroll', handleScrollBoost, { passive: true });
+      window.addEventListener('wheel', handleWheel, { passive: false });
+      window.addEventListener('scroll', handleExternalScroll, { passive: true });
+      window.addEventListener('keydown', handleKeyCancel, { passive: true });
+      window.addEventListener('pointerdown', handlePointerCancel, { passive: true });
       document.addEventListener('visibilitychange', handleVisibilityChange);
       window.addEventListener('pagehide', destroy, { once: true });
       canvas.addEventListener('webglcontextlost', function (ev) {
         ev.preventDefault();
+        cancelWheelSmoothing();
         stopLoop();
         document.body.classList.add('eco-bubble-fallback');
         if (capBubbles) capBubbles.resetTransforms();
       });
 
-      if (!isLowMotion) renderOnce();
+      if (!isLowMotion) renderOnce(window.scrollY);
       syncLoopState();
 
       window.AbyssalOcean3D = {
         setScrollDepth: function (d) {
-          targetScrollDepth = Math.max(0, Math.min(1, Number(d) || 0));
-          updateHeroCulling();
-          if (!isLowMotion && !document.hidden) {
-            if (isReducedMotion) {
-              scrollDepth = targetScrollDepth;
-              renderOnce();
-            } else if (capBubbles && capBubbles.isVisible()) {
-              scrollBoostUntil = performance.now() + 200;
-            }
+          if (!isWheelSmoothing) {
+            targetScrollDepth = Math.max(0, Math.min(1, Number(d) || 0));
+          }
+          updateHeroCulling(isWheelSmoothing ? currentScrollY : window.scrollY);
+          if (isReducedMotion && !isLowMotion && !document.hidden) {
+            scrollDepth = targetScrollDepth;
+            renderOnce(window.scrollY);
           }
         },
         setReducedMotion: function (flag) {
           isReducedMotion = Boolean(flag);
+          if (isReducedMotion) cancelWheelSmoothing();
           syncLoopState();
-          if (isReducedMotion && !isLowMotion) renderOnce();
+          if (isReducedMotion && !isLowMotion) renderOnce(window.scrollY);
         },
         setLowMotion: function (flag) {
           isLowMotion = Boolean(flag);
           document.body.classList.toggle('eco-bubble-fallback', isLowMotion);
-          if (isLowMotion && capBubbles) capBubbles.resetTransforms();
+          if (isLowMotion) {
+            cancelWheelSmoothing();
+            if (capBubbles) capBubbles.resetTransforms();
+          }
           syncLoopState();
-          if (!isLowMotion) renderOnce();
+          if (!isLowMotion) renderOnce(window.scrollY);
         },
         refreshCapabilityBubbles: function () {
+          refreshMaxScroll();
           if (capBubbles) {
             capBubbles.refreshLayout();
-            if (!isLowMotion && !document.hidden) renderOnce();
+            if (!isLowMotion && !document.hidden) renderOnce(isWheelSmoothing ? currentScrollY : window.scrollY);
           }
         },
         destroy: destroy

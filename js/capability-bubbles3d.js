@@ -194,9 +194,9 @@ export function createCapabilityBubbles(THREE) {
   bubbleMesh.frustumCulled = false;
   group.add(bubbleMesh);
 
-  const anchors = [];
+  const cached = [];
   for (let i = 0; i < BUBBLE_COUNT; i += 1) {
-    anchors.push({ el: null, innerEl: null, docCx: 0, docCy: 0, radiusPx: 0, valid: false });
+    cached.push({ el: null, innerEl: null, docCenterX: 0, docCenterY: 0, radiusPx: 0, valid: false });
   }
 
   /* Pre-allocated reusable objects (zero per-frame allocations) */
@@ -209,12 +209,6 @@ export function createCapabilityBubbles(THREE) {
   const _tmpScale = new THREE.Vector3();
   const _tmpMat = new THREE.Matrix4();
 
-  /* Pre-allocated zero-reflow live anchor read buffers */
-  const liveRectTop = new Float32Array(BUBBLE_COUNT);
-  const liveCx = new Float32Array(BUBBLE_COUNT);
-  const liveCy = new Float32Array(BUBBLE_COUNT);
-  const liveRadius = new Float32Array(BUBBLE_COUNT);
-  const maskActive = new Uint8Array(BUBBLE_COUNT);
   const isDesktopPointer = window.matchMedia('(pointer: fine)');
 
   let viewportW = Math.max(window.innerWidth, 1);
@@ -222,6 +216,7 @@ export function createCapabilityBubbles(THREE) {
   let lockedPixelRatio = Math.min(window.devicePixelRatio || 1, 1.0);
   let inViewport = false;
   let observer = null;
+  let resizeObs = null;
   let gridEl = null;
 
   const sectionEl = document.getElementById('capabilities');
@@ -231,7 +226,7 @@ export function createCapabilityBubbles(THREE) {
     const bubble = target.closest('.crystal-bubble');
     if (!bubble) return -1;
     for (let i = 0; i < BUBBLE_COUNT; i += 1) {
-      if (anchors[i].el === bubble) return i;
+      if (cached[i].el === bubble) return i;
     }
     return -1;
   }
@@ -244,7 +239,7 @@ export function createCapabilityBubbles(THREE) {
   function handlePointerOut(ev) {
     const idx = findBubbleIndex(ev.target);
     if (idx < 0) return;
-    if (ev.relatedTarget && anchors[idx].el && anchors[idx].el.contains(ev.relatedTarget)) return;
+    if (ev.relatedTarget && cached[idx].el && cached[idx].el.contains(ev.relatedTarget)) return;
     hoverTargets[idx] = 0;
   }
 
@@ -262,21 +257,28 @@ export function createCapabilityBubbles(THREE) {
     }
   }
 
+  /* Called ONLY on init, fonts.ready, resize, ResizeObserver, or explicit layout refresh — NEVER in rAF/scroll */
   function refreshLayout() {
     ensureDelegatedListeners();
     const nodes = document.querySelectorAll('#soc-pillars-grid .crystal-bubble');
+    const sx = window.scrollX || 0;
+    const sy = window.scrollY || 0;
     for (let i = 0; i < BUBBLE_COUNT; i += 1) {
-      const a = anchors[i];
+      const c = cached[i];
       const el = nodes[i] || null;
       if (!el) {
-        a.el = null;
-        a.innerEl = null;
-        a.valid = false;
+        c.el = null;
+        c.innerEl = null;
+        c.valid = false;
         continue;
       }
-      a.el = el;
-      a.innerEl = el.querySelector('.bubble-inner-text, .crystal-bubble-inner');
-      a.valid = true;
+      const rect = el.getBoundingClientRect();
+      c.el = el;
+      c.innerEl = el.querySelector('.bubble-inner-text, .crystal-bubble-inner');
+      c.docCenterX = rect.left + sx + rect.width * 0.5;
+      c.docCenterY = rect.top + sy + rect.height * 0.5;
+      c.radiusPx = Math.min(rect.width, rect.height) * 0.495;
+      c.valid = rect.width > 8 && rect.height > 8;
     }
   }
 
@@ -291,59 +293,17 @@ export function createCapabilityBubbles(THREE) {
 
   function resetTransforms() {
     for (let i = 0; i < BUBBLE_COUNT; i += 1) {
-      const a = anchors[i];
-      if (a.innerEl) a.innerEl.style.transform = '';
-      if (a.el) {
-        a.el.classList.remove('is-top-masking');
-        a.el.style.removeProperty('--glaze-x');
-        a.el.style.removeProperty('--glaze-y');
-        a.el.style.removeProperty('--glaze-s');
-        a.el.style.removeProperty('--mask-offset');
-      }
-      maskActive[i] = 0;
+      const c = cached[i];
+      if (c.innerEl) c.innerEl.style.transform = '';
       hoverTargets[i] = 0;
       hoverCurrent[i] = 0;
     }
     hoverAttr.needsUpdate = true;
   }
 
-  function syncAndUpdate(dt, elapsed, scrollDepth, camera, mouseSmooth, lowMotion, reducedMotion) {
-    if (!inViewport || lowMotion) {
+  function syncAndUpdate(dt, elapsed, scrollDepth, camera, mouseSmooth, lowMotion, reducedMotion, activeScrollY) {
+    if (!inViewport || lowMotion || !cached[0].valid) {
       if (group.visible) group.visible = false;
-      return;
-    }
-
-    if (!anchors[0].el) {
-      refreshLayout();
-      if (!anchors[0].el) {
-        group.visible = false;
-        return;
-      }
-    }
-
-    // Phase A: Batch read ALL 3 stationary outer anchors first (zero forced layout thrash, zero Y-lerp)
-    let anyValid = false;
-    for (let i = 0; i < BUBBLE_COUNT; i += 1) {
-      const a = anchors[i];
-      if (!a.el || !a.el.isConnected) {
-        a.valid = false;
-        continue;
-      }
-      const rect = a.el.getBoundingClientRect();
-      if (rect.width <= 8 || rect.height <= 8) {
-        a.valid = false;
-        continue;
-      }
-      a.valid = true;
-      anyValid = true;
-      liveRectTop[i] = rect.top;
-      liveCx[i] = rect.left + rect.width * 0.5;
-      liveCy[i] = rect.top + rect.height * 0.5;
-      liveRadius[i] = Math.min(rect.width, rect.height) * 0.495;
-    }
-
-    if (!anyValid) {
-      group.visible = false;
       return;
     }
 
@@ -351,24 +311,24 @@ export function createCapabilityBubbles(THREE) {
 
     const vw = Math.max(window.innerWidth, 1);
     const vh = Math.max(window.innerHeight, 1);
+    const sx = window.scrollX || 0;
+    const sy = typeof activeScrollY === 'number' ? activeScrollY : (window.scrollY || 0);
     const finePtr = !reducedMotion && isDesktopPointer.matches;
     const parallaxX = finePtr ? (-mouseSmooth.x * 2.5) : 0;
     const parallaxY = finePtr ? (mouseSmooth.y * 2.2) : 0;
-    const glazePx = finePtr ? (mouseSmooth.x * 1.6) : 0;
-    const glazePy = finePtr ? (-mouseSmooth.y * 1.4) : 0;
 
     camera.getWorldDirection(_camDir);
     _lightVec.set(-0.24 + mouseSmooth.x * 0.14, 0.88 + mouseSmooth.y * 0.06, 0.41).normalize();
 
     const lerpRate = dt > 0 ? Math.min(1, dt * 8.5) : 0.18;
 
-    // Phase B: Apply shared buoyancy + interior parallax + 1:1 camera-plane projection
+    // Zero-reflow arithmetic projection + GPU-only .bubble-inner-text transform write
     for (let i = 0; i < BUBBLE_COUNT; i += 1) {
-      const a = anchors[i];
+      const c = cached[i];
       hoverCurrent[i] += (hoverTargets[i] - hoverCurrent[i]) * lerpRate;
       const h = hoverCurrent[i];
 
-      if (!a.valid) {
+      if (!c.valid) {
         _centerPos.set(0, 0, -100);
         _tmpScale.set(0, 0, 1);
         _tmpMat.compose(_centerPos, camera.quaternion, _tmpScale);
@@ -376,47 +336,31 @@ export function createCapabilityBubbles(THREE) {
         continue;
       }
 
-      // Single source of truth for submerged buoyancy wave (shared by sphere + glaze + suspended text)
+      const screenX = c.docCenterX - sx;
+      const screenY = c.docCenterY - sy;
+
+      // Single source of truth for submerged buoyancy wave (shared by sphere + suspended text)
       const floatY = reducedMotion ? 0 : (Math.sin(elapsed * (0.85 + i * 0.12) + phases[i]) * 7.0);
       const floatX = reducedMotion ? 0 : (Math.cos(elapsed * (0.55 + i * 0.08) + phases[i] * 1.4) * 2.5);
       const tiltDeg = reducedMotion ? 0 : (Math.sin(elapsed * 0.65 + phases[i] + 0.8) * 0.75);
       const hoverLiftPx = -5.5 * h;
       const hoverScale = 1.0 + 0.03 * h;
 
-      if (a.innerEl) {
+      if (c.innerEl) {
         if (reducedMotion && h < 0.001) {
-          a.innerEl.style.transform = '';
+          c.innerEl.style.transform = '';
         } else {
           const tx = floatX * 1.15 + parallaxX;
           const ty = floatY * 1.12 + hoverLiftPx + parallaxY;
-          a.innerEl.style.transform =
+          c.innerEl.style.transform =
             'translate3d(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px,0) ' +
             'rotate(' + tiltDeg.toFixed(2) + 'deg) ' +
             'scale(' + hoverScale.toFixed(4) + ')';
         }
       }
 
-      // Sync foreground glass reflection glaze (::after) & per-pixel top-edge dissolve
-      a.el.style.setProperty('--glaze-x', (floatX + glazePx).toFixed(2) + 'px');
-      a.el.style.setProperty('--glaze-y', (floatY + hoverLiftPx + glazePy).toFixed(2) + 'px');
-      a.el.style.setProperty('--glaze-s', hoverScale.toFixed(4));
-
-      const topEdgeY = liveRectTop[i] + floatY + hoverLiftPx - 6;
-      if (topEdgeY < 162) {
-        if (!maskActive[i]) {
-          a.el.classList.add('is-top-masking');
-          maskActive[i] = 1;
-        }
-        a.el.style.setProperty('--mask-offset', liveRectTop[i].toFixed(1) + 'px');
-      } else if (maskActive[i]) {
-        a.el.classList.remove('is-top-masking');
-        a.el.style.removeProperty('--mask-offset');
-        maskActive[i] = 0;
-      }
-
-      // Exact 1:1 live projection (ZERO Y-axis lerp)
-      const cx = liveCx[i] + floatX;
-      const cy = liveCy[i] + floatY + hoverLiftPx;
+      const cx = screenX + floatX;
+      const cy = screenY + floatY + hoverLiftPx;
 
       const ndcX = (cx / vw) * 2 - 1;
       const ndcY = -(cy / vh) * 2 + 1;
@@ -426,7 +370,7 @@ export function createCapabilityBubbles(THREE) {
       _centerPos.copy(camera.position).addScaledVector(_rayDir, tCenter);
 
       // Unproject top screen edge (cx, cy - rPx) onto the same camera-parallel plane for 1:1 circle radius
-      const rPx = liveRadius[i] * hoverScale;
+      const rPx = c.radiusPx * hoverScale;
       const ndcYTop = -((cy - rPx) / vh) * 2 + 1;
       _rayPt.set(ndcX, ndcYTop, 0.5).unproject(camera);
       _rayDir.copy(_rayPt).sub(camera.position).normalize();
@@ -449,15 +393,22 @@ export function createCapabilityBubbles(THREE) {
     u.uPointer.value.copy(mouseSmooth);
   }
 
+  if (sectionEl && 'ResizeObserver' in window) {
+    resizeObs = new ResizeObserver(function () {
+      refreshLayout();
+    });
+    resizeObs.observe(sectionEl);
+  }
+
   if (sectionEl && 'IntersectionObserver' in window) {
     observer = new IntersectionObserver(function (entries) {
       inViewport = entries[0].isIntersecting;
-      if (inViewport) {
+      if (inViewport && !cached[0].valid) {
         refreshLayout();
-      } else {
+      } else if (!inViewport) {
         group.visible = false;
       }
-    }, { rootMargin: '150px 0px', threshold: 0 });
+    }, { rootMargin: '0px 0px', threshold: 0 });
     observer.observe(sectionEl);
   } else {
     inViewport = true;
@@ -468,6 +419,10 @@ export function createCapabilityBubbles(THREE) {
   }
 
   function dispose() {
+    if (resizeObs) {
+      resizeObs.disconnect();
+      resizeObs = null;
+    }
     if (observer) {
       observer.disconnect();
       observer = null;
