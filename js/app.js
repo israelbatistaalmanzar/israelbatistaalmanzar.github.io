@@ -25,8 +25,14 @@
 
   let activeAboutTab = 'timeline';
   let activeLocation = 'sdo';
-  let activeFilter = 'all';
-  let nextPinSelected = false;
+  let activeMapPill = 'overview';
+  let selectedOpenPlaceName = '';
+  let expandedProjectId = null;
+  let expandedServiceId = null;
+  let leafletMap = null;
+  let leafletGeoLayer = null;
+  let leafletLoadingPromise = null;
+  let selectedOpenLayer = null;
   let audioCtx = null;
   let audioEnabled = false;
 
@@ -86,15 +92,12 @@
   const footerEmailToast = document.getElementById('footer-email-toast');
   let emailToastTimer = null;
 
-  const mapSvg = document.getElementById('world-footprint-svg');
-  const mapHoverTooltip = document.getElementById('map-hover-tooltip');
+  const mapContainer = document.getElementById('footprint-leaflet-map');
+  const mapLazyStatus = document.getElementById('map-lazy-status');
   const mapInfoCard = document.getElementById('map-info-card');
   const mapQuickPills = Array.prototype.slice.call(document.querySelectorAll('[data-loc-btn]'));
   const chooseNextPinBtn = document.getElementById('choose-next-pin-btn');
-  let mapPins = [];
-  let selectedNextBlockId = null;
 
-  const filterBtns = Array.prototype.slice.call(document.querySelectorAll('[data-filter]'));
   const projectsGrid = document.getElementById('projects-grid');
 
   const hireRolesList = document.getElementById('hire-roles-list');
@@ -201,32 +204,30 @@
       if (typeof val === 'string') el.textContent = val;
     });
 
-    /* Single Primary CV Download Button (auto-swaps EN <-> ES PDF) */
+    /* CV links open in new browser tab (no forced auto-download) */
     const cvInfo = DATA.contact.cv[lang] || DATA.contact.cv.en;
     if (primaryCvBtn) {
       primaryCvBtn.setAttribute('href', cvInfo.href);
-      primaryCvBtn.setAttribute('download', cvInfo.download);
+      primaryCvBtn.removeAttribute('download');
+      primaryCvBtn.setAttribute('target', '_blank');
+      primaryCvBtn.setAttribute('rel', 'noopener noreferrer');
     }
     if (primaryCvLabel) primaryCvLabel.textContent = cvInfo.label;
     if (primaryCvSub) primaryCvSub.textContent = cvInfo.sub;
     if (hudCvBtn) {
       hudCvBtn.setAttribute('href', cvInfo.href);
-      hudCvBtn.setAttribute('download', cvInfo.download);
+      hudCvBtn.removeAttribute('download');
+      hudCvBtn.setAttribute('target', '_blank');
+      hudCvBtn.setAttribute('rel', 'noopener noreferrer');
     }
     if (hudCvLabel) hudCvLabel.textContent = cvInfo.shortLabel;
-
-    /* Next-pin banner if active */
-    if (nextPinSelected && nextPinBanner) {
-      nextPinBanner.textContent = dict.hire.nextPinBanner;
-      nextPinBanner.hidden = false;
-    }
 
     /* Render dynamic lists & modules */
     renderRolesAndStory();
     renderExperienceTimeline();
     renderSocPillars();
     renderKpis();
-    renderMapInfo(activeLocation);
+    renderMapInfo(activeLocation, selectedOpenPlaceName);
     renderProjects();
     renderServices();
     refreshFadeTargets();
@@ -254,22 +255,28 @@
     const ctaLabel = (dict.services && dict.services.cta) || 'Request Scope';
     servicesGrid.innerHTML = DATA.services.map(function (s) {
       const copy = s[lang] || s.en;
-      const tagsHtml = (s.tags || []).map(function (tg) {
-        return '<span class="tag-pill">' + escapeHtml(tg) + '</span>';
-      }).join('');
+      const isOpen = expandedServiceId === s.id;
       const badgeHtml = copy.badge
         ? '<span class="service-signature-badge">' + escapeHtml(copy.badge) + '</span>'
         : '';
+      const toolsLine = (s.tags || []).join(' · ');
       const mailHref = 'mailto:' + email + '?subject=' + encodeURIComponent(s.subject || copy.title);
-      return '<article class="glass-card service-card' + (s.signature ? ' is-signature' : '') + '">' +
-        '<div class="service-top">' +
-          '<h3 class="service-title">' + escapeHtml(copy.title) + '</h3>' +
-          badgeHtml +
-        '</div>' +
-        '<p class="service-desc">' + escapeHtml(copy.desc) + '</p>' +
-        '<div class="tag-list">' + tagsHtml + '</div>' +
-        '<div class="service-foot">' +
-          '<a class="service-cta" href="' + escapeHtml(mailHref) + '">' + escapeHtml(ctaLabel) + ' <span aria-hidden="true">&rarr;</span></a>' +
+      return '<article class="service-row' + (isOpen ? ' is-open' : '') + (s.signature ? ' is-signature' : '') + '" data-service-id="' + escapeHtml(s.id) + '">' +
+        '<button type="button" class="service-row-trigger" data-service-toggle="' + escapeHtml(s.id) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="srv-panel-' + escapeHtml(s.id) + '">' +
+          '<span class="service-row-heading">' +
+            '<span class="service-title">' + escapeHtml(copy.title) + '</span>' +
+            badgeHtml +
+          '</span>' +
+          '<span class="service-row-icon" aria-hidden="true">+</span>' +
+        '</button>' +
+        '<div id="srv-panel-' + escapeHtml(s.id) + '" class="service-collapse' + (isOpen ? ' is-open' : '') + '">' +
+          '<div class="service-collapse-inner">' +
+            '<p class="service-desc">' + escapeHtml(copy.desc) + '</p>' +
+            '<p class="service-tools-line">' + escapeHtml(toolsLine) + '</p>' +
+            '<div class="service-foot">' +
+              '<a class="service-cta" href="' + escapeHtml(mailHref) + '">' + escapeHtml(ctaLabel) + ' <span aria-hidden="true">&rarr;</span></a>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
       '</article>';
     }).join('');
@@ -311,7 +318,8 @@
     if (panelTimeline) panelTimeline.hidden = activeAboutTab !== 'timeline';
     if (panelFootprint) panelFootprint.hidden = activeAboutTab !== 'footprint';
     if (activeAboutTab === 'footprint') {
-      renderMapInfo(activeLocation);
+      renderMapInfo(activeLocation, selectedOpenPlaceName);
+      ensureLeafletMap();
     }
     refreshFadeTargets();
   }
@@ -403,256 +411,373 @@
   }
 
   /* ========================================================================
-     REAL ADM1 CHOROPLETH OPERATIONS MAP (zero runtime D3 / zero rAF)
+     UNIFIED 2D INTERACTIVE LEAFLET MAP (100% lazy-loaded on tab click)
      ======================================================================== */
-  function buildChoroplethMap() {
-    const MD = window.MAP_DATA;
-    if (!mapSvg || !MD) return;
+  const MAP_OVERVIEW_BOUNDS = [[17.2, -98.5], [44.2, -66.5]];
+  const MAP_DR_BOUNDS = [[17.48, -72.02], [19.98, -68.30]];
 
-    const usStatesHtml = MD.us.states.map(function (s) {
-      const cls = 'map-block' + (s.tier ? ' tier-1' : '') + (s.active ? ' is-active' : '');
-      const locAttr = s.active ? ' data-loc="usa"' : '';
-      return '<path class="' + cls + '" data-block-id="US-' + escapeHtml(s.id) + '" data-block-name="' + escapeHtml(s.name) + '" data-block-active="' + (s.active ? '1' : '0') + '"' + locAttr + ' tabindex="0" d="' + s.d + '"/>';
-    }).join('');
-
-    const domProvsHtml = MD.dom.provinces.map(function (p) {
-      const cls = 'map-block' + (p.tier ? ' tier-1' : '') + (p.active ? ' is-active' : '');
-      const locAttr = p.loc ? ' data-loc="' + escapeHtml(p.loc) + '"' : '';
-      return '<path class="' + cls + '" data-block-id="DO-' + escapeHtml(p.id) + '" data-block-name="' + escapeHtml(p.name) + '" data-block-active="' + (p.active ? '1' : '0') + '"' + locAttr + ' tabindex="0" d="' + p.d + '"/>';
-    }).join('');
-
-    const usPin = MD.us.pin;
-    const sdoPin = MD.dom.sdoPin;
-    const scbPin = MD.dom.scbPin;
-    const arcCtrlX = Math.round((usPin[0] + sdoPin[0]) * 0.5);
-    const arcCtrlY = Math.min(usPin[1], sdoPin[1]) - 92;
-
-    mapSvg.innerHTML =
-      '<defs>' +
-        '<clipPath id="usPanelClip"><rect x="14" y="38" width="546" height="364" rx="10"/></clipPath>' +
-        '<clipPath id="domInsetClip"><rect x="580" y="38" width="326" height="364" rx="10"/></clipPath>' +
-      '</defs>' +
-      /* Dual cartographic panel frames */
-      '<rect x="14" y="38" width="546" height="364" rx="10" fill="rgba(4, 10, 22, 0.72)" stroke="rgba(56, 189, 248, 0.22)" stroke-width="1"/>' +
-      '<rect x="580" y="38" width="326" height="364" rx="10" fill="rgba(5, 13, 28, 0.86)" stroke="rgba(56, 189, 248, 0.36)" stroke-width="1.2"/>' +
-      /* Headers — wide horizontal clearance so text never overlaps */
-      '<text x="20" y="24" text-anchor="start" class="map-panel-header">USA · ADM1 STATES</text>' +
-      '<text x="556" y="24" text-anchor="end" class="map-panel-sub">EST / UTC-4 ALIGNMENT</text>' +
-      '<text x="584" y="24" text-anchor="start" class="map-panel-header">DOMINICAN REPUBLIC · ADM1</text>' +
-      '<text x="904" y="24" text-anchor="end" class="map-panel-sub">18.49° N · 69.93° W</text>' +
-      /* US Layer */
-      '<g clip-path="url(#usPanelClip)">' +
-        '<path class="map-graticule" d="' + MD.us.graticule + '"/>' +
-        '<g class="map-us-states">' + usStatesHtml + '</g>' +
-        '<path class="map-mesh-borders" d="' + MD.us.mesh + '"/>' +
-      '</g>' +
-      /* Dominican Republic ADM1 Inset + Haiti Context */
-      '<g clip-path="url(#domInsetClip)">' +
-        '<path class="map-graticule" d="' + MD.dom.graticule + '"/>' +
-        '<path class="map-haiti" d="' + MD.dom.haiti + '"/>' +
-        '<text x="598" y="230" class="map-muted-label">HT</text>' +
-        '<g class="map-dom-provs">' + domProvsHtml + '</g>' +
-      '</g>' +
-      /* Geodesic arc connecting Santo Domingo <-> US East Coast */
-      '<path class="map-flight-arc" d="M ' + sdoPin[0] + ' ' + sdoPin[1] + ' Q ' + arcCtrlX + ' ' + arcCtrlY + ' ' + usPin[0] + ' ' + usPin[1] + '"/>' +
-      /* Projected Pin: US East Coast */
-      '<g class="map-pin" data-loc="usa" tabindex="0" role="button" aria-label="United States — Remote Alignment">' +
-        '<circle class="pin-ring" cx="' + usPin[0] + '" cy="' + usPin[1] + '" r="10"/>' +
-        '<circle class="pin-dot" cx="' + usPin[0] + '" cy="' + usPin[1] + '" r="4.5"/>' +
-        '<g transform="translate(' + (usPin[0] - 88) + ',' + (usPin[1] - 26) + ')">' +
-          '<rect width="16" height="10" rx="1.5" fill="#F8FAFC"/>' +
-          '<rect width="16" height="2" fill="#B22234"/>' +
-          '<rect y="4" width="16" height="2" fill="#B22234"/>' +
-          '<rect y="8" width="16" height="2" fill="#B22234"/>' +
-          '<rect width="7" height="6" fill="#3C3B6E"/>' +
-        '</g>' +
-        '<text x="' + (usPin[0] - 68) + '" y="' + (usPin[1] - 18) + '" class="pin-label">USA · EST</text>' +
-      '</g>' +
-      /* Projected Pin: San Cristóbal (SCB) — leader line lower-left */
-      '<g class="map-pin" data-loc="scb" tabindex="0" role="button" aria-label="San Cristóbal, Dominican Republic">' +
-        '<line class="pin-leader" x1="' + scbPin[0] + '" y1="' + scbPin[1] + '" x2="' + (scbPin[0] - 28) + '" y2="' + (scbPin[1] + 32) + '"/>' +
-        '<circle class="pin-ring" cx="' + scbPin[0] + '" cy="' + scbPin[1] + '" r="8"/>' +
-        '<circle class="pin-dot" cx="' + scbPin[0] + '" cy="' + scbPin[1] + '" r="3.8"/>' +
-        '<text x="' + (scbPin[0] - 32) + '" y="' + (scbPin[1] + 38) + '" text-anchor="end" class="pin-label">San Cristóbal</text>' +
-      '</g>' +
-      /* Projected Pin: Santo Domingo (SDO) — leader line upper-right + DR flag */
-      '<g class="map-pin is-selected" data-loc="sdo" tabindex="0" role="button" aria-label="Santo Domingo, Dominican Republic">' +
-        '<line class="pin-leader" x1="' + sdoPin[0] + '" y1="' + sdoPin[1] + '" x2="' + (sdoPin[0] + 22) + '" y2="' + (sdoPin[1] - 36) + '"/>' +
-        '<circle class="pin-ring" cx="' + sdoPin[0] + '" cy="' + sdoPin[1] + '" r="9.5"/>' +
-        '<circle class="pin-dot" cx="' + sdoPin[0] + '" cy="' + sdoPin[1] + '" r="4.5"/>' +
-        '<g transform="translate(' + (sdoPin[0] + 26) + ',' + (sdoPin[1] - 46) + ')">' +
-          '<rect width="15" height="10" rx="1.5" fill="#002D62"/>' +
-          '<rect x="7.5" width="7.5" height="4.5" fill="#CE1126"/>' +
-          '<rect y="5.5" width="7.5" height="4.5" fill="#CE1126"/>' +
-          '<rect x="6" width="3" height="10" fill="#F8FAFC"/>' +
-          '<rect y="3.5" width="15" height="3" fill="#F8FAFC"/>' +
-        '</g>' +
-        '<text x="' + (sdoPin[0] + 26) + '" y="' + (sdoPin[1] - 24) + '" text-anchor="start" class="pin-label">Santo Domingo</text>' +
-      '</g>' +
-      /* Next-Pin Amber Beacon */
-      '<g id="next-pin-marker" class="map-pin-next" hidden>' +
-        '<circle class="pin-ring-amber" cx="288" cy="200" r="13"/>' +
-        '<circle class="pin-dot-amber" cx="288" cy="200" r="5"/>' +
-        '<text x="288" y="180" text-anchor="middle" class="pin-label-amber">★ NEXT PIN</text>' +
-      '</g>' +
-      /* Bottom metadata bar */
-      '<text x="20" y="422" class="map-panel-sub">SOURCES: US-ATLAS ADM1 · GEOBOUNDARIES DOM ADM1 (32 SUBDIVISIONS) · WORLD-ATLAS HT</text>' +
-      '<text x="900" y="422" text-anchor="end" class="map-panel-sub">STATIC SVG · 0% IDLE CPU</text>';
-
-    mapPins = Array.prototype.slice.call(mapSvg.querySelectorAll('.map-pin[data-loc]'));
-
-    /* Bind hover tooltip + click interactivity on every ADM1 block */
-    mapSvg.querySelectorAll('.map-block').forEach(function (blk) {
-      const name = blk.getAttribute('data-block-name');
-      const isAct = blk.getAttribute('data-block-active') === '1';
-      const loc = blk.getAttribute('data-loc');
-      const blockId = blk.getAttribute('data-block-id');
-
-      function showTip() {
-        if (!mapHoverTooltip) return;
-        const statusTxt = isAct
-          ? (lang === 'es' ? 'Activo / Alineado' : 'Active / Aligned')
-          : (lang === 'es' ? 'Próxima oportunidad' : 'Open Opportunity');
-        mapHoverTooltip.textContent = name + ' · ' + statusTxt;
-        mapHoverTooltip.hidden = false;
-      }
-
-      function hideTip() {
-        if (mapHoverTooltip) mapHoverTooltip.hidden = true;
-      }
-
-      function selectBlk() {
-        if (loc) {
-          selectedNextBlockId = null;
-          playTone(493.88, 587.33, 0.08, 0.02);
-          renderMapInfo(loc);
-        } else {
-          selectedNextBlockId = blockId;
-          nextPinSelected = true;
-          mapSvg.querySelectorAll('.map-block.is-next').forEach(function (el) { el.classList.remove('is-next'); });
-          blk.classList.add('is-next');
-          renderMapInfo('next', name);
-        }
-      }
-
-      blk.addEventListener('mouseenter', showTip);
-      blk.addEventListener('focus', showTip);
-      blk.addEventListener('mouseleave', hideTip);
-      blk.addEventListener('blur', hideTip);
-      blk.addEventListener('click', selectBlk);
-      blk.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter' || ev.key === ' ') {
-          ev.preventDefault();
-          selectBlk();
-        }
-      });
+  function loadStylesheetOnce(href) {
+    return new Promise(function (resolve, reject) {
+      const existing = document.querySelector('link[href="' + href + '"]');
+      if (existing) { resolve(); return; }
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      link.crossOrigin = 'anonymous';
+      link.onload = resolve;
+      link.onerror = reject;
+      document.head.appendChild(link);
     });
+  }
 
-    mapPins.forEach(function (pin) {
-      function select() {
-        const locId = pin.getAttribute('data-loc');
-        if (!locId) return;
-        selectedNextBlockId = null;
-        playTone(493.88, 587.33, 0.08, 0.02);
-        renderMapInfo(locId);
+  function loadScriptOnce(src) {
+    return new Promise(function (resolve, reject) {
+      if (window.L) { resolve(); return; }
+      const existing = document.querySelector('script[src="' + src + '"]');
+      if (existing) {
+        existing.addEventListener('load', resolve, { once: true });
+        existing.addEventListener('error', reject, { once: true });
+        return;
       }
-      pin.addEventListener('click', select);
-      pin.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter' || ev.key === ' ') {
-          ev.preventDefault();
-          select();
-        }
+      const script = document.createElement('script');
+      script.src = src;
+      script.crossOrigin = 'anonymous';
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+
+  function buildGeodesicArc(fromLatLng, toLatLng, steps) {
+    const pts = [];
+    const midLat = (fromLatLng[0] + toLatLng[0]) * 0.5 + 1.8;
+    const midLng = (fromLatLng[1] + toLatLng[1]) * 0.5 + 5.6;
+    for (let i = 0; i <= steps; i += 1) {
+      const t = i / steps;
+      const u = 1 - t;
+      pts.push([
+        u * u * fromLatLng[0] + 2 * u * t * midLat + t * t * toLatLng[0],
+        u * u * fromLatLng[1] + 2 * u * t * midLng + t * t * toLatLng[1]
+      ]);
+    }
+    return pts;
+  }
+
+  function getRegionStyle(feature, isSelected, isHover) {
+    const key = feature.properties && feature.properties.regionKey;
+    if (key) {
+      if (isSelected || isHover) {
+        return { fillColor: '#F59E0B', fillOpacity: 0.48, color: '#FCD34D', weight: 1.7 };
+      }
+      return { fillColor: '#0EA5E9', fillOpacity: 0.42, color: '#38BDF8', weight: 1.35 };
+    }
+    if (isSelected || isHover) {
+      return { fillColor: '#F59E0B', fillOpacity: 0.36, color: '#FCD34D', weight: 1.4 };
+    }
+    return { fillColor: '#1E293B', fillOpacity: 0.35, color: 'rgba(56, 189, 248, 0.22)', weight: 0.75 };
+  }
+
+  function restyleGeoLayers() {
+    if (!leafletGeoLayer) return;
+    leafletGeoLayer.eachLayer(function (layer) {
+      const props = layer.feature && layer.feature.properties;
+      if (!props) return;
+      const isSelected = props.regionKey
+        ? (activeLocation === props.regionKey)
+        : (activeLocation === 'open' && selectedOpenLayer === layer);
+      layer.setStyle(getRegionStyle(layer.feature, isSelected, false));
+    });
+  }
+
+  function flyToMapTarget(key) {
+    if (!leafletMap) return;
+    if (key === 'overview') {
+      leafletMap.flyToBounds(MAP_OVERVIEW_BOUNDS, { padding: [20, 20], duration: 0.85 });
+    } else if (key === 'sdo') {
+      leafletMap.flyToBounds(MAP_DR_BOUNDS, { padding: [18, 18], duration: 0.85 });
+    } else if (key === 'scb') {
+      leafletMap.flyTo([18.44, -70.11], 9, { duration: 0.85 });
+    } else if (key === 'md') {
+      leafletMap.flyTo([38.72, -76.45], 7, { duration: 0.85 });
+    }
+  }
+
+  function ensureLeafletMap() {
+    if (!mapContainer) return;
+    if (leafletMap) {
+      window.setTimeout(function () {
+        if (leafletMap) leafletMap.invalidateSize();
+      }, 60);
+      return;
+    }
+    if (leafletLoadingPromise) return;
+
+    leafletLoadingPromise = Promise.all([
+      loadStylesheetOnce('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css'),
+      loadScriptOnce('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js'),
+      fetch('./data/footprint-adm1.json').then(function (r) {
+        if (!r.ok) throw new Error('GeoJSON HTTP ' + r.status);
+        return r.json();
+      })
+    ]).then(function (results) {
+      const geojson = results[2];
+      const L = window.L;
+      if (!L || !mapContainer) return;
+
+      if (mapLazyStatus && mapLazyStatus.parentNode) {
+        mapLazyStatus.parentNode.removeChild(mapLazyStatus);
+      }
+
+      leafletMap = L.map(mapContainer, {
+        zoomControl: true,
+        attributionControl: true,
+        scrollWheelZoom: true,
+        minZoom: 3,
+        maxZoom: 12,
+        worldCopyJump: false
       });
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd',
+        maxZoom: 19,
+        className: 'abyssal-map-tiles',
+        attribution: '&copy; OpenStreetMap &copy; CARTO'
+      }).addTo(leafletMap);
+
+      leafletMap.fitBounds(MAP_OVERVIEW_BOUNDS, { padding: [20, 20] });
+
+      leafletGeoLayer = L.geoJSON(geojson, {
+        style: function (feat) {
+          const k = feat.properties && feat.properties.regionKey;
+          return getRegionStyle(feat, k && k === activeLocation, false);
+        },
+        onEachFeature: function (feat, layer) {
+          const props = feat.properties || {};
+          const name = props.name || 'Region';
+          const isWorked = Boolean(props.regionKey);
+
+          layer.bindTooltip(function () {
+            const tag = isWorked
+              ? (lang === 'es' ? 'Trabajado' : 'Worked')
+              : (lang === 'es' ? 'Territorio Disponible' : 'Open Territory');
+            return escapeHtml(name) + ' · ' + escapeHtml(tag);
+          }, { sticky: true, direction: 'top', className: 'abyssal-leaflet-tooltip' });
+
+          layer.on('mouseover', function () {
+            layer.setStyle(getRegionStyle(feat, false, true));
+            if (layer.bringToFront) layer.bringToFront();
+          });
+
+          layer.on('mouseout', function () {
+            const isSel = isWorked
+              ? (activeLocation === props.regionKey)
+              : (activeLocation === 'open' && selectedOpenLayer === layer);
+            layer.setStyle(getRegionStyle(feat, isSel, false));
+          });
+
+          layer.on('click', function () {
+            playTone(493.88, 587.33, 0.08, 0.02);
+            if (isWorked) {
+              selectedOpenLayer = null;
+              selectedOpenPlaceName = '';
+              activeMapPill = props.regionKey;
+              renderMapInfo(props.regionKey, '');
+            } else {
+              selectedOpenLayer = layer;
+              selectedOpenPlaceName = name;
+              activeMapPill = '';
+              renderMapInfo('open', name);
+            }
+            restyleGeoLayers();
+          });
+        }
+      }).addTo(leafletMap);
+
+      // Subtle dashed geodesic arc linking Santo Domingo <-> Ocean City, Maryland
+      L.polyline(buildGeodesicArc([18.4861, -69.9312], [38.3365, -75.0849], 36), {
+        color: '#7DD3FC',
+        weight: 1.7,
+        opacity: 0.72,
+        dashArray: '5 6',
+        interactive: false
+      }).addTo(leafletMap);
+
+      // Interactive glowing beacons on worked hubs
+      const beacons = [
+        { coords: [18.4861, -69.9312], key: 'sdo', r: 6.5 },
+        { coords: [18.4167, -70.1066], key: 'scb', r: 5.5 },
+        { coords: [38.3365, -75.0849], key: 'md', r: 6.5 }
+      ];
+      beacons.forEach(function (b) {
+        const marker = L.circleMarker(b.coords, {
+          radius: b.r,
+          color: '#E0F2FE',
+          weight: 1.8,
+          fillColor: '#38BDF8',
+          fillOpacity: 0.92
+        }).addTo(leafletMap);
+        marker.on('click', function () {
+          playTone(493.88, 587.33, 0.08, 0.02);
+          selectedOpenLayer = null;
+          selectedOpenPlaceName = '';
+          activeMapPill = b.key;
+          renderMapInfo(b.key, '');
+          restyleGeoLayers();
+          flyToMapTarget(b.key);
+        });
+      });
+
+      window.setTimeout(function () {
+        if (leafletMap) leafletMap.invalidateSize();
+      }, 120);
+    }).catch(function () {
+      leafletLoadingPromise = null;
+      if (mapLazyStatus) {
+        mapLazyStatus.textContent = lang === 'es'
+          ? 'No se pudo cargar el mapa interactivo.'
+          : 'Unable to load interactive map.';
+      }
     });
   }
 
   function renderMapInfo(locId, customPlaceName) {
+    const dict = getDict();
+    const mapDict = dict.map || {};
+    const email = DATA.contact.email;
+
+    mapQuickPills.forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-loc-btn') === activeMapPill);
+    });
+
+    if (locId === 'open') {
+      activeLocation = 'open';
+      const placeName = customPlaceName || selectedOpenPlaceName || mapDict.openDefaultName || 'this region';
+      selectedOpenPlaceName = placeName;
+      const msg = (mapDict.openMsg || "I haven't worked in {name} yet — you can make this my next base of operations.").replace('{name}', placeName);
+      if (mapInfoCard) {
+        mapInfoCard.innerHTML =
+          '<span class="map-status-pill is-amber">' + escapeHtml(mapDict.openBadge || 'Open Territory') + '</span>' +
+          '<h3 class="map-info-title">' + escapeHtml(placeName) + '</h3>' +
+          '<p class="map-info-desc">' + escapeHtml(msg) + '</p>' +
+          '<div class="map-info-meta"><span>' + escapeHtml(mapDict.openMeta || 'Remote or On-Site · Ready to Deploy') + '</span></div>';
+      }
+      if (chooseNextPinBtn) {
+        chooseNextPinBtn.setAttribute('href', 'mailto:' + email + '?subject=' + encodeURIComponent('Next Base of Operations — ' + placeName + ' (Israel Batista)'));
+      }
+      return;
+    }
+
     const loc = DATA.locations[locId] || DATA.locations.sdo;
     activeLocation = loc.id;
     const copy = loc[lang] || loc.en;
-    const isAmber = loc.id === 'next';
-
-    mapPins.forEach(function (pin) {
-      pin.classList.toggle('is-selected', pin.getAttribute('data-loc') === loc.id);
-    });
-    mapQuickPills.forEach(function (btn) {
-      btn.classList.toggle('is-active', btn.getAttribute('data-loc-btn') === loc.id);
-    });
-    if (mapSvg) {
-      mapSvg.querySelectorAll('.map-block').forEach(function (blk) {
-        const match = blk.getAttribute('data-loc') === loc.id;
-        blk.classList.toggle('is-selected', match && !isAmber);
-        if (!isAmber) blk.classList.remove('is-next');
-      });
-      if (isAmber && selectedNextBlockId) {
-        const targetBlk = mapSvg.querySelector('[data-block-id="' + selectedNextBlockId + '"]');
-        if (targetBlk) targetBlk.classList.add('is-next');
-      }
-    }
-
-    const displayTitle = (isAmber && customPlaceName)
-      ? customPlaceName + ' — ' + (lang === 'es' ? 'Próximo Pin' : 'Next Pin')
-      : copy.title;
+    const entriesHtml = (copy.entries || []).map(function (entry) {
+      return '<div class="map-role-item">' +
+        '<div class="map-role-head">' +
+          '<span class="map-role-org">' + escapeHtml(entry.org) + '</span>' +
+          '<span class="map-role-period">' + escapeHtml(entry.period) + '</span>' +
+        '</div>' +
+        '<p class="map-role-title">' + escapeHtml(entry.role) + '</p>' +
+        '<p class="map-role-desc">' + escapeHtml(entry.desc) + '</p>' +
+      '</div>';
+    }).join('');
 
     if (mapInfoCard) {
       mapInfoCard.innerHTML =
-        '<span class="map-status-pill' + (isAmber ? ' is-amber' : '') + '">' + escapeHtml(copy.status) + '</span>' +
-        '<h3 class="map-info-title">' + escapeHtml(displayTitle) + '</h3>' +
-        '<p class="map-info-role">' + escapeHtml(copy.role) + '</p>' +
-        '<p class="map-info-desc">' + escapeHtml(copy.desc) + '</p>' +
-        '<div class="map-info-meta"><span>' + escapeHtml(loc.coords) + '</span><span>' + escapeHtml(loc.volume) + '</span></div>';
+        '<span class="map-status-pill">' + escapeHtml(copy.status) + '</span>' +
+        '<h3 class="map-info-title">' + escapeHtml(copy.title) + '</h3>' +
+        '<div class="map-role-list">' + entriesHtml + '</div>' +
+        '<div class="map-info-meta"><span>' + escapeHtml(loc.coords) + '</span><span>' + escapeHtml(loc.metaRight || '') + '</span></div>';
+    }
+    if (chooseNextPinBtn) {
+      chooseNextPinBtn.setAttribute('href', 'mailto:' + email + '?subject=' + encodeURIComponent('Opportunity — Next Pin on Map (Israel Batista)'));
     }
   }
 
   /* ========================================================================
-     SCALABLE PROJECTS REGISTRY
+     FRAMELESS CATEGORIZED PROJECT INDEX + EQUILATERAL TRIANGLE ACCORDION
      ======================================================================== */
+  function buildTriadSvg() {
+    return '<div class="triad-svg-wrap" aria-hidden="true">' +
+      '<svg class="triad-svg" viewBox="0 0 680 108" preserveAspectRatio="xMidYMid meet">' +
+        '<defs>' +
+          '<linearGradient id="triadBaseGrad" x1="0%" y1="0%" x2="100%" y2="0%">' +
+            '<stop offset="0%" stop-color="rgba(56,189,248,0.34)"/>' +
+            '<stop offset="100%" stop-color="rgba(245,158,11,0.44)"/>' +
+          '</linearGradient>' +
+        '</defs>' +
+        '<line x1="340" y1="12" x2="160" y2="96" stroke="rgba(56,189,248,0.34)" stroke-width="1.2"/>' +
+        '<line x1="340" y1="12" x2="520" y2="96" stroke="rgba(56,189,248,0.28)" stroke-width="1.2"/>' +
+        '<line x1="160" y1="96" x2="520" y2="96" stroke="url(#triadBaseGrad)" stroke-width="1.2"/>' +
+        '<line x1="340" y1="12" x2="340" y2="96" stroke="rgba(125,211,252,0.12)" stroke-width="1" stroke-dasharray="3 5"/>' +
+        '<circle cx="340" cy="12" r="4" fill="#38BDF8"/>' +
+        '<circle cx="160" cy="96" r="4" fill="#38BDF8"/>' +
+        '<circle cx="520" cy="96" r="4" fill="#F59E0B"/>' +
+      '</svg>' +
+    '</div>';
+  }
+
   function renderProjects() {
     if (!projectsGrid) return;
     const dict = getDict();
+    const groups = [
+      { key: 'automation', label: dict.projects.catAuto || '01 · Automation' },
+      { key: 'vm', label: dict.projects.catVm || '02 · Vulnerability Management' },
+      { key: 'infra', label: dict.projects.catInfra || '03 · Infrastructure' }
+    ];
 
-    filterBtns.forEach(function (btn) {
-      btn.classList.toggle('is-active', btn.getAttribute('data-filter') === activeFilter);
-    });
+    projectsGrid.innerHTML = groups.map(function (grp) {
+      const items = DATA.projects.filter(function (p) { return p.category === grp.key; });
+      if (!items.length) return '';
+      const rowsHtml = items.map(function (p) {
+        const copy = p[lang] || p.en;
+        const isOpen = expandedProjectId === p.id;
+        const summary = (p.tags || []).slice(0, 3).join(' · ');
+        const allSkills = (p.tags || []).join(' · ');
+        const repoHtml = p.repoUrl
+          ? '<a class="repo-link" href="' + escapeHtml(p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.projects.viewRepo) + ' &#8599;</a>'
+          : '';
 
-    const filtered = DATA.projects.filter(function (p) {
-      return activeFilter === 'all' || p.category === activeFilter;
-    });
-
-    projectsGrid.innerHTML = filtered.map(function (p) {
-      const copy = p[lang] || p.en;
-      const tagsHtml = (p.tags || []).map(function (tg) {
-        return '<span class="tag-pill">' + escapeHtml(tg) + '</span>';
+        return '<article class="proj-index-row' + (isOpen ? ' is-open' : '') + '" data-proj-id="' + escapeHtml(p.id) + '">' +
+          '<button type="button" class="proj-row-trigger" data-proj-toggle="' + escapeHtml(p.id) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="proj-panel-' + escapeHtml(p.id) + '">' +
+            '<span class="proj-row-main">' +
+              '<span class="proj-row-title">' + escapeHtml(copy.title) + '</span>' +
+              '<span class="proj-row-meta">' + escapeHtml(summary) + '</span>' +
+            '</span>' +
+            '<span class="proj-row-icon" aria-hidden="true">+</span>' +
+          '</button>' +
+          '<div id="proj-panel-' + escapeHtml(p.id) + '" class="proj-collapse' + (isOpen ? ' is-open' : '') + '">' +
+            '<div class="proj-collapse-inner">' +
+              '<div class="triad-layout">' +
+                '<div class="triad-node triad-node--apex">' +
+                  '<span class="triad-kicker">' + escapeHtml(dict.projects.triadProblem || '01 · PROBLEM') + '</span>' +
+                  '<p class="triad-text">' + escapeHtml(copy.problem) + '</p>' +
+                '</div>' +
+                buildTriadSvg() +
+                '<div class="triad-base-row">' +
+                  '<div class="triad-node triad-node--left">' +
+                    '<span class="triad-kicker">' + escapeHtml(dict.projects.triadSolution || '02 · HOW I SOLVED IT') + '</span>' +
+                    '<p class="triad-text">' + escapeHtml(copy.architecture) + '</p>' +
+                  '</div>' +
+                  '<div class="triad-node triad-node--right">' +
+                    '<span class="triad-kicker triad-kicker--amber">' + escapeHtml(dict.projects.triadResult || '03 · RESULT') + '</span>' +
+                    '<p class="triad-text">' + escapeHtml(copy.result) + '</p>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="proj-expanded-foot">' +
+                '<p class="proj-skills-line"><span>' + escapeHtml(dict.projects.lblSkills || 'Skills & Tools') + ':</span> ' + escapeHtml(allSkills) + '</p>' +
+                repoHtml +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
       }).join('');
 
-      const repoHtml = p.repoUrl
-        ? '<a class="repo-link" href="' + escapeHtml(p.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.projects.viewRepo) + ' &#8599;</a>'
-        : '';
-
-      const pipeHtml = p.pipeline
-        ? '<div class="pipeline-row">' + p.pipeline.map(function (st) {
-            return '<div class="pipe-step"><span class="pipe-num">' + escapeHtml(st.num) + '</span>' +
-              '<span class="pipe-code">' + escapeHtml(st.code) + '</span>' +
-              '<p class="pipe-desc">' + escapeHtml(st[lang] || st.en) + '</p></div>';
-          }).join('') + '</div>'
-        : '';
-
-      return '<article class="glass-card project-card' + (p.featured ? ' is-featured' : '') + '">' +
-        '<div class="project-head">' +
-          '<div>' +
-            '<span class="project-badge">' + escapeHtml(copy.badge) + '</span>' +
-            '<h3 class="project-title">' + escapeHtml(copy.title) + '</h3>' +
-          '</div>' +
-          repoHtml +
-        '</div>' +
-        '<div class="tag-list">' + tagsHtml + '</div>' +
-        pipeHtml +
-        '<div class="par-grid">' +
-          '<div class="par-box"><p class="par-label">' + escapeHtml(dict.projects.lblProblem) + '</p><p class="par-text">' + escapeHtml(copy.problem) + '</p></div>' +
-          '<div class="par-box"><p class="par-label">' + escapeHtml(dict.projects.lblArch) + '</p><p class="par-text">' + escapeHtml(copy.architecture) + '</p></div>' +
-          '<div class="par-box par-box-result"><p class="par-label">' + escapeHtml(dict.projects.lblResult) + '</p><p class="par-text">' + escapeHtml(copy.result) + '</p></div>' +
-        '</div>' +
-      '</article>';
+      return '<div class="proj-cat-group">' +
+        '<h3 class="proj-cat-heading">' + escapeHtml(grp.label) + '</h3>' +
+        '<div class="proj-cat-list">' + rowsHtml + '</div>' +
+      '</div>';
     }).join('');
   }
 
@@ -684,17 +809,14 @@
       '.impact-tab-bar',
       '.impact-panel-lead',
       '.exp-card',
-      '.filter-bar',
-      '.registry-note',
-      '.service-card',
+      '.projects-index-intro',
+      '.proj-cat-heading',
+      '.proj-index-row',
+      '.service-row',
       '.timeline-card',
       '.map-info-card',
       '.map-quick-pills',
       '#choose-next-pin-btn',
-      '.project-head',
-      '.tag-list',
-      '.pipe-step',
-      '.par-box',
       '.story-bottom-grid .card-heading',
       '.credential-list li',
       '.fw-item'
@@ -1071,38 +1193,60 @@
 
     mapQuickPills.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        selectedNextBlockId = null;
+        const key = btn.getAttribute('data-loc-btn');
+        activeMapPill = key;
+        selectedOpenLayer = null;
+        selectedOpenPlaceName = '';
         playTone(493.88, 587.33, 0.08, 0.02);
-        renderMapInfo(btn.getAttribute('data-loc-btn'));
+        renderMapInfo(key === 'overview' ? 'sdo' : key, '');
+        restyleGeoLayers();
+        flyToMapTarget(key);
       });
     });
 
-    if (chooseNextPinBtn) {
-      chooseNextPinBtn.addEventListener('click', function () {
-        nextPinSelected = true;
-        const marker = document.getElementById('next-pin-marker');
-        if (marker) marker.hidden = false;
-        renderMapInfo('next');
-        if (nextPinBanner) {
-          nextPinBanner.textContent = getDict().hire.nextPinBanner;
-          nextPinBanner.hidden = false;
-          refreshFadeTargets();
-        }
-        playTone(440, 659.25, 0.18, 0.032);
-        window.setTimeout(function () {
-          diveToSection('capabilities');
-        }, 420);
+    if (projectsGrid) {
+      projectsGrid.addEventListener('click', function (ev) {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-proj-toggle]') : null;
+        if (!btn) return;
+        const pid = btn.getAttribute('data-proj-toggle');
+        const nextOpen = expandedProjectId === pid ? null : pid;
+        expandedProjectId = nextOpen;
+        playTone(523.25, 659.25, 0.07, 0.018);
+
+        projectsGrid.querySelectorAll('.proj-index-row').forEach(function (row) {
+          const isOpen = row.getAttribute('data-proj-id') === expandedProjectId;
+          row.classList.toggle('is-open', isOpen);
+          const trigger = row.querySelector('[data-proj-toggle]');
+          const panel = row.querySelector('.proj-collapse');
+          if (trigger) trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          if (panel) panel.classList.toggle('is-open', isOpen);
+        });
+        refreshFadeTargets();
+        window.setTimeout(refreshFadeTargets, 340);
       });
     }
 
-    filterBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        activeFilter = btn.getAttribute('data-filter');
-        playTone(523.25, 587.33, 0.07, 0.02);
-        renderProjects();
+    if (servicesGrid) {
+      servicesGrid.addEventListener('click', function (ev) {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-service-toggle]') : null;
+        if (!btn) return;
+        const sid = btn.getAttribute('data-service-toggle');
+        const nextOpen = expandedServiceId === sid ? null : sid;
+        expandedServiceId = nextOpen;
+        playTone(523.25, 659.25, 0.07, 0.018);
+
+        servicesGrid.querySelectorAll('.service-row').forEach(function (row) {
+          const isOpen = row.getAttribute('data-service-id') === expandedServiceId;
+          row.classList.toggle('is-open', isOpen);
+          const trigger = row.querySelector('[data-service-toggle]');
+          const panel = row.querySelector('.service-collapse');
+          if (trigger) trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          if (panel) panel.classList.toggle('is-open', isOpen);
+        });
         refreshFadeTargets();
+        window.setTimeout(refreshFadeTargets, 340);
       });
-    });
+    }
 
     window.addEventListener('resize', function () {
       if (fadeResizeTimer !== null) window.clearTimeout(fadeResizeTimer);
@@ -1156,7 +1300,6 @@
       document.body.classList.add('eco-bubble-fallback');
       if (ecoToggleBtn) ecoToggleBtn.setAttribute('aria-pressed', 'true');
     }
-    buildChoroplethMap();
     bindEvents();
     bindSocialFallbacks();
     applyLanguage();

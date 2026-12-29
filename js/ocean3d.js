@@ -632,6 +632,7 @@ if (!canvas) {
   function handleWheel(e) {
     if (destroyed || isLowMotion || isReducedMotion || document.hidden) return;
     if (!finePointerQuery.matches || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    if (e.target && e.target.closest && e.target.closest('#footprint-leaflet-map, .leaflet-container')) return;
     let dy = e.deltaY;
     if (dy === 0) return;
     if (e.deltaMode === 1) dy *= 36;

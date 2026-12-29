@@ -90,78 +90,117 @@
       }
     ],
 
-    /* Interactive Footprint Map Locations */
+    /* Interactive Unified 2D Map Locations (US + DR) */
     locations: {
       sdo: {
         id: 'sdo',
-        flag: 'do',
         coords: '18.49° N · 69.93° W',
-        volume: '1,034+ SLAs',
+        metaRight: 'UTC-4 · Multi-Role Hub',
         en: {
-          title: 'Santo Domingo, Dominican Republic',
-          role: 'Primary Enterprise Base · UTC-4',
-          status: 'Active Operations',
-          desc: 'Leading multi-site Vulnerability Management, Endpoint Security (EDR), incident SLA governance, SAM compliance (64%), and network modernization.'
+          status: 'Worked · Active Base',
+          title: 'Santo Domingo / Distrito Nacional, DR',
+          entries: [
+            {
+              org: 'Jabil',
+              role: 'Support Technician II — Endpoint Security & IT/OT Infrastructure',
+              period: 'Aug 2025 – Present · Current',
+              desc: 'ServiceNow Vulnerability Management, Microsoft Defender EDR, Palo Alto Firewalls, Cisco Switches, Okta/AD, >60% compliance across 200+ site devices, PowerShell automation.'
+            },
+            {
+              org: 'Contraloría General de la República',
+              role: 'Network Support Specialist',
+              period: 'Feb 2024 – Mar 2024',
+              desc: 'Fortinet switches, government LAN hardening, and Active Directory administration.'
+            },
+            {
+              org: 'Outplex',
+              role: 'Technical Support & Account Retention Specialist',
+              period: 'Oct 2022 – Feb 2024',
+              desc: 'Bilingual English technical troubleshooting, Zendesk, and strict SLA governance.'
+            }
+          ]
         },
         es: {
-          title: 'Santo Domingo, República Dominicana',
-          role: 'Base Empresarial Principal · UTC-4',
-          status: 'Operación Activa',
-          desc: 'Gestión multi-sitio de vulnerabilidades, seguridad de endpoints (EDR), gobierno SLA, cumplimiento SAM (64%) y modernización de red.'
+          status: 'Trabajado · Base Activa',
+          title: 'Santo Domingo / Distrito Nacional, RD',
+          entries: [
+            {
+              org: 'Jabil',
+              role: 'Support Technician II — Seguridad de Endpoints e Infraestructura IT/OT',
+              period: 'Ago 2025 – Presente · Actual',
+              desc: 'Gestión de Vulnerabilidades en ServiceNow, Microsoft Defender EDR, Firewalls Palo Alto, Switches Cisco, Okta/AD, >60% compliance en 200+ equipos de planta y automatización PowerShell.'
+            },
+            {
+              org: 'Contraloría General de la República',
+              role: 'Especialista de Soporte de Redes',
+              period: 'Feb 2024 – Mar 2024',
+              desc: 'Switches Fortinet, endurecimiento de red LAN gubernamental y administración de Active Directory.'
+            },
+            {
+              org: 'Outplex',
+              role: 'Especialista de Soporte Técnico y Retención de Cuentas',
+              period: 'Oct 2022 – Feb 2024',
+              desc: 'Resolución técnica bilingüe en inglés, Zendesk y estricto gobierno de SLAs.'
+            }
+          ]
         }
       },
       scb: {
         id: 'scb',
-        flag: 'do',
         coords: '18.42° N · 70.11° W',
-        volume: '696+ SLAs',
+        metaRight: 'UTC-4 · Industrial IT/OT',
         en: {
+          status: 'Worked · Manufacturing Site',
           title: 'San Cristóbal, Dominican Republic',
-          role: 'Industrial IT/OT Manufacturing Site · UTC-4',
-          status: 'Active Coverage',
-          desc: 'Origin site (Support Technician I → II) protecting industrial manufacturing IT/OT endpoints, core network uptime (99.85%+), and rapid vulnerability remediation.'
+          entries: [
+            {
+              org: 'Jabil',
+              role: 'IT Support Technician I',
+              period: 'Jul 2024 – Aug 2025',
+              desc: 'Multi-site endpoint security, Windows & software patching, Active Directory administration, Cisco switch support, and ServiceNow ticketing/vulnerability workflows.'
+            }
+          ]
         },
         es: {
+          status: 'Trabajado · Planta Industrial',
           title: 'San Cristóbal, República Dominicana',
-          role: 'Sitio Industrial IT/OT de Manufactura · UTC-4',
-          status: 'Cobertura Activa',
-          desc: 'Sitio base (Support Technician I → II) protegiendo endpoints IT/OT de manufactura, uptime de red core (99.85%+) y remediación de vulnerabilidades.'
+          entries: [
+            {
+              org: 'Jabil',
+              role: 'IT Support Technician I',
+              period: 'Jul 2024 – Ago 2025',
+              desc: 'Seguridad de endpoints multi-sitio, parcheo de Windows y software, administración de Active Directory, soporte de switches Cisco y flujos de tickets/vulnerabilidades en ServiceNow.'
+            }
+          ]
         }
       },
-      usa: {
-        id: 'usa',
-        flag: 'us',
-        coords: 'Eastern Time · UTC-4',
-        volume: 'Global Fortune 500',
+      md: {
+        id: 'md',
+        coords: '38.34° N · 75.08° W',
+        metaRight: 'Ocean City, MD · EST',
         en: {
-          title: 'United States — Remote Alignment',
-          role: 'Fortune 500 Operations & Timezone Match',
-          status: 'Collaboration & Open to Remote',
-          desc: 'Full working-hour overlap with US Eastern Time (UTC-4), bilingual EN/ES communication, and proven coordination with US & global IT/SecOps teams.'
+          status: 'Worked · On-Site US Experience',
+          title: 'Maryland, United States (Ocean City, MD)',
+          entries: [
+            {
+              org: 'Summer Work & Travel Program',
+              role: 'On-Site US Cultural Exchange',
+              period: 'Summers 2021 & 2022',
+              desc: 'Direct on-site US workplace experience, high-volume customer operations, cross-cultural teamwork, and full English operational fluency.'
+            }
+          ]
         },
         es: {
-          title: 'Estados Unidos — Alineación Remota',
-          role: 'Operaciones Fortune 500 y Zona Horaria',
-          status: 'Colaboración y Disponible Remoto',
-          desc: 'Solapamiento total con horario US Eastern (UTC-4), comunicación bilingüe EN/ES y coordinación comprobada con equipos globales IT/SecOps.'
-        }
-      },
-      next: {
-        id: 'next',
-        flag: 'pin',
-        coords: 'Your HQ · Remote',
-        volume: 'Open Now',
-        en: {
-          title: 'Your Team — Next Pin on This Map',
-          role: 'Remote · US & Multinational',
-          status: 'Ready to Deploy',
-          desc: 'Looking for a Cybersecurity / Vulnerability Management Analyst, SOC Operations, or SecOps Engineer? Send a quick note and let’s put your city on this map.'
-        },
-        es: {
-          title: 'Tu Equipo — Próximo Pin en Este Mapa',
-          role: 'Remoto · EE. UU. y Multinacional',
-          status: 'Listo para Iniciar',
-          desc: '¿Buscas un Analista de Ciberseguridad / VM, SOC Operations o Ingeniero SecOps? Escríbeme y pongamos tu ciudad en este mapa.'
+          status: 'Trabajado · Experiencia Presencial EE. UU.',
+          title: 'Maryland, Estados Unidos (Ocean City, MD)',
+          entries: [
+            {
+              org: 'Summer Work & Travel Program',
+              role: 'Intercambio Cultural y Laboral en EE. UU.',
+              period: 'Veranos 2021 y 2022',
+              desc: 'Experiencia laboral presencial en EE. UU., operaciones de atención de alto volumen, trabajo en equipo multicultural y fluidez operativa total en inglés.'
+            }
+          ]
         }
       }
     },
@@ -461,27 +500,32 @@
         map: {
           kicker: '03 // GLOBAL FOOTPRINT',
           title: 'Where I Operate — And Where Next',
-          lead: 'Greyed zones represent regions not yet covered. Active sites and remote alignment are illuminated in Sapphire.',
-          insetLabel: 'DOMINICAN REPUBLIC DETAIL',
+          lead: 'Worked regions glow in Sapphire Cyan (Santo Domingo, San Cristóbal & Maryland). Click or zoom into any US state or Dominican province.',
+          loading: 'Loading interactive 2D map…',
+          pillOverview: 'Overview (US + DR)',
+          openBadge: 'Open Territory',
+          openMsg: "I haven't worked in {name} yet — you can make this my next base of operations.",
+          openDefaultName: 'this region',
+          openMeta: 'Remote or On-Site · Ready to Deploy',
           ctaNextPin: 'You choose the next pin on this map',
-          hintSelect: 'Select any highlighted pin or flag to inspect site coverage.',
-          legendActive: 'Active / Worked',
-          legendGrey: 'Not Yet Covered',
-          legendNext: 'Next Opportunity'
+          hintSelect: 'Select any highlighted region to inspect site coverage.',
+          legendActive: 'Worked Region',
+          legendGrey: 'Open Territory',
+          legendNext: 'Selected / Hovered'
         },
         projects: {
           kicker: '03 // SCALABLE CASE STUDIES',
           title: 'Engineering & Security Projects',
-          lead: 'Structured as Problem → Architecture → Verified Result. Built on a modular data registry ready for continuous additions.',
-          filterAll: 'All',
-          filterAuto: 'Automation',
-          filterVm: 'Vulnerability Mgmt',
-          filterInfra: 'Infrastructure',
-          lblProblem: 'Problem',
-          lblArch: 'Architecture',
-          lblResult: 'Result',
-          viewRepo: 'View Repository',
-          futureNote: 'Modular registry: new projects plug directly into js/data.js without modifying HTML or CSS.'
+          lead: 'Structured as Problem → Architecture → Verified Result.',
+          indexIntro: 'Hands-on security engineering & infrastructure execution — select any project to inspect its breakdown.',
+          catAuto: '01 · Automation',
+          catVm: '02 · Vulnerability Management',
+          catInfra: '03 · Infrastructure',
+          triadProblem: '01 · PROBLEM',
+          triadSolution: '02 · HOW I SOLVED IT',
+          triadResult: '03 · RESULT',
+          lblSkills: 'Skills & Tools',
+          viewRepo: 'View Repository'
         },
         services: {
           kicker: '04 // SELECT SERVICES & BUILDS',
@@ -522,6 +566,7 @@
         footer: {
           copy: '© 2026 Israel Batista · SecOps & Vulnerability Management · UTC-4',
           top: 'Back to Surface ↑',
+          topLabel: 'Back to Surface',
           emailCopied: 'Email copied'
         }
       },
@@ -556,27 +601,32 @@
         map: {
           kicker: '03 // PRESENCIA GLOBAL',
           title: 'Dónde Opero — Y Cuál Es el Próximo',
-          lead: 'Las zonas grises representan áreas donde aún no he trabajado. Mis sitios activos y alcance remoto brillan en zafiro.',
-          insetLabel: 'DETALLE REPÚBLICA DOMINICANA',
+          lead: 'Las regiones trabajadas brillan en Cian Zafiro (Santo Domingo, San Cristóbal y Maryland). Haz clic o acerca cualquier estado de EE. UU. o provincia dominicana.',
+          loading: 'Cargando mapa interactivo 2D…',
+          pillOverview: 'Vista General (EE. UU. + RD)',
+          openBadge: 'Territorio Disponible',
+          openMsg: 'Aún no he trabajado en {name} — puedes hacer que este sea mi próximo lugar de trabajo.',
+          openDefaultName: 'esta región',
+          openMeta: 'Remoto o Presencial · Disponible',
           ctaNextPin: 'Tú eliges el próximo destino en este mapa',
-          hintSelect: 'Selecciona cualquier pin o bandera resaltada para ver el detalle.',
-          legendActive: 'Activo / Trabajado',
-          legendGrey: 'Aún Sin Cobertura',
-          legendNext: 'Próximo Destino'
+          hintSelect: 'Selecciona cualquier región resaltada para ver el detalle.',
+          legendActive: 'Región Trabajada',
+          legendGrey: 'Territorio Disponible',
+          legendNext: 'Seleccionado / Cursor'
         },
         projects: {
           kicker: '03 // CASOS DE ESTUDIO ESCALABLES',
           title: 'Proyectos de Ingeniería y Seguridad',
-          lead: 'Estructurados en Problema → Arquitectura → Resultado Verificado. Registro modular listo para seguir agregando proyectos.',
-          filterAll: 'Todos',
-          filterAuto: 'Automatización',
-          filterVm: 'Vulnerabilidades',
-          filterInfra: 'Infraestructura',
-          lblProblem: 'Problema',
-          lblArch: 'Arquitectura',
-          lblResult: 'Resultado',
-          viewRepo: 'Ver Repositorio',
-          futureNote: 'Registro modular: los nuevos proyectos se agregan directo en js/data.js sin tocar HTML ni CSS.'
+          lead: 'Estructurados en Problema → Arquitectura → Resultado Verificado.',
+          indexIntro: 'Ejecución práctica en ingeniería de seguridad e infraestructura — selecciona cualquier proyecto para ver su desglose.',
+          catAuto: '01 · Automatización',
+          catVm: '02 · Gestión de Vulnerabilidades',
+          catInfra: '03 · Infraestructura',
+          triadProblem: '01 · PROBLEMA',
+          triadSolution: '02 · CÓMO LO RESOLVÍ',
+          triadResult: '03 · RESULTADO',
+          lblSkills: 'Habilidades y Herramientas',
+          viewRepo: 'Ver Repositorio'
         },
         services: {
           kicker: '04 // SERVICIOS SELECTOS Y SOLUCIONES',
@@ -617,6 +667,7 @@
         footer: {
           copy: '© 2026 Israel Batista · SecOps & Gestión de Vulnerabilidades · UTC-4',
           top: 'Volver a la Superficie ↑',
+          topLabel: 'Volver a la Superficie',
           emailCopied: 'Correo copiado'
         }
       }
