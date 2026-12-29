@@ -2278,13 +2278,54 @@ body.is-low-motion * {
   max-width: 386px;
 }
 
-.crystal-bubble::before,
-.crystal-bubble::after {
+.crystal-bubble::before {
   display: none;
 }
 
+/* Feather-light foreground glass reflection IN FRONT of suspended text (zero blur, zero milkiness) */
+.crystal-bubble::after {
+  content: "";
+  position: absolute;
+  inset: 2%;
+  z-index: 4;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(var(--glaze-x, 0px), var(--glaze-y, 0px), 0) scale(var(--glaze-s, 1));
+  background:
+    radial-gradient(
+      52% 24% at 31% 17%,
+      rgba(224, 242, 254, 0.13) 0%,
+      rgba(186, 230, 253, 0.045) 48%,
+      rgba(56, 189, 248, 0) 100%
+    ),
+    radial-gradient(
+      38% 15% at 68% 88%,
+      rgba(56, 189, 248, 0.055) 0%,
+      rgba(56, 189, 248, 0) 100%
+    );
+}
+
+/* Per-pixel top-edge dissolution matching SDF shader smoothstep(70px, 158px) */
+.crystal-bubble.is-top-masking {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent calc(70px - var(--mask-offset, 0px)),
+    rgba(0, 0, 0, 0.48) calc(114px - var(--mask-offset, 0px)),
+    #000 calc(158px - var(--mask-offset, 0px))
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc(70px - var(--mask-offset, 0px)),
+    rgba(0, 0, 0, 0.48) calc(114px - var(--mask-offset, 0px)),
+    #000 calc(158px - var(--mask-offset, 0px))
+  );
+}
+
 /* Suspended HTML Typography Inside 3D WebGL Sphere */
-.crystal-bubble-inner {
+.crystal-bubble-inner,
+.bubble-inner-text {
   position: relative;
   z-index: 2;
   display: flex;
@@ -2292,6 +2333,7 @@ body.is-low-motion * {
   align-items: center;
   gap: 0.9rem;
   width: 100%;
+  transform-origin: 50% 50%;
   will-change: transform;
 }
 
@@ -2337,6 +2379,13 @@ body.is-low-motion .crystal-bubble {
   );
   border: 1px solid rgba(125, 211, 252, 0.34);
   box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.12);
+}
+
+body.eco-bubble-fallback .crystal-bubble::after,
+body.eco-mode .crystal-bubble::after,
+body.is-low-motion .crystal-bubble::after {
+  transform: none;
+  will-change: auto;
 }
 
 /* High-Contrast 2-Tab Segmented Switcher for Section 02 */

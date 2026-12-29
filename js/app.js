@@ -237,8 +237,8 @@
     socPillarsGrid.innerHTML = DATA.socPillars.map(function (p, i) {
       const copy = p[lang] || p.en;
       return '<div class="crystal-bubble-slot crystal-slot--' + (i + 1) + '">' +
-        '<article class="crystal-bubble">' +
-          '<div class="crystal-bubble-inner">' +
+        '<article class="crystal-bubble capability-bubble">' +
+          '<div class="crystal-bubble-inner bubble-inner-text">' +
             '<h3 class="pillar-title">' + escapeHtml(copy.title) + '</h3>' +
             '<p class="bubble-stack-line">' + escapeHtml(copy.stack || '') + '</p>' +
           '</div>' +
@@ -679,9 +679,7 @@
       '.ocean-section .section-lead',
       '.about-bio',
       '#next-pin-banner:not([hidden])',
-      '.crystal-bubble-slot',
-      '.pillar-title',
-      '.bubble-stack-line',
+      'body.eco-bubble-fallback .crystal-bubble-slot',
       '.kpi-card',
       '.impact-tab-bar',
       '.impact-panel-lead',
@@ -792,7 +790,7 @@
     if (topScrollVeil) {
       topScrollVeil.classList.toggle('is-active', sy > 18);
     }
-    const FADE_START = 124;
+    const FADE_START = 158;
     const FADE_END = 70;
     const SPAN = FADE_START - FADE_END;
 

@@ -26,7 +26,7 @@ if (!canvas) {
   document.body.classList.add('eco-bubble-fallback');
   window.AbyssalOcean3D = fallbackApi;
 } else {
-  const HERO_FPS_INTERVAL = 1 / 26;
+  const HERO_FPS_INTERVAL = 1 / 24;
   const DEEP_FPS_INTERVAL = 1 / 14;
   const CLEAR_HEX = 0x050c1a;
 
@@ -49,6 +49,7 @@ if (!canvas) {
   let lastDt = 0;
   let accumulator = 0;
   let elapsed = 0;
+  let scrollBoostUntil = 0;
 
   let scrollDepth = typeof window.__OCEAN_SCROLL_DEPTH__ === 'number'
     ? Math.max(0, Math.min(1, window.__OCEAN_SCROLL_DEPTH__))
@@ -503,16 +504,20 @@ if (!canvas) {
     }
     rafId = window.requestAnimationFrame(tick);
 
-    const interval = ((isHeroVisible && heroProgress < 0.88) || (capBubbles && capBubbles.isVisible()))
-      ? HERO_FPS_INTERVAL
-      : DEEP_FPS_INTERVAL;
+    const bubblesActive = Boolean(capBubbles && capBubbles.isVisible());
+    const isScrollBoosting = bubblesActive && (nowMs < scrollBoostUntil);
+    const interval = isScrollBoosting
+      ? 0
+      : (((isHeroVisible && heroProgress < 0.88) || bubblesActive)
+          ? HERO_FPS_INTERVAL
+          : DEEP_FPS_INTERVAL);
     if (!lastFrameMs) lastFrameMs = nowMs;
     const rawDt = Math.min((nowMs - lastFrameMs) / 1000, 0.12);
     lastFrameMs = nowMs;
     accumulator += rawDt;
 
     // Early return on throttled frames: NEVER clear buffer when skipping a frame
-    if (accumulator < interval) return;
+    if (interval > 0 && accumulator < interval) return;
     const dt = Math.min(accumulator, 0.085);
     accumulator = 0;
     lastDt = dt;
@@ -565,6 +570,13 @@ if (!canvas) {
     mouseTarget.y = -(e.clientY / Math.max(window.innerHeight, 1)) * 2 + 1;
   }
 
+  function handleScrollBoost() {
+    if (isLowMotion || isReducedMotion || document.hidden) return;
+    if ((capBubbles && capBubbles.isVisible()) || (isHeroVisible && window.scrollY > 32)) {
+      scrollBoostUntil = performance.now() + 200;
+    }
+  }
+
   function handleVisibilityChange() {
     syncLoopState();
   }
@@ -583,6 +595,7 @@ if (!canvas) {
     }
     window.removeEventListener('resize', handleResize);
     window.removeEventListener('pointermove', handlePointerMove);
+    window.removeEventListener('scroll', handleScrollBoost);
     document.removeEventListener('visibilitychange', handleVisibilityChange);
     if (pelagic) {
       pelagic.dispose();
@@ -643,6 +656,7 @@ if (!canvas) {
 
       window.addEventListener('resize', handleResize, { passive: true });
       window.addEventListener('pointermove', handlePointerMove, { passive: true });
+      window.addEventListener('scroll', handleScrollBoost, { passive: true });
       document.addEventListener('visibilitychange', handleVisibilityChange);
       window.addEventListener('pagehide', destroy, { once: true });
       canvas.addEventListener('webglcontextlost', function (ev) {
@@ -660,16 +674,11 @@ if (!canvas) {
           targetScrollDepth = Math.max(0, Math.min(1, Number(d) || 0));
           updateHeroCulling();
           if (!isLowMotion && !document.hidden) {
-            if (capBubbles && capBubbles.isVisible()) {
-              // Immediate same-frame sync during active scroll through Section 01 -> zero DOM/WebGL slip
-              lastDt = 0;
-              accumulator = 0;
-              renderOnce();
-              return;
-            }
             if (isReducedMotion) {
               scrollDepth = targetScrollDepth;
               renderOnce();
+            } else if (capBubbles && capBubbles.isVisible()) {
+              scrollBoostUntil = performance.now() + 200;
             }
           }
         },
