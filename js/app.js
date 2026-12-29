@@ -571,24 +571,21 @@
         worldCopyJump: false
       });
 
-      const cartoKey = typeof window.CARTO_API_KEY === 'string' ? window.CARTO_API_KEY.trim() : '';
-      if (cartoKey && window.location.protocol !== 'file:') {
+      const proxyUrl = typeof window.MAP_TILE_PROXY_URL === 'string' ? window.MAP_TILE_PROXY_URL.trim() : '';
+      if (proxyUrl && window.location.protocol !== 'file:') {
         let fallbackMounted = false;
-        const cartoLayer = L.tileLayer(
-          'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=' + encodeURIComponent(cartoKey),
-          {
-            subdomains: 'abcd',
-            maxZoom: 19,
-            className: 'abyssal-map-tiles',
-            attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-          }
-        ).addTo(leafletMap);
+        const proxyLayer = L.tileLayer(proxyUrl, {
+          subdomains: 'abcd',
+          maxZoom: 19,
+          className: 'abyssal-map-tiles',
+          attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+        }).addTo(leafletMap);
 
-        cartoLayer.on('tileerror', function () {
+        proxyLayer.on('tileerror', function () {
           if (fallbackMounted) return;
           fallbackMounted = true;
-          if (leafletMap && leafletMap.hasLayer(cartoLayer)) {
-            leafletMap.removeLayer(cartoLayer);
+          if (leafletMap && leafletMap.hasLayer(proxyLayer)) {
+            leafletMap.removeLayer(proxyLayer);
           }
           mountOsmDarkFallback(leafletMap, L);
         });

@@ -9,12 +9,11 @@
 (function (global) {
   'use strict';
 
-  // CARTO Basemap API Key — Injected at deploy time via GitHub Actions Secret (window.__RUNTIME_CONFIG__).
-  // Never hardcode keys in source files. When empty (""), the map automatically uses the keyless OSM abyssal dark fallback.
-  const CARTO_API_KEY = (global.__RUNTIME_CONFIG__ && typeof global.__RUNTIME_CONFIG__.cartoApiKey === 'string')
-    ? global.__RUNTIME_CONFIG__.cartoApiKey.trim()
-    : '';
-  global.CARTO_API_KEY = CARTO_API_KEY;
+  // Map Tile Proxy URL — Served via Cloudflare Edge Worker (CARTO_API_KEY stays 100% server-side in Cloudflare).
+  const MAP_TILE_PROXY_URL = (global.__RUNTIME_CONFIG__ && typeof global.__RUNTIME_CONFIG__.mapTileProxyUrl === 'string')
+    ? global.__RUNTIME_CONFIG__.mapTileProxyUrl.trim()
+    : 'https://israel-map-proxy.batistaquo.workers.dev/tiles/{s}/{z}/{x}/{y}{r}.png';
+  global.MAP_TILE_PROXY_URL = MAP_TILE_PROXY_URL;
 
   const PORTFOLIO_DATA = {
     contact: {

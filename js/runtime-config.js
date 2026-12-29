@@ -1,8 +1,8 @@
 /**
- * Runtime Configuration Stub
- * Kept empty in Git so zero API keys exist in the public repository.
- * Populated strictly inside the ephemeral GitHub Actions Pages artifact at deploy time.
+ * Runtime Configuration
+ * Zero API keys exist in client-side JavaScript or network requests.
+ * Map tiles are served via Cloudflare Edge Anti-Bot Proxy Worker.
  */
 window.__RUNTIME_CONFIG__ = {
-  cartoApiKey: ''
+  mapTileProxyUrl: 'https://israel-map-proxy.batistaquo.workers.dev/tiles/{s}/{z}/{x}/{y}{r}.png'
 };

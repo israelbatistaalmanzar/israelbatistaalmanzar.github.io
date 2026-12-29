@@ -28,18 +28,11 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Assemble clean static artifact & inject runtime config
-        env:
-          CARTO_API_KEY: ${{ secrets.CARTO_API_KEY }}
+      - name: Assemble clean static artifact
         run: |
           mkdir -p _site
           cp index.html .nojekyll robots.txt _headers _site/
           cp -r css js data assets _site/
-          node -e '
-            const fs = require("fs");
-            const cfg = { cartoApiKey: (process.env.CARTO_API_KEY || "").trim() };
-            fs.writeFileSync("_site/js/runtime-config.js", "window.__RUNTIME_CONFIG__ = " + JSON.stringify(cfg) + ";\n", "utf8");
-          '
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
