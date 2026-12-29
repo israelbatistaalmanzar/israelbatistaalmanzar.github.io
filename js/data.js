@@ -34,148 +34,59 @@
       }
     },
 
-    /* Verified OPSEC-sanitized KPIs (2024–2026) */
+    /* Verified OPSEC-sanitized Security & Risk Reduction KPIs (2024–2026) */
     kpis: [
       {
-        value: '2,050',
+        value: '110',
+        suffix: '+',
+        tone: 'amber',
+        en: {
+          label: 'Legacy Vulns Remediated',
+          detail: 'Focused IT/OT backlog burn-down with zero downtime'
+        },
+        es: {
+          label: 'Vulnerabilidades Legacy Remediadas',
+          detail: 'Reducción de backlog IT/OT sin caídas en producción'
+        }
+      },
+      {
+        value: '200',
         suffix: '+',
         tone: 'cyan',
-        en: { label: 'Enterprise Tasks Resolved', detail: 'Sustained multi-site IT/OT & security execution' },
-        es: { label: 'Tareas Empresariales Resueltas', detail: 'Ejecución sostenida IT/OT y seguridad multi-sitio' }
+        en: {
+          label: 'Endpoints Hardened & Compliant',
+          detail: 'Sustained >60% baseline & Windows patch compliance across multi-site ops'
+        },
+        es: {
+          label: 'Endpoints Endurecidos en Compliance',
+          detail: 'Más del 60% en cumplimiento de parches y software en operación multi-sitio'
+        }
       },
       {
         value: '98.5',
         suffix: '%',
         tone: 'cyan',
-        en: { label: 'Incident SLA Compliance', detail: 'High-priority response & resolution within target' },
-        es: { label: 'Cumplimiento SLA Incidentes', detail: 'Respuesta y resolución prioritaria en objetivo' }
-      },
-      {
-        value: '110',
-        suffix: '+',
-        tone: 'amber',
-        en: { label: 'Legacy Vulns Remediated', detail: 'Focused backlog burn-down with zero downtime' },
-        es: { label: 'Vulns Heredadas Remediadas', detail: 'Liquidación de backlog sin interrupción operativa' }
+        en: {
+          label: 'High-Priority SLA Compliance',
+          detail: 'Disciplined ServiceNow triage, containment & ITIL 4 governance'
+        },
+        es: {
+          label: 'Cumplimiento SLA de Alta Prioridad',
+          detail: 'Triaje en ServiceNow, contención y gobierno ITIL 4'
+        }
       },
       {
         value: '12',
         suffix: '',
         tone: 'amber',
-        en: { label: 'Process & Security Improvements', detail: 'Lean automation & workflow optimization initiatives' },
-        es: { label: 'Mejoras de Procesos y Seguridad', detail: 'Iniciativas de automatización Lean y optimización' }
-      }
-    ],
-
-    /* Exact 24-month ServiceNow SLA throughput (2025-01 through 2026-12) */
-    monthlyThroughput: {
-      labels: [
-        'Jan 25', 'Feb 25', 'Mar 25', 'Apr 25', 'May 25', 'Jun 25',
-        'Jul 25', 'Aug 25', 'Sep 25', 'Oct 25', 'Nov 25', 'Dec 25',
-        'Jan 26', 'Feb 26', 'Mar 26', 'Apr 26', 'May 26', 'Jun 26',
-        'Jul 26', 'Aug 26', 'Sep 26', 'Oct 26', 'Nov 26', 'Dec 26'
-      ],
-      met: [
-        39, 111, 56, 99, 72, 74,
-        71, 68, 106, 88, 77, 48,
-        41, 84, 60, 52, 52, 24,
-        58, 54, 80, 48, 80, 68
-      ],
-      /* Closures of inherited / overdue SLA tasks (Oct 2026 = 110 legacy VUL burn-down sprint) */
-      backlog: [
-        0, 2, 0, 0, 2, 1,
-        2, 0, 0, 1, 0, 2,
-        0, 4, 3, 11, 1, 0,
-        6, 3, 11, 108, 0, 2
-      ],
-      sprintIndex: 21 // Oct 2026
-    },
-
-    /* Category-level SLA performance (OPSEC-sanitized percentages) */
-    categorySla: [
-      {
-        code: 'INC',
-        pct: 98.5,
-        ratio: '',
-        tone: 'cyan',
-        en: { name: 'Incident Response & Resolution', note: 'High-priority response consistently within target SLA' },
-        es: { name: 'Respuesta y Resolución de Incidentes', note: 'Respuesta prioritaria consistentemente dentro del SLA' }
-      },
-      {
-        code: 'VUL',
-        pct: 98.1,
-        ratio: '',
-        tone: 'amber',
-        en: { name: 'Vulnerability Backlog Remediation', note: 'Focused sprint burn-down with zero production downtime' },
-        es: { name: 'Remediación de Backlog de Vulnerabilidades', note: 'Sprints enfocados sin afectar continuidad operativa' }
-      },
-      {
-        code: 'TASK',
-        pct: 97.7,
-        ratio: '',
-        tone: 'cyan',
-        en: { name: 'Infrastructure & Security Tasks', note: 'Sustained multi-site IT/OT operational fulfillment' },
-        es: { name: 'Tareas de Infraestructura y Seguridad', note: 'Ejecución operativa IT/OT multi-sitio sostenida' }
-      },
-      {
-        code: 'REQ',
-        pct: 96.8,
-        ratio: '',
-        tone: 'cyan',
-        en: { name: 'Enterprise Service Requests', note: 'Reliable governance aligned to ITIL 4 workflows' },
-        es: { name: 'Solicitudes Empresariales', note: 'Gobierno confiable alineado a flujos ITIL 4' }
-      }
-    ],
-
-    /* Verified 2024 -> 2026 progression metrics (OPSEC-sanitized) */
-    growth: [
-      {
-        unit: '/ 5.0',
-        max: 5,
-        tone: 'cyan',
-        points: [
-          { label: '2024', value: 3.17 },
-          { label: '2026', value: 3.70 }
-        ],
-        delta: '+16.7%',
-        en: { name: 'Performance Evaluation Growth', note: 'Meets Standards → High Standards' },
-        es: { name: 'Evolución de Evaluación', note: 'Meets Standards → High Standards' }
-      },
-      {
-        unit: '/ 5.0',
-        max: 5,
-        tone: 'cyan',
-        points: [
-          { label: '2024', value: 3.20 },
-          { label: '2026', value: 3.80 }
-        ],
-        delta: '+18.8%',
-        en: { name: 'Leadership Competencies', note: 'Exceeds Expectations across resilience & agility' },
-        es: { name: 'Competencias de Liderazgo', note: 'Exceeds Expectations en resiliencia y agilidad' }
-      },
-      {
-        unit: '%',
-        max: 100,
-        tone: 'amber',
-        points: [
-          { label: 'Target', value: 50 },
-          { label: '2025', value: 64 },
-          { label: '2026+', value: 70 }
-        ],
-        delta: '+14 pts vs goal',
-        en: { name: 'SAM Compliance (Multi-Site)', note: 'Exceeded 50% baseline; scaling toward 70%' },
-        es: { name: 'Cumplimiento SAM (Multi-Sitio)', note: 'Superó meta base de 50%; escalando a 70%' }
-      },
-      {
-        unit: '%',
-        max: 100,
-        tone: 'cyan',
-        points: [
-          { label: '2024', value: 95 },
-          { label: '2026+', value: 98 }
-        ],
-        delta: 'Critical & High',
-        en: { name: 'Patch & VM Remediation Target', note: 'Monthly SLA raised from 95% to 98% across 2 sites' },
-        es: { name: 'Meta Remediación Parches / VM', note: 'Objetivo mensual subió de 95% a 98% en 2 sitios' }
+        en: {
+          label: 'Security & Lean Automations',
+          detail: 'PowerShell remediation & workflow hardening · Lean Six Sigma Bronze'
+        },
+        es: {
+          label: 'Automatizaciones de Seguridad y Lean',
+          detail: 'Remediación con PowerShell y endurecimiento · Lean Six Sigma Bronze'
+        }
       }
     ],
 
@@ -464,17 +375,19 @@
         highlight: true,
         en: {
           period: 'Jul 2024 – Present',
+          progression: '2024 → 2026 · Promoted I → II · 2,050+ Tasks Resolved',
           role: 'Technical Support II — Endpoint Security & IT/OT Infrastructure',
           org: 'Jabil',
           location: 'Santo Domingo & San Cristóbal, DR',
-          desc: 'Vulnerability lifecycle via ServiceNow, Microsoft Defender EDR, Cisco switches, Palo Alto firewalls, Okta & Active Directory governance, Windows/software compliance across 200+ site devices, and PowerShell automation.'
+          desc: 'Promoted to Technical Support II across multi-site Fortune 500 operations with 2,050+ enterprise IT/OT & security tasks resolved. Leading vulnerability lifecycle via ServiceNow, Microsoft Defender EDR, Cisco switches, Palo Alto firewalls, Okta & Active Directory governance, Windows/software compliance across 200+ site devices, and PowerShell automation.'
         },
         es: {
           period: 'Jul 2024 – Presente',
+          progression: '2024 → 2026 · Promovido I → II · 2,050+ Tareas Resueltas',
           role: 'Technical Support II — Seguridad de Endpoints e Infraestructura IT/OT',
           org: 'Jabil',
           location: 'Santo Domingo y San Cristóbal, RD',
-          desc: 'Ciclo de vida de vulnerabilidades vía ServiceNow, Microsoft Defender EDR, switches Cisco, firewalls Palo Alto, gobierno de Okta y Active Directory, cumplimiento de Windows/software en 200+ equipos de planta y automatización con PowerShell.'
+          desc: 'Promovido a Technical Support II en operación multi-sitio Fortune 500 con 2,050+ tareas empresariales IT/OT y de seguridad resueltas. Liderando ciclo de vida de vulnerabilidades vía ServiceNow, Microsoft Defender EDR, switches Cisco, firewalls Palo Alto, gobierno de Okta y Active Directory, cumplimiento de Windows/software en 200+ equipos de planta y automatización con PowerShell.'
         }
       },
       {
@@ -543,18 +456,7 @@
         metrics: {
           kicker: '02 // IMPACT & PROJECTS',
           title: 'Impact Measured in Production',
-          lead: 'Aggregated operational metrics across multi-year Fortune 500 IT/OT operations (2024–2026). All figures are sanitized and abstracted for strict OPSEC compliance.',
-          tabPanelProjects: 'Selected Projects',
-          tabPanelTelemetry: 'Operational Telemetry',
-          tabPanelFootprint: 'Global Footprint Map',
-          tabThroughput: '24-Month Histogram',
-          tabCategory: 'SLA by Category',
-          tabGrowth: '2024 → 2026 Growth',
-          legendMet: 'Resolved Within SLA',
-          legendBacklog: 'Remediation Sprint Milestone',
-          sprintNote: 'Highlighted milestone (Oct 2026): Focused remediation sprint clearing 110+ legacy vulnerabilities with zero production downtime.',
-          tooltipHint: 'Hover or focus any bar to inspect monthly trend.',
-          methodNote: 'Methodology: Metrics reflect sanitized, aggregated SLA governance and vulnerability remediation sprints across corporate and industrial (IT/OT) endpoints, prioritizing safe risk reduction without disrupting production uptime.'
+          lead: 'Aggregated operational metrics across multi-year Fortune 500 IT/OT operations (2024–2026). All figures are sanitized and abstracted for strict OPSEC compliance.'
         },
         map: {
           kicker: '03 // GLOBAL FOOTPRINT',
@@ -649,18 +551,7 @@
         metrics: {
           kicker: '02 // IMPACTO Y PROYECTOS',
           title: 'Impacto Medido en Producción',
-          lead: 'Métricas operativas agregadas de operaciones IT/OT Fortune 500 (2024–2026). Todas las cifras están sanitizadas y abstraídas bajo estricto cumplimiento OPSEC.',
-          tabPanelProjects: 'Proyectos Destacados',
-          tabPanelTelemetry: 'Telemetría Operativa',
-          tabPanelFootprint: 'Mapa de Presencia Global',
-          tabThroughput: 'Histograma 24 Meses',
-          tabCategory: 'SLA por Categoría',
-          tabGrowth: 'Evolución 2024 → 2026',
-          legendMet: 'Resueltos en SLA',
-          legendBacklog: 'Hito Sprint de Remediación',
-          sprintNote: 'Hito destacado (Oct 2026): Sprint enfocado de remediación liquidando 110+ vulnerabilidades heredadas sin afectar producción.',
-          tooltipHint: 'Pasa el cursor o enfoca cualquier barra para ver la tendencia mensual.',
-          methodNote: 'Metodología: Las métricas reflejan gobierno de SLAs y sprints de remediación de vulnerabilidades sanitizados y agregados en endpoints corporativos e industriales (IT/OT), priorizando la reducción segura de riesgo sin afectar la continuidad operativa.'
+          lead: 'Métricas operativas agregadas de operaciones IT/OT Fortune 500 (2024–2026). Todas las cifras están sanitizadas y abstraídas bajo estricto cumplimiento OPSEC.'
         },
         map: {
           kicker: '03 // PRESENCIA GLOBAL',

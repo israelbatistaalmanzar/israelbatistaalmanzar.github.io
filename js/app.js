@@ -23,8 +23,6 @@
     if (saved === 'es' || saved === 'en') lang = saved;
   } catch (e) {}
 
-  let activeChart = 'throughput';
-  let activeWorkTab = 'projects';
   let activeAboutTab = 'timeline';
   let activeLocation = 'sdo';
   let activeFilter = 'all';
@@ -80,9 +78,6 @@
   const kpiGrid = document.getElementById('kpi-grid');
   const socPillarsGrid = document.getElementById('soc-pillars-grid');
   const servicesGrid = document.getElementById('services-grid');
-  const workTabs = Array.prototype.slice.call(document.querySelectorAll('[data-work-tab]'));
-  const panelProjects = document.getElementById('panel-projects');
-  const panelTelemetry = document.getElementById('panel-telemetry');
   const aboutTabs = Array.prototype.slice.call(document.querySelectorAll('[data-about-tab]'));
   const panelTimeline = document.getElementById('panel-timeline');
   const panelFootprint = document.getElementById('panel-footprint');
@@ -90,9 +85,6 @@
   const footerEmailBtn = document.getElementById('footer-email-btn');
   const footerEmailToast = document.getElementById('footer-email-toast');
   let emailToastTimer = null;
-  const chartTabs = Array.prototype.slice.call(document.querySelectorAll('[data-chart-tab]'));
-  const chartStage = document.getElementById('chart-stage');
-  const chartTooltip = document.getElementById('chart-tooltip');
 
   const mapSvg = document.getElementById('world-footprint-svg');
   const mapHoverTooltip = document.getElementById('map-hover-tooltip');
@@ -234,7 +226,6 @@
     renderExperienceTimeline();
     renderSocPillars();
     renderKpis();
-    renderChart();
     renderMapInfo(activeLocation);
     renderProjects();
     renderServices();
@@ -289,11 +280,17 @@
     expTimelineEl.innerHTML = DATA.experienceTimeline.map(function (item) {
       const copy = item[lang] || item.en;
       const hiClass = item.highlight ? ' is-current' : '';
+      const progHtml = copy.progression
+        ? '<span class="exp-progression">' + escapeHtml(copy.progression) + '</span>'
+        : '';
       return '<article class="exp-item' + hiClass + '" role="listitem">' +
         '<span class="exp-node" aria-hidden="true"></span>' +
         '<div class="glass-card exp-card">' +
           '<div class="exp-meta-row">' +
-            '<span class="exp-period">' + escapeHtml(copy.period) + '</span>' +
+            '<div class="exp-meta-left">' +
+              '<span class="exp-period">' + escapeHtml(copy.period) + '</span>' +
+              progHtml +
+            '</div>' +
             '<span class="exp-location">' + escapeHtml(copy.location) + '</span>' +
           '</div>' +
           '<h3 class="exp-role">' + escapeHtml(copy.role) + ' <span class="exp-org">· ' + escapeHtml(copy.org) + '</span></h3>' +
@@ -301,22 +298,6 @@
         '</div>' +
       '</article>';
     }).join('');
-  }
-
-  function switchWorkTab(tabId) {
-    activeWorkTab = tabId === 'telemetry' ? 'telemetry' : 'projects';
-    workTabs.forEach(function (tab) {
-      const active = tab.getAttribute('data-work-tab') === activeWorkTab;
-      tab.classList.toggle('is-active', active);
-      tab.setAttribute('aria-selected', active ? 'true' : 'false');
-      tab.setAttribute('tabindex', active ? '0' : '-1');
-    });
-    if (panelProjects) panelProjects.hidden = activeWorkTab !== 'projects';
-    if (panelTelemetry) panelTelemetry.hidden = activeWorkTab !== 'telemetry';
-    if (activeWorkTab === 'telemetry') {
-      renderChart();
-    }
-    refreshFadeTargets();
   }
 
   function switchAboutTab(tabId) {
@@ -406,7 +387,7 @@
   }
 
   /* ========================================================================
-     METRICS: KPI CARDS + 3-TAB SVG CHARTS
+     METRICS: RISK-FOCUSED KPI CARDS
      ======================================================================== */
   function renderKpis() {
     if (!kpiGrid) return;
@@ -419,160 +400,6 @@
         '<p class="kpi-detail">' + escapeHtml(copy.detail) + '</p>' +
       '</div>';
     }).join('');
-  }
-
-  function renderChart() {
-    if (!chartStage) return;
-    const dict = getDict();
-
-    chartTabs.forEach(function (tab) {
-      const active = tab.getAttribute('data-chart-tab') === activeChart;
-      tab.classList.toggle('is-active', active);
-      tab.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-
-    if (activeChart === 'throughput') {
-      renderThroughputHistogram(dict);
-    } else if (activeChart === 'category') {
-      renderCategoryBars();
-    } else {
-      renderGrowthCards();
-    }
-  }
-
-  function renderThroughputHistogram(dict) {
-    const t = DATA.monthlyThroughput;
-    const maxVal = Math.max.apply(null, t.met.map(function (v, i) { return v + t.backlog[i]; }));
-    const svgW = 920;
-    const svgH = 265;
-    const padL = 42;
-    const padR = 16;
-    const padT = 26;
-    const padB = 46;
-    const innerW = svgW - padL - padR;
-    const innerH = svgH - padT - padB;
-    const slotW = innerW / t.labels.length;
-    const barW = Math.max(12, slotW - 9);
-
-    let gridLines = '';
-    [0, 40, 80, 120, 160].forEach(function (tick) {
-      if (tick > maxVal + 10) return;
-      const y = padT + innerH - (tick / maxVal) * innerH;
-      gridLines += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (svgW - padR) + '" y2="' + y.toFixed(1) + '" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 4"/>';
-      gridLines += '<text x="' + (padL - 8) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" fill="#7C8FA8" font-family="General Sans, Segoe UI, sans-serif" font-size="10">' + tick + '</text>';
-    });
-
-    let bars = '';
-    t.labels.forEach(function (lbl, i) {
-      const met = t.met[i];
-      const back = t.backlog[i];
-      const metH = (met / maxVal) * innerH;
-      const backH = (back / maxVal) * innerH;
-      const x = padL + i * slotW + (slotW - barW) / 2;
-      const yMet = padT + innerH - metH;
-      const yBack = yMet - backH;
-      const isSprint = i === t.sprintIndex;
-
-      bars += '<g class="hist-bar-group" tabindex="0" role="button" data-bar-idx="' + i + '" aria-label="' + escapeHtml(lbl) + ': ' + met + ' met SLA, ' + back + ' backlog burn-down">';
-      bars += '<rect class="hist-bar-met" x="' + x.toFixed(1) + '" y="' + yMet.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(metH, 2).toFixed(1) + '" rx="2" fill="#0EA5E9"/>';
-      if (back > 0) {
-        bars += '<rect class="hist-bar-backlog" x="' + x.toFixed(1) + '" y="' + Math.max(padT, yBack).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(backH, 3).toFixed(1) + '" rx="2" fill="#F59E0B"/>';
-      }
-      if (isSprint) {
-        bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (padT - 8) + '" text-anchor="middle" fill="#FCD34D" font-family="General Sans, Segoe UI, sans-serif" font-size="9" font-weight="700">110+ Remediated</text>';
-      }
-      if (i % 3 === 0 || isSprint) {
-        bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (svgH - 22) + '" text-anchor="middle" fill="' + (isSprint ? '#FCD34D' : '#7C8FA8') + '" font-family="General Sans, Segoe UI, sans-serif" font-size="9.5">' + escapeHtml(lbl) + '</text>';
-      }
-      bars += '</g>';
-    });
-
-    chartStage.innerHTML =
-      '<div class="chart-legend-inline">' +
-        '<span><i class="legend-dot" style="background:#0EA5E9"></i>' + escapeHtml(dict.metrics.legendMet) + '</span>' +
-        '<span><i class="legend-dot" style="background:#F59E0B"></i>' + escapeHtml(dict.metrics.legendBacklog) + '</span>' +
-      '</div>' +
-      '<svg class="histogram-svg" viewBox="0 0 ' + svgW + ' ' + svgH + '" role="img" aria-label="24-month SLA throughput histogram">' +
-        gridLines + bars +
-      '</svg>';
-
-    if (chartTooltip) chartTooltip.textContent = dict.metrics.sprintNote;
-
-    chartStage.querySelectorAll('[data-bar-idx]').forEach(function (g) {
-      function showInfo() {
-        const idx = Number(g.getAttribute('data-bar-idx'));
-        const lbl = t.labels[idx];
-        const met = t.met[idx];
-        const back = t.backlog[idx];
-        const total = met + back;
-        if (!chartTooltip) return;
-        if (idx === t.sprintIndex) {
-          chartTooltip.textContent = lang === 'es'
-            ? lbl + ' — Hito: Sprint de Remediación (110+ vulnerabilidades heredadas cerradas sin caída operativa)'
-            : lbl + ' — Milestone: Remediation Sprint (110+ legacy vulnerabilities cleared with zero downtime)';
-        } else {
-          chartTooltip.textContent = lang === 'es'
-            ? lbl + ' — Tendencia mensual agregada (SLAs en objetivo + remediación)'
-            : lbl + ' — Aggregated monthly trend (on-target SLAs + remediation)';
-        }
-      }
-      g.addEventListener('mouseenter', showInfo);
-      g.addEventListener('focus', showInfo);
-    });
-  }
-
-  function renderCategoryBars() {
-    chartStage.innerHTML = '<div class="category-bars">' +
-      DATA.categorySla.map(function (c) {
-        const copy = c[lang] || c.en;
-        const isAmber = c.tone === 'amber';
-        return '<div>' +
-          '<div class="cat-row-top">' +
-            '<span><span class="cat-code">' + escapeHtml(c.code) + '</span><span class="cat-name">' + escapeHtml(copy.name) + '</span></span>' +
-            '<span class="cat-pct' + (isAmber ? ' cat-pct-amber' : '') + '">' + c.pct.toFixed(1) + '%</span>' +
-          '</div>' +
-          '<div class="cat-track"><div class="cat-fill' + (isAmber ? ' cat-fill-amber' : '') + '" style="width:' + c.pct + '%"></div></div>' +
-          '<p class="cat-note">' + escapeHtml(copy.note) + '</p>' +
-        '</div>';
-      }).join('') +
-    '</div>';
-
-    if (chartTooltip) {
-      chartTooltip.textContent = lang === 'es'
-        ? 'Desempeño operativo agregado y sanitizado (2024–2026).'
-        : 'Aggregated, OPSEC-sanitized operational SLA performance (2024–2026).';
-    }
-  }
-
-  function renderGrowthCards() {
-    chartStage.innerHTML = '<div class="growth-grid">' +
-      DATA.growth.map(function (g) {
-        const copy = g[lang] || g.en;
-        const isAmber = g.tone === 'amber';
-        const cols = g.points.map(function (pt) {
-          const hPct = Math.max(12, Math.round((pt.value / g.max) * 100));
-          return '<div class="growth-col">' +
-            '<span class="growth-val">' + pt.value + (g.unit === '%' ? '%' : '') + '</span>' +
-            '<div class="growth-rect' + (isAmber ? ' growth-rect-amber' : '') + '" style="height:' + hPct + '%"></div>' +
-            '<span class="growth-lbl">' + escapeHtml(pt.label) + '</span>' +
-          '</div>';
-        }).join('');
-        return '<div class="growth-card">' +
-          '<div class="growth-top">' +
-            '<p class="growth-title">' + escapeHtml(copy.name) + '</p>' +
-            '<span class="growth-delta">' + escapeHtml(g.delta) + '</span>' +
-          '</div>' +
-          '<div class="growth-bars">' + cols + '</div>' +
-          '<p class="cat-note">' + escapeHtml(copy.note) + '</p>' +
-        '</div>';
-      }).join('') +
-    '</div>';
-
-    if (chartTooltip) {
-      chartTooltip.textContent = lang === 'es'
-        ? 'Evolución operativa verificada y sanitizada (2024–2026).'
-        : 'Sanitized, verified operational progression (2024–2026).';
-    }
   }
 
   /* ========================================================================
@@ -853,6 +680,8 @@
       '.about-bio',
       '#next-pin-banner:not([hidden])',
       '.crystal-bubble-slot',
+      '.pillar-title',
+      '.bubble-stack-line',
       '.kpi-card',
       '.impact-tab-bar',
       '.impact-panel-lead',
@@ -861,12 +690,6 @@
       '.registry-note',
       '.service-card',
       '.timeline-card',
-      '.chart-tabs',
-      '.chart-legend-inline',
-      '.category-bars > div',
-      '.growth-card',
-      '.chart-tooltip',
-      '.method-note',
       '.map-info-card',
       '.map-quick-pills',
       '#choose-next-pin-btn',
@@ -966,8 +789,8 @@
     if (topScrollVeil) {
       topScrollVeil.classList.toggle('is-active', sy > 18);
     }
-    const FADE_START = 106;
-    const FADE_END = 54;
+    const FADE_START = 124;
+    const FADE_END = 70;
     const SPAN = FADE_START - FADE_END;
 
     for (let i = 0; i < fadeEls.length; i += 1) {
@@ -1226,7 +1049,6 @@
       });
     }
 
-    bindTabGroup(workTabs, 'data-work-tab', switchWorkTab);
     bindTabGroup(aboutTabs, 'data-about-tab', switchAboutTab);
 
     if (footerEmailBtn) {
@@ -1244,15 +1066,6 @@
         }
       });
     }
-
-    chartTabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        activeChart = tab.getAttribute('data-chart-tab');
-        playTone(587.33, 659.25, 0.07, 0.02);
-        renderChart();
-        refreshFadeTargets();
-      });
-    });
 
     mapQuickPills.forEach(function (btn) {
       btn.addEventListener('click', function () {

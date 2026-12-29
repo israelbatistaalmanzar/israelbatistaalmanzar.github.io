@@ -157,14 +157,8 @@
         <!-- 4 KPI Cards (Always Visible) -->
         <div id="kpi-grid" class="kpi-grid"></div>
 
-        <!-- Unified 2-Tab Switcher (Selected Projects default + Operational Telemetry) -->
-        <div class="impact-tab-bar" role="tablist" aria-label="Impact and projects modules">
-          <button type="button" role="tab" id="tab-projects" class="impact-tab is-active" data-work-tab="projects" aria-controls="panel-projects" aria-selected="true" tabindex="0" data-i18n="metrics.tabPanelProjects">Selected Projects</button>
-          <button type="button" role="tab" id="tab-telemetry" class="impact-tab" data-work-tab="telemetry" aria-controls="panel-telemetry" aria-selected="false" tabindex="-1" data-i18n="metrics.tabPanelTelemetry">Operational Telemetry</button>
-        </div>
-
-        <!-- Tab Panel 1: Selected Projects (Default Active) -->
-        <div id="panel-projects" class="impact-panel" role="tabpanel" aria-labelledby="tab-projects">
+        <!-- Selected Projects Directly Below Risk KPIs (Zero Extra Clicks) -->
+        <div class="work-projects-block">
           <div class="filter-bar" role="group" aria-label="Filter projects by category">
             <button type="button" class="filter-btn is-active" data-filter="all" data-i18n="projects.filterAll">All</button>
             <button type="button" class="filter-btn" data-filter="automation" data-i18n="projects.filterAuto">Automation</button>
@@ -177,29 +171,6 @@
           </div>
 
           <p class="registry-note" data-i18n="projects.futureNote">Modular registry: new projects plug directly into js/data.js without modifying HTML or CSS.</p>
-        </div>
-
-        <!-- Tab Panel 2: Operational Telemetry -->
-        <div id="panel-telemetry" class="impact-panel" role="tabpanel" aria-labelledby="tab-telemetry" hidden>
-          <div class="glass-card chart-panel">
-            <div class="chart-tabs" role="tablist" aria-label="Metrics views">
-              <button type="button" role="tab" class="chart-tab is-active" data-chart-tab="throughput" aria-selected="true" data-i18n="metrics.tabThroughput">24-Month Histogram</button>
-              <button type="button" role="tab" class="chart-tab" data-chart-tab="category" aria-selected="false" data-i18n="metrics.tabCategory">SLA by Category</button>
-              <button type="button" role="tab" class="chart-tab" data-chart-tab="growth" aria-selected="false" data-i18n="metrics.tabGrowth">2024 → 2026 Growth</button>
-            </div>
-
-            <div id="chart-stage" class="chart-stage">
-              <!-- Rendered dynamically as crisp pure SVG by js/app.js -->
-            </div>
-
-            <div id="chart-tooltip" class="chart-tooltip" role="status" aria-live="polite" data-i18n="metrics.tooltipHint">
-              Hover or focus any bar to inspect monthly breakdown.
-            </div>
-
-            <p class="method-note" data-i18n="metrics.methodNote">
-              Methodology: Metrics reflect sanitized, aggregated SLA governance and vulnerability remediation sprints across corporate and industrial (IT/OT) endpoints, prioritizing safe risk reduction without disrupting production uptime.
-            </p>
-          </div>
         </div>
       </div>
     </section>
