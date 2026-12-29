@@ -24,6 +24,7 @@
   } catch (e) {}
 
   let activeChart = 'throughput';
+  let activeImpactTab = 'telemetry';
   let activeLocation = 'sdo';
   let activeFilter = 'all';
   let nextPinSelected = false;
@@ -76,6 +77,11 @@
   const nextPinBanner = document.getElementById('next-pin-banner');
 
   const kpiGrid = document.getElementById('kpi-grid');
+  const socPillarsGrid = document.getElementById('soc-pillars-grid');
+  const servicesGrid = document.getElementById('services-grid');
+  const impactTabs = Array.prototype.slice.call(document.querySelectorAll('[data-impact-tab]'));
+  const panelTelemetry = document.getElementById('panel-telemetry');
+  const panelFootprint = document.getElementById('panel-footprint');
   const chartTabs = Array.prototype.slice.call(document.querySelectorAll('[data-chart-tab]'));
   const chartStage = document.getElementById('chart-stage');
   const chartTooltip = document.getElementById('chart-tooltip');
@@ -215,10 +221,68 @@
 
     /* Render dynamic lists & modules */
     renderRolesAndStory();
+    renderSocPillars();
     renderKpis();
     renderChart();
     renderMapInfo(activeLocation);
     renderProjects();
+    renderServices();
+    refreshFadeTargets();
+  }
+
+  function renderSocPillars() {
+    if (!socPillarsGrid || !Array.isArray(DATA.socPillars)) return;
+    socPillarsGrid.innerHTML = DATA.socPillars.map(function (p) {
+      const copy = p[lang] || p.en;
+      const toolsHtml = (p.tools || []).map(function (t) {
+        return '<span class="tag-pill">' + escapeHtml(t) + '</span>';
+      }).join('');
+      return '<article class="pillar-card">' +
+        '<h3 class="pillar-title">' + escapeHtml(copy.title) + '</h3>' +
+        '<p class="pillar-desc">' + escapeHtml(copy.desc) + '</p>' +
+        '<div class="pillar-tools">' + toolsHtml + '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function renderServices() {
+    if (!servicesGrid || !Array.isArray(DATA.services)) return;
+    const dict = getDict();
+    const email = DATA.contact.email;
+    const ctaLabel = (dict.services && dict.services.cta) || 'Request Scope';
+    servicesGrid.innerHTML = DATA.services.map(function (s) {
+      const copy = s[lang] || s.en;
+      const tagsHtml = (s.tags || []).map(function (tg) {
+        return '<span class="tag-pill">' + escapeHtml(tg) + '</span>';
+      }).join('');
+      const badgeHtml = copy.badge
+        ? '<span class="service-signature-badge">' + escapeHtml(copy.badge) + '</span>'
+        : '';
+      const mailHref = 'mailto:' + email + '?subject=' + encodeURIComponent(s.subject || copy.title);
+      return '<article class="glass-card service-card' + (s.signature ? ' is-signature' : '') + '">' +
+        '<div class="service-top">' +
+          '<h3 class="service-title">' + escapeHtml(copy.title) + '</h3>' +
+          badgeHtml +
+        '</div>' +
+        '<p class="service-desc">' + escapeHtml(copy.desc) + '</p>' +
+        '<div class="tag-list">' + tagsHtml + '</div>' +
+        '<div class="service-foot">' +
+          '<a class="service-cta" href="' + escapeHtml(mailHref) + '">' + escapeHtml(ctaLabel) + ' <span aria-hidden="true">&rarr;</span></a>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function switchImpactTab(tabId) {
+    activeImpactTab = tabId === 'footprint' ? 'footprint' : 'telemetry';
+    impactTabs.forEach(function (tab) {
+      const active = tab.getAttribute('data-impact-tab') === activeImpactTab;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.setAttribute('tabindex', active ? '0' : '-1');
+    });
+    if (panelTelemetry) panelTelemetry.hidden = activeImpactTab !== 'telemetry';
+    if (panelFootprint) panelFootprint.hidden = activeImpactTab !== 'footprint';
     refreshFadeTargets();
   }
 
@@ -299,7 +363,7 @@
       if (tick > maxVal + 10) return;
       const y = padT + innerH - (tick / maxVal) * innerH;
       gridLines += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (svgW - padR) + '" y2="' + y.toFixed(1) + '" stroke="rgba(148,163,184,0.14)" stroke-dasharray="3 4"/>';
-      gridLines += '<text x="' + (padL - 8) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" fill="#7C8FA8" font-family="JetBrains Mono, monospace" font-size="10">' + tick + '</text>';
+      gridLines += '<text x="' + (padL - 8) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" fill="#7C8FA8" font-family="General Sans, Segoe UI, sans-serif" font-size="10">' + tick + '</text>';
     });
 
     let bars = '';
@@ -319,10 +383,10 @@
         bars += '<rect class="hist-bar-backlog" x="' + x.toFixed(1) + '" y="' + Math.max(padT, yBack).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(backH, 3).toFixed(1) + '" rx="2" fill="#F59E0B"/>';
       }
       if (isSprint) {
-        bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (padT - 8) + '" text-anchor="middle" fill="#FCD34D" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">110+ Remediated</text>';
+        bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (padT - 8) + '" text-anchor="middle" fill="#FCD34D" font-family="General Sans, Segoe UI, sans-serif" font-size="9" font-weight="700">110+ Remediated</text>';
       }
       if (i % 3 === 0 || isSprint) {
-        bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (svgH - 22) + '" text-anchor="middle" fill="' + (isSprint ? '#FCD34D' : '#7C8FA8') + '" font-family="JetBrains Mono, monospace" font-size="9.5">' + escapeHtml(lbl) + '</text>';
+        bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (svgH - 22) + '" text-anchor="middle" fill="' + (isSprint ? '#FCD34D' : '#7C8FA8') + '" font-family="General Sans, Segoe UI, sans-serif" font-size="9.5">' + escapeHtml(lbl) + '</text>';
       }
       bars += '</g>';
     });
@@ -684,16 +748,21 @@
       '#hero-stage .hero-eyebrow',
       '#hero-stage .hero-title',
       '#hero-stage .hero-subtitle',
+      '#hero-stage .hero-meta-chips',
       '#bubble-cta-stage',
       '#hero-stage .hero-hint',
-      '#hero-stage .dive-indicator',
       '.ocean-section .section-kicker',
       '.ocean-section .section-title',
       '.ocean-section .section-lead',
       '#next-pin-banner:not([hidden])',
+      '.pillars-kicker',
+      '.pillar-card',
       '.kpi-card',
+      '.impact-tab-bar',
+      '.impact-panel-lead',
       '.filter-bar',
       '.registry-note',
+      '.service-card',
       '.timeline-card',
       '.recruiter-grid > div',
       '.action-tile',
@@ -716,8 +785,10 @@
       '.fw-item'
     ].join(',');
 
-    const atomicNodes = Array.prototype.slice.call(document.querySelectorAll(atomicSelector));
-    const cardNodes = Array.prototype.slice.call(document.querySelectorAll('.glass-card'));
+    const atomicNodes = Array.prototype.slice.call(document.querySelectorAll(atomicSelector))
+      .filter(function (el) { return el.offsetParent !== null; });
+    const cardNodes = Array.prototype.slice.call(document.querySelectorAll('.glass-card'))
+      .filter(function (el) { return el.offsetParent !== null; });
     const total = atomicNodes.length + cardNodes.length;
 
     fadeEls = new Array(total);
@@ -1027,6 +1098,27 @@
         window.location.href = 'mailto:' + email + '?subject=' + subject;
       });
     }
+
+    impactTabs.forEach(function (tab, idx) {
+      tab.addEventListener('click', function () {
+        playTone(523.25, 659.25, 0.07, 0.02);
+        switchImpactTab(tab.getAttribute('data-impact-tab'));
+      });
+      tab.addEventListener('keydown', function (ev) {
+        if (!impactTabs.length) return;
+        let nextIdx = -1;
+        if (ev.key === 'ArrowRight') nextIdx = (idx + 1) % impactTabs.length;
+        else if (ev.key === 'ArrowLeft') nextIdx = (idx - 1 + impactTabs.length) % impactTabs.length;
+        else if (ev.key === 'Home') nextIdx = 0;
+        else if (ev.key === 'End') nextIdx = impactTabs.length - 1;
+        if (nextIdx >= 0) {
+          ev.preventDefault();
+          const targetTab = impactTabs[nextIdx];
+          targetTab.focus();
+          switchImpactTab(targetTab.getAttribute('data-impact-tab'));
+        }
+      });
+    });
 
     chartTabs.forEach(function (tab) {
       tab.addEventListener('click', function () {

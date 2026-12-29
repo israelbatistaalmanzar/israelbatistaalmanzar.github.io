@@ -361,19 +361,121 @@
       }
     ],
 
+    /* Compact 3-Pillar SOC & SecOps Strip for Section 01 */
+    socPillars: [
+      {
+        tools: ['Tenable.io', 'Nessus', 'ServiceNow', 'PowerShell'],
+        en: {
+          title: 'Vulnerability Management & Remediation',
+          desc: 'Risk-based triage, safe patching, and zero-downtime backlog reduction.'
+        },
+        es: {
+          title: 'Gestión de Vulnerabilidades y Remediación',
+          desc: 'Priorización basada en riesgo, parcheo seguro y reducción de backlog sin caídas.'
+        }
+      },
+      {
+        tools: ['Defender EDR', 'IT/OT', 'SLA Governance'],
+        en: {
+          title: 'Endpoint Security (EDR) & Incident Triage',
+          desc: 'Threat containment, policy hardening, and high-SLA operational governance.'
+        },
+        es: {
+          title: 'Seguridad de Endpoints (EDR) y Triaje de Incidentes',
+          desc: 'Contención de amenazas, endurecimiento de políticas y gobierno operativo de alto SLA.'
+        }
+      },
+      {
+        tools: ['Cisco', 'Palo Alto', 'Active Directory', 'Okta', 'Linux'],
+        en: {
+          title: 'Network, Identity & Hardening',
+          desc: 'Perimeter segmentation, access governance, and audit-ready compliance evidence.'
+        },
+        es: {
+          title: 'Red, Identidad y Endurecimiento',
+          desc: 'Segmentación perimetral, gobierno de accesos y evidencia lista para auditoría.'
+        }
+      }
+    ],
+
+    /* Select Services & Technical Builds (Section 04) */
+    services: [
+      {
+        id: 'vuln-assessment',
+        signature: false,
+        tags: ['Tenable / Nessus', 'PowerShell', 'NIST CSF', 'Windows & Linux'],
+        subject: 'Scope Inquiry — Vulnerability Assessment & Safe Remediation',
+        en: {
+          title: 'Vulnerability Assessment & Safe Remediation',
+          desc: 'Endpoint & server vulnerability auditing, risk-based prioritization, and tested PowerShell/Linux remediation scripts with dry-run & rollback safeguards.'
+        },
+        es: {
+          title: 'Evaluación de Vulnerabilidades y Remediación Segura',
+          desc: 'Auditoría de vulnerabilidades en endpoints y servidores, priorización por riesgo y scripts probados de PowerShell/Linux con dry-run y rollback.'
+        }
+      },
+      {
+        id: 'linux-docker',
+        signature: false,
+        tags: ['Ubuntu Server', 'Docker', 'UFW', 'Nginx', 'WireGuard'],
+        subject: 'Scope Inquiry — Self-Hosted Linux & Docker Infrastructure',
+        en: {
+          title: 'Self-Hosted Linux & Docker Infrastructure',
+          desc: 'Hardened Ubuntu/Linux servers, containerized Docker Compose stacks, reverse proxy, Zero-Trust SSO, and automated backups without recurring SaaS lock-in.'
+        },
+        es: {
+          title: 'Infraestructura Linux y Docker Autoalojada',
+          desc: 'Servidores Ubuntu/Linux endurecidos, stacks Docker Compose, proxy inverso, SSO Zero-Trust y respaldos automatizados sin dependencia SaaS recurrente.'
+        }
+      },
+      {
+        id: 'network-firewall',
+        signature: false,
+        tags: ['Cisco', 'Palo Alto', 'Fortinet', 'VLANs', 'DNS Filtering'],
+        subject: 'Scope Inquiry — Network, Firewall & Secure Wi-Fi Architecture',
+        en: {
+          title: 'Network, Firewall & Secure Wi-Fi Architecture',
+          desc: 'LAN/VLAN segmentation, firewall rule hardening, split-horizon DNS filtering, encrypted VPN access, and isolated guest Wi-Fi architectures.'
+        },
+        es: {
+          title: 'Arquitectura de Red, Firewall y Wi-Fi Seguro',
+          desc: 'Segmentación LAN/VLAN, endurecimiento de reglas firewall, filtrado DNS split-horizon, acceso VPN cifrado y redes Wi-Fi de invitados aisladas.'
+        }
+      },
+      {
+        id: 'custom-web',
+        signature: true,
+        tags: ['Vanilla HTML/CSS/JS', 'WebGL / Canvas', 'Custom UI/UX', 'GitHub Pages'],
+        subject: 'Scope Inquiry — Custom Interactive & High-Performance Web Design',
+        en: {
+          title: 'Custom Interactive & High-Performance Web Design',
+          badge: 'Signature Craft',
+          desc: 'Bespoke, art-directed web experiences and personal portfolios engineered with the same cinematic polish and ultra-low RAM/CPU discipline as this site.'
+        },
+        es: {
+          title: 'Diseño Web Interactivo y de Alto Rendimiento',
+          badge: 'Diseño de Autor',
+          desc: 'Experiencias web y portafolios a medida con dirección de arte cinematográfica y la misma disciplina ultra-ligera de RAM y CPU de este sitio.'
+        }
+      }
+    ],
+
     /* Complete UI i18n strings */
     i18n: {
       en: {
         nav: {
           hire: 'Hire Me',
-          metrics: 'Metrics',
-          map: 'Map',
+          impact: 'Impact',
           projects: 'Projects',
+          services: 'Services',
           story: 'Story'
         },
         hero: {
           eyebrow: 'SECOPS · VULNERABILITY MANAGEMENT · IT/OT EDR',
-          subtitle: 'Protecting corporate & industrial environments with measurable remediation, strict governance, and calm automation.',
+          subtitle: 'Cybersecurity & Vulnerability Management Analyst · Securing Fortune 500 Corporate & Industrial (IT/OT) Environments.',
+          chip1: 'UTC-4 · US East Overlap',
+          chip2: 'Bilingual EN / ES',
+          chip3: 'Tenable · Defender EDR · ServiceNow',
           pressStart: 'PRESS START',
           hint: 'ENTER · SPACE · SCROLL TO EXPLORE',
           scrollLabel: 'Dive into portfolio'
@@ -383,6 +485,7 @@
           title: 'Ready to reduce risk from day one.',
           lead: 'Cybersecurity & Vulnerability Management Analyst protecting Fortune 500 corporate and industrial (IT/OT) environments with measurable remediation and practical automation.',
           rolesLabel: 'TARGET ROLES',
+          pillarsLabel: 'WHAT I DELIVER',
           roles: [
             'Cybersecurity & Vulnerability Management Analyst',
             'SOC Operations / EDR Analyst',
@@ -405,9 +508,11 @@
           nextPinBanner: 'Selected on map: ready to connect about adding your team to the footprint.'
         },
         metrics: {
-          kicker: '02 // VERIFIED TELEMETRY (OPSEC-SAFE)',
+          kicker: '02 // IMPACT & FOOTPRINT',
           title: 'Impact Measured in Production',
           lead: 'Aggregated operational metrics across multi-year Fortune 500 IT/OT operations (2024–2026). All figures are sanitized and abstracted for strict OPSEC compliance.',
+          tabPanelTelemetry: 'Operational Telemetry',
+          tabPanelFootprint: 'Global Footprint Map',
           tabThroughput: '24-Month Histogram',
           tabCategory: 'SLA by Category',
           tabGrowth: '2024 → 2026 Growth',
@@ -429,7 +534,7 @@
           legendNext: 'Next Opportunity'
         },
         projects: {
-          kicker: '04 // SCALABLE CASE STUDIES',
+          kicker: '03 // SCALABLE CASE STUDIES',
           title: 'Engineering & Security Projects',
           lead: 'Structured as Problem → Architecture → Verified Result. Built on a modular data registry ready for continuous additions.',
           filterAll: 'All',
@@ -441,6 +546,12 @@
           lblResult: 'Result',
           viewRepo: 'View Repository',
           futureNote: 'Modular registry: new projects plug directly into js/data.js without modifying HTML or CSS.'
+        },
+        services: {
+          kicker: '04 // SELECT SERVICES & BUILDS',
+          title: 'Technical Consulting & Custom Builds',
+          lead: 'Open to full-time remote security roles and select technical projects. Clear scope, zero bloat, production-grade execution.',
+          cta: 'Request Scope'
         },
         story: {
           kicker: '05 // TRAJECTORY & CREDENTIALS',
@@ -478,14 +589,17 @@
       es: {
         nav: {
           hire: 'Contrátame',
-          metrics: 'Métricas',
-          map: 'Mapa',
+          impact: 'Impacto',
           projects: 'Proyectos',
+          services: 'Servicios',
           story: 'Historia'
         },
         hero: {
           eyebrow: 'SECOPS · GESTIÓN DE VULNERABILIDADES · IT/OT EDR',
-          subtitle: 'Protegiendo entornos corporativos e industriales con remediación medible, gobierno estricto y automatización confiable.',
+          subtitle: 'Analista de Ciberseguridad y Gestión de Vulnerabilidades · Protegiendo Entornos Corporativos e Industriales (IT/OT) Fortune 500.',
+          chip1: 'UTC-4 · Horario US East',
+          chip2: 'Bilingüe EN / ES',
+          chip3: 'Tenable · Defender EDR · ServiceNow',
           pressStart: 'PRESS START',
           hint: 'ENTER · ESPACIO · DESLIZA PARA EXPLORAR',
           scrollLabel: 'Sumergirse en el portafolio'
@@ -495,6 +609,7 @@
           title: 'Listo para reducir riesgo desde el día uno.',
           lead: 'Analista de Ciberseguridad y Gestión de Vulnerabilidades protegiendo entornos corporativos e industriales (IT/OT) Fortune 500 con remediación medible y automatización práctica.',
           rolesLabel: 'ROLES OBJETIVO',
+          pillarsLabel: 'LO QUE ENTREGO',
           roles: [
             'Analista de Ciberseguridad y Gestión de Vulnerabilidades',
             'Operaciones SOC / Analista EDR',
@@ -517,9 +632,11 @@
           nextPinBanner: 'Seleccionado en el mapa: listo para conversar y sumar tu equipo al mapa.'
         },
         metrics: {
-          kicker: '02 // TELEMETRÍA VERIFICADA (OPSEC-SAFE)',
+          kicker: '02 // IMPACTO Y PRESENCIA',
           title: 'Impacto Medido en Producción',
           lead: 'Métricas operativas agregadas de operaciones IT/OT Fortune 500 (2024–2026). Todas las cifras están sanitizadas y abstraídas bajo estricto cumplimiento OPSEC.',
+          tabPanelTelemetry: 'Telemetría Operativa',
+          tabPanelFootprint: 'Mapa de Presencia Global',
           tabThroughput: 'Histograma 24 Meses',
           tabCategory: 'SLA por Categoría',
           tabGrowth: 'Evolución 2024 → 2026',
@@ -541,7 +658,7 @@
           legendNext: 'Próximo Destino'
         },
         projects: {
-          kicker: '04 // CASOS DE ESTUDIO ESCALABLES',
+          kicker: '03 // CASOS DE ESTUDIO ESCALABLES',
           title: 'Proyectos de Ingeniería y Seguridad',
           lead: 'Estructurados en Problema → Arquitectura → Resultado Verificado. Registro modular listo para seguir agregando proyectos.',
           filterAll: 'Todos',
@@ -553,6 +670,12 @@
           lblResult: 'Resultado',
           viewRepo: 'Ver Repositorio',
           futureNote: 'Registro modular: los nuevos proyectos se agregan directo en js/data.js sin tocar HTML ni CSS.'
+        },
+        services: {
+          kicker: '04 // SERVICIOS SELECTOS Y SOLUCIONES',
+          title: 'Consultoría Técnica y Soluciones a Medida',
+          lead: 'Disponible para roles remotos de seguridad a tiempo completo y proyectos técnicos selectos. Alcance claro, cero relleno y ejecución a nivel de producción.',
+          cta: 'Solicitar Alcance'
         },
         story: {
           kicker: '05 // TRAYECTORIA Y CREDENCIALES',

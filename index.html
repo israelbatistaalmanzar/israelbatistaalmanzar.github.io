@@ -14,14 +14,9 @@
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23050B16'/%3E%3Cpolygon points='32,8 54,18 50,42 32,56 14,42 10,18' fill='%230B1220' stroke='%2338BDF8' stroke-width='3'/%3E%3Cpolygon points='32,21 41,32 32,43 23,32' fill='%23F59E0B'/%3E%3C/svg%3E">
 
-  <!-- Fontshare Official: Gambetta (Editorial Display Serif) + General Sans (Clean Modern Body) -->
+  <!-- Fontshare Official Pair: Gambetta (Editorial Display Serif + Italic) + General Sans (Clean Modern Sans) -->
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
-  <link href="https://api.fontshare.com/v2/css?f[]=gambetta@500,600,700&f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
-
-  <!-- Google Fonts: JetBrains Mono (tabular metrics, technical labels & badges) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=gambetta@400,500,600,700,501,601&f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -50,9 +45,9 @@
       <!-- Enlaces principales flotando en la línea de agua -->
       <nav class="surface-links" aria-label="Primary navigation">
         <a href="#hire-me" data-section="hire-me" data-i18n="nav.hire">Hire Me</a>
-        <a href="#metrics" data-section="metrics" data-i18n="nav.metrics">Metrics</a>
-        <a href="#footprint-map" data-section="footprint-map" data-i18n="nav.map">Map</a>
+        <a href="#impact" data-section="impact" data-i18n="nav.impact">Impact</a>
         <a href="#projects" data-section="projects" data-i18n="nav.projects">Projects</a>
+        <a href="#services" data-section="services" data-i18n="nav.services">Services</a>
         <a href="#story" data-section="story" data-i18n="nav.story">Story</a>
       </nav>
 
@@ -95,9 +90,9 @@
     <!-- Menú móvil desplegable -->
     <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile menu" hidden>
       <a href="#hire-me" data-i18n="nav.hire">Hire Me</a>
-      <a href="#metrics" data-i18n="nav.metrics">Metrics</a>
-      <a href="#footprint-map" data-i18n="nav.map">Map</a>
+      <a href="#impact" data-i18n="nav.impact">Impact</a>
       <a href="#projects" data-i18n="nav.projects">Projects</a>
+      <a href="#services" data-i18n="nav.services">Services</a>
       <a href="#story" data-i18n="nav.story">Story</a>
     </nav>
   </header>
@@ -112,7 +107,13 @@
           <span class="hero-title-main">Israel Batista</span>
           <span class="hero-title-sheen" aria-hidden="true">Israel Batista</span>
         </h1>
-        <p class="hero-subtitle" data-i18n="hero.subtitle">Protecting corporate &amp; industrial environments with measurable remediation, strict governance, and calm automation.</p>
+        <p class="hero-subtitle" data-i18n="hero.subtitle">Cybersecurity &amp; Vulnerability Management Analyst · Securing Fortune 500 Corporate &amp; Industrial (IT/OT) Environments.</p>
+
+        <ul class="hero-meta-chips" aria-label="Core profile highlights">
+          <li class="hero-chip" data-i18n="hero.chip1">UTC-4 · US East Overlap</li>
+          <li class="hero-chip" data-i18n="hero.chip2">Bilingual EN / ES</li>
+          <li class="hero-chip" data-i18n="hero.chip3">Tenable · Defender EDR · ServiceNow</li>
+        </ul>
 
         <div class="hero-cta-wrap">
           <div class="bubble-cta-stage" id="bubble-cta-stage">
@@ -125,11 +126,6 @@
           <p class="hero-hint" data-i18n="hero.hint">ENTER · SPACE · SCROLL TO EXPLORE</p>
         </div>
       </div>
-
-      <a href="#hire-me" class="dive-indicator" aria-label="Scroll to Hire Me section">
-        <span data-i18n="hero.scrollLabel">Dive into portfolio</span>
-        <span class="dive-chevron" aria-hidden="true">&darr;</span>
-      </a>
     </section>
 
     <!-- SECTION 1: HIRE ME (Recruiter Fast-Track — First stop after Enter / PRESS START) -->
@@ -223,92 +219,99 @@
           </div>
           <p id="email-copy-status" class="copy-toast" role="status" aria-live="polite" hidden></p>
         </div>
+
+        <!-- Compact 3-Pillar SOC & SecOps Strip -->
+        <div class="soc-pillars-block">
+          <p class="mini-kicker pillars-kicker" data-i18n="hire.pillarsLabel">WHAT I DELIVER</p>
+          <div id="soc-pillars-grid" class="soc-pillars-grid"></div>
+        </div>
       </div>
     </section>
 
-    <!-- SECTION 2: VERIFIED METRICS & HISTOGRAM -->
-    <section id="metrics" class="ocean-section" aria-labelledby="metrics-heading">
+    <!-- SECTION 2: CONSOLIDATED IMPACT & FOOTPRINT (4 KPIs + 2-Tab Module) -->
+    <section id="impact" class="ocean-section" aria-labelledby="metrics-heading">
       <div class="section-shell">
         <div class="section-header">
-          <p class="section-kicker" data-i18n="metrics.kicker">02 // VERIFIED TELEMETRY (OPSEC-SAFE)</p>
+          <p class="section-kicker" data-i18n="metrics.kicker">02 // IMPACT &amp; FOOTPRINT</p>
           <h2 id="metrics-heading" class="section-title" data-i18n="metrics.title">Impact Measured in Production</h2>
           <p class="section-lead" data-i18n="metrics.lead">Aggregated operational metrics across multi-year Fortune 500 IT/OT operations (2024–2026). All figures are sanitized and abstracted for strict OPSEC compliance.</p>
         </div>
 
-        <!-- 4 KPI Cards -->
+        <!-- 4 KPI Cards (Always Visible) -->
         <div id="kpi-grid" class="kpi-grid"></div>
 
-        <!-- Interactive 3-Tab Chart Container -->
-        <div class="glass-card chart-panel">
-          <div class="chart-tabs" role="tablist" aria-label="Metrics views">
-            <button type="button" role="tab" class="chart-tab is-active" data-chart-tab="throughput" aria-selected="true" data-i18n="metrics.tabThroughput">24-Month Histogram</button>
-            <button type="button" role="tab" class="chart-tab" data-chart-tab="category" aria-selected="false" data-i18n="metrics.tabCategory">SLA by Category</button>
-            <button type="button" role="tab" class="chart-tab" data-chart-tab="growth" aria-selected="false" data-i18n="metrics.tabGrowth">2024 → 2026 Growth</button>
-          </div>
+        <!-- High-Contrast 2-Tab Segmented Switcher -->
+        <div class="impact-tab-bar" role="tablist" aria-label="Impact and footprint modules">
+          <button type="button" role="tab" id="tab-telemetry" class="impact-tab is-active" data-impact-tab="telemetry" aria-controls="panel-telemetry" aria-selected="true" data-i18n="metrics.tabPanelTelemetry">Operational Telemetry</button>
+          <button type="button" role="tab" id="tab-footprint" class="impact-tab" data-impact-tab="footprint" aria-controls="panel-footprint" aria-selected="false" data-i18n="metrics.tabPanelFootprint">Global Footprint Map</button>
+        </div>
 
-          <div id="chart-stage" class="chart-stage">
-            <!-- Rendered dynamically as crisp pure SVG by js/app.js -->
-          </div>
+        <!-- Tab Panel 1: Operational Telemetry (Default Active) -->
+        <div id="panel-telemetry" class="impact-panel" role="tabpanel" aria-labelledby="tab-telemetry">
+          <div class="glass-card chart-panel">
+            <div class="chart-tabs" role="tablist" aria-label="Metrics views">
+              <button type="button" role="tab" class="chart-tab is-active" data-chart-tab="throughput" aria-selected="true" data-i18n="metrics.tabThroughput">24-Month Histogram</button>
+              <button type="button" role="tab" class="chart-tab" data-chart-tab="category" aria-selected="false" data-i18n="metrics.tabCategory">SLA by Category</button>
+              <button type="button" role="tab" class="chart-tab" data-chart-tab="growth" aria-selected="false" data-i18n="metrics.tabGrowth">2024 → 2026 Growth</button>
+            </div>
 
-          <div id="chart-tooltip" class="chart-tooltip" role="status" aria-live="polite" data-i18n="metrics.tooltipHint">
-            Hover or focus any bar to inspect monthly breakdown.
-          </div>
+            <div id="chart-stage" class="chart-stage">
+              <!-- Rendered dynamically as crisp pure SVG by js/app.js -->
+            </div>
 
-          <p class="method-note" data-i18n="metrics.methodNote">
-            Methodology: Metrics reflect sanitized, aggregated SLA governance and vulnerability remediation sprints across corporate and industrial (IT/OT) endpoints, prioritizing safe risk reduction without disrupting production uptime.
-          </p>
+            <div id="chart-tooltip" class="chart-tooltip" role="status" aria-live="polite" data-i18n="metrics.tooltipHint">
+              Hover or focus any bar to inspect monthly breakdown.
+            </div>
+
+            <p class="method-note" data-i18n="metrics.methodNote">
+              Methodology: Metrics reflect sanitized, aggregated SLA governance and vulnerability remediation sprints across corporate and industrial (IT/OT) endpoints, prioritizing safe risk reduction without disrupting production uptime.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tab Panel 2: Global Footprint Map (Preserves exact ADM1 choropleth SVG & logic) -->
+        <div id="panel-footprint" class="impact-panel" role="tabpanel" aria-labelledby="tab-footprint" hidden>
+          <p class="impact-panel-lead" data-i18n="map.lead">Greyed zones represent regions not yet covered. Active sites and remote alignment are illuminated in Sapphire.</p>
+          <div class="glass-card map-layout">
+            <div class="map-canvas-wrap">
+              <svg id="world-footprint-svg" class="footprint-svg" viewBox="0 0 920 440" role="img" aria-label="Cartographically accurate choropleth map showing United States ADM1 states and Dominican Republic ADM1 provinces"></svg>
+              <div id="map-hover-tooltip" class="map-hover-tooltip" role="status" aria-live="polite" hidden></div>
+
+              <div class="map-legend">
+                <span><i class="swatch swatch-active"></i> <span data-i18n="map.legendActive">Active / Worked</span></span>
+                <span><i class="swatch swatch-grey"></i> <span data-i18n="map.legendGrey">Not Yet Covered</span></span>
+                <span><i class="swatch swatch-next"></i> <span data-i18n="map.legendNext">Next Opportunity</span></span>
+              </div>
+            </div>
+
+            <!-- Selected Location Details + "Choose Next Pin" CTA -->
+            <div class="map-info-panel">
+              <div id="map-info-card" class="map-info-card">
+                <!-- Populated dynamically by js/app.js -->
+              </div>
+
+              <div class="map-quick-pills">
+                <button type="button" class="pill-btn is-active" data-loc-btn="sdo">DO · Santo Domingo</button>
+                <button type="button" class="pill-btn" data-loc-btn="scb">DO · San Cristóbal</button>
+                <button type="button" class="pill-btn" data-loc-btn="usa">US · Remote</button>
+              </div>
+
+              <button type="button" id="choose-next-pin-btn" class="next-pin-cta">
+                <span class="next-pin-star" aria-hidden="true">&#9733;</span>
+                <span data-i18n="map.ctaNextPin">You choose the next pin on this map</span>
+                <span aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 3: ULTRA-LIGHTWEIGHT INTERACTIVE FOOTPRINT MAP -->
-    <section id="footprint-map" class="ocean-section" aria-labelledby="map-heading">
-      <div class="section-shell">
-        <div class="section-header">
-          <p class="section-kicker" data-i18n="map.kicker">03 // GLOBAL FOOTPRINT</p>
-          <h2 id="map-heading" class="section-title" data-i18n="map.title">Where I Operate — And Where Next</h2>
-          <p class="section-lead" data-i18n="map.lead">Greyed zones represent regions not yet covered. Active sites and remote alignment are illuminated in Sapphire.</p>
-        </div>
-
-        <div class="glass-card map-layout">
-          <div class="map-canvas-wrap">
-            <svg id="world-footprint-svg" class="footprint-svg" viewBox="0 0 920 440" role="img" aria-label="Cartographically accurate choropleth map showing United States ADM1 states and Dominican Republic ADM1 provinces"></svg>
-            <div id="map-hover-tooltip" class="map-hover-tooltip" role="status" aria-live="polite" hidden></div>
-
-            <div class="map-legend">
-              <span><i class="swatch swatch-active"></i> <span data-i18n="map.legendActive">Active / Worked</span></span>
-              <span><i class="swatch swatch-grey"></i> <span data-i18n="map.legendGrey">Not Yet Covered</span></span>
-              <span><i class="swatch swatch-next"></i> <span data-i18n="map.legendNext">Next Opportunity</span></span>
-            </div>
-          </div>
-
-          <!-- Selected Location Details + "Choose Next Pin" CTA -->
-          <div class="map-info-panel">
-            <div id="map-info-card" class="map-info-card">
-              <!-- Populated dynamically by js/app.js -->
-            </div>
-
-            <div class="map-quick-pills">
-              <button type="button" class="pill-btn is-active" data-loc-btn="sdo">DO · Santo Domingo</button>
-              <button type="button" class="pill-btn" data-loc-btn="scb">DO · San Cristóbal</button>
-              <button type="button" class="pill-btn" data-loc-btn="usa">US · Remote</button>
-            </div>
-
-            <button type="button" id="choose-next-pin-btn" class="next-pin-cta">
-              <span class="next-pin-star" aria-hidden="true">&#9733;</span>
-              <span data-i18n="map.ctaNextPin">You choose the next pin on this map</span>
-              <span aria-hidden="true">&rarr;</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 4: SCALABLE PROJECTS REGISTRY -->
+    <!-- SECTION 3: SCALABLE PROJECTS REGISTRY -->
     <section id="projects" class="ocean-section" aria-labelledby="projects-heading">
       <div class="section-shell">
         <div class="section-header">
-          <p class="section-kicker" data-i18n="projects.kicker">04 // SCALABLE CASE STUDIES</p>
+          <p class="section-kicker" data-i18n="projects.kicker">03 // SCALABLE CASE STUDIES</p>
           <h2 id="projects-heading" class="section-title" data-i18n="projects.title">Engineering &amp; Security Projects</h2>
           <p class="section-lead" data-i18n="projects.lead">Structured as Problem → Architecture → Verified Result. Built on a modular data registry ready for continuous additions.</p>
         </div>
@@ -325,6 +328,21 @@
         </div>
 
         <p class="registry-note" data-i18n="projects.futureNote">Modular registry: new projects plug directly into js/data.js without modifying HTML or CSS.</p>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SELECT SERVICES & TECHNICAL BUILDS -->
+    <section id="services" class="ocean-section" aria-labelledby="services-heading">
+      <div class="section-shell">
+        <div class="section-header">
+          <p class="section-kicker" data-i18n="services.kicker">04 // SELECT SERVICES &amp; BUILDS</p>
+          <h2 id="services-heading" class="section-title" data-i18n="services.title">Technical Consulting &amp; Custom Builds</h2>
+          <p class="section-lead" data-i18n="services.lead">Open to full-time remote security roles and select technical projects. Clear scope, zero bloat, production-grade execution.</p>
+        </div>
+
+        <div id="services-grid" class="services-grid">
+          <!-- Rendered dynamically from window.PORTFOLIO_DATA.services -->
+        </div>
       </div>
     </section>
 
