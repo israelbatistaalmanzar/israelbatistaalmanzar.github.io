@@ -9,12 +9,6 @@
 (function (global) {
   'use strict';
 
-  // Map Tile Proxy URL — Served via Cloudflare Edge Worker (CARTO_API_KEY stays 100% server-side in Cloudflare).
-  const MAP_TILE_PROXY_URL = (global.__RUNTIME_CONFIG__ && typeof global.__RUNTIME_CONFIG__.mapTileProxyUrl === 'string')
-    ? global.__RUNTIME_CONFIG__.mapTileProxyUrl.trim()
-    : 'https://israel-map-proxy.batistaquo.workers.dev/tiles/{s}/{z}/{x}/{y}{r}.png';
-  global.MAP_TILE_PROXY_URL = MAP_TILE_PROXY_URL;
-
   const PORTFOLIO_DATA = {
     contact: {
       name: 'Israel Batista',
@@ -110,19 +104,22 @@
               org: 'Jabil',
               role: 'Support Technician II — Endpoint Security & IT/OT Infrastructure',
               period: 'Aug 2025 – Present · Current',
-              desc: 'ServiceNow Vulnerability Management, Microsoft Defender EDR, Palo Alto Firewalls, Cisco Switches, Okta/AD, >60% compliance across 200+ site devices, PowerShell automation.'
+              desc: 'ServiceNow Vulnerability Management, Microsoft Defender EDR, Palo Alto Firewalls, Cisco Switches, Okta/AD, >60% compliance across 200+ site devices, and PowerShell automation.',
+              skills: 'ServiceNow VM · Microsoft Defender EDR · Palo Alto · Cisco · Okta/AD · PowerShell'
             },
             {
               org: 'Contraloría General de la República',
               role: 'Network Support Specialist',
               period: 'Feb 2024 – Mar 2024',
-              desc: 'Fortinet switches, government LAN hardening, and Active Directory administration.'
+              desc: 'Government LAN hardening, Fortinet switch administration, and Active Directory administration.',
+              skills: 'Fortinet Switches · LAN Hardening · Active Directory'
             },
             {
               org: 'Outplex',
               role: 'Technical Support & Account Retention Specialist',
               period: 'Oct 2022 – Feb 2024',
-              desc: 'Bilingual English technical troubleshooting, Zendesk, and strict SLA governance.'
+              desc: 'Bilingual English technical troubleshooting via Zendesk under strict SLA governance.',
+              skills: 'Bilingual EN Support · Zendesk · SLA Governance'
             }
           ]
         },
@@ -134,19 +131,22 @@
               org: 'Jabil',
               role: 'Support Technician II — Seguridad de Endpoints e Infraestructura IT/OT',
               period: 'Ago 2025 – Presente · Actual',
-              desc: 'Gestión de Vulnerabilidades en ServiceNow, Microsoft Defender EDR, Firewalls Palo Alto, Switches Cisco, Okta/AD, >60% compliance en 200+ equipos de planta y automatización PowerShell.'
+              desc: 'Gestión de Vulnerabilidades en ServiceNow, Microsoft Defender EDR, Firewalls Palo Alto, Switches Cisco, Okta/AD, >60% compliance en 200+ equipos de planta y automatización PowerShell.',
+              skills: 'ServiceNow VM · Microsoft Defender EDR · Palo Alto · Cisco · Okta/AD · PowerShell'
             },
             {
               org: 'Contraloría General de la República',
               role: 'Especialista de Soporte de Redes',
               period: 'Feb 2024 – Mar 2024',
-              desc: 'Switches Fortinet, endurecimiento de red LAN gubernamental y administración de Active Directory.'
+              desc: 'Switches Fortinet, endurecimiento de red LAN gubernamental y administración de Active Directory.',
+              skills: 'Switches Fortinet · Endurecimiento LAN · Active Directory'
             },
             {
               org: 'Outplex',
               role: 'Especialista de Soporte Técnico y Retención de Cuentas',
               period: 'Oct 2022 – Feb 2024',
-              desc: 'Resolución técnica bilingüe en inglés, Zendesk y estricto gobierno de SLAs.'
+              desc: 'Resolución técnica bilingüe en inglés, Zendesk y estricto gobierno de SLAs.',
+              skills: 'Soporte Bilingüe EN · Zendesk · Gobierno de SLAs'
             }
           ]
         }
@@ -163,7 +163,8 @@
               org: 'Jabil',
               role: 'IT Support Technician I',
               period: 'Jul 2024 – Aug 2025',
-              desc: 'Multi-site endpoint security, Windows & software patching, Active Directory administration, Cisco switch support, and ServiceNow ticketing/vulnerability workflows.'
+              desc: 'Multi-site endpoint security, Windows & software patching, Active Directory administration, Cisco switch support, and ServiceNow ticketing/vulnerability workflows.',
+              skills: 'Endpoint Security · Windows/Software Patching · Active Directory · Cisco · ServiceNow'
             }
           ]
         },
@@ -175,7 +176,8 @@
               org: 'Jabil',
               role: 'IT Support Technician I',
               period: 'Jul 2024 – Ago 2025',
-              desc: 'Seguridad de endpoints multi-sitio, parcheo de Windows y software, administración de Active Directory, soporte de switches Cisco y flujos de tickets/vulnerabilidades en ServiceNow.'
+              desc: 'Seguridad de endpoints multi-sitio, parcheo de Windows y software, administración de Active Directory, soporte de switches Cisco y flujos de tickets/vulnerabilidades en ServiceNow.',
+              skills: 'Seguridad de Endpoints · Parcheo Windows/Software · Active Directory · Cisco · ServiceNow'
             }
           ]
         }
@@ -186,25 +188,27 @@
         metaRight: 'Ocean City, MD · EST',
         en: {
           status: 'Worked · On-Site US Experience',
-          title: 'Maryland, United States (Ocean City, MD)',
+          title: 'Ocean City, Maryland, US',
           entries: [
             {
               org: 'Summer Work & Travel Program',
-              role: 'On-Site US Cultural Exchange',
+              role: 'Ocean City, MD — On-Site US Experience',
               period: 'Summers 2021 & 2022',
-              desc: 'Direct on-site US workplace experience, high-volume customer operations, cross-cultural teamwork, and full English operational fluency.'
+              desc: 'Direct on-site US workplace experience, high-volume customer operations, cross-cultural teamwork, and full English operational fluency.',
+              skills: 'US On-Site Workplace · High-Volume Operations · Cross-Cultural Teamwork · English Fluency'
             }
           ]
         },
         es: {
           status: 'Trabajado · Experiencia Presencial EE. UU.',
-          title: 'Maryland, Estados Unidos (Ocean City, MD)',
+          title: 'Ocean City, Maryland, EE. UU.',
           entries: [
             {
               org: 'Summer Work & Travel Program',
-              role: 'Intercambio Cultural y Laboral en EE. UU.',
+              role: 'Ocean City, MD — Experiencia Presencial EE. UU.',
               period: 'Veranos 2021 y 2022',
-              desc: 'Experiencia laboral presencial en EE. UU., operaciones de atención de alto volumen, trabajo en equipo multicultural y fluidez operativa total en inglés.'
+              desc: 'Experiencia laboral presencial en EE. UU., operaciones de atención de alto volumen, trabajo en equipo multicultural y fluidez operativa total en inglés.',
+              skills: 'Entorno Presencial EE. UU. · Operaciones de Alto Volumen · Trabajo Multicultural · Fluidez en Inglés'
             }
           ]
         }
@@ -413,7 +417,7 @@
       }
     ],
 
-    /* Experience Timeline (Section 03 // About & Experience) */
+    /* Experience Timeline (Section 03 // About & Experience — All 4 Locations) */
     experienceTimeline: [
       {
         id: 'jabil-secops',
@@ -466,15 +470,37 @@
           period: 'Oct 2022 – Feb 2024',
           role: 'Technical Support & Account Retention Specialist',
           org: 'Outplex',
-          location: 'Dominican Republic · US English Ops',
+          location: 'Santo Domingo, DR · US English Ops',
           desc: 'Bilingual (EN) technical troubleshooting via Zendesk under strict SLA governance.'
         },
         es: {
           period: 'Oct 2022 – Feb 2024',
           role: 'Especialista de Soporte Técnico y Retención de Cuentas',
           org: 'Outplex',
-          location: 'República Dominicana · Operaciones US English',
+          location: 'Santo Domingo, RD · Operaciones US English',
           desc: 'Resolución técnica bilingüe (EN) vía Zendesk bajo estricto cumplimiento y gobierno de SLAs.'
+        }
+      },
+      {
+        id: 'md-work-travel',
+        mapTarget: 'md-us',
+        highlight: false,
+        skills: 'US On-Site Workplace · High-Volume Operations · Cross-Cultural Teamwork · English Fluency',
+        en: {
+          period: 'Summers 2021 & 2022',
+          role: 'Summer Work & Travel Program (US On-Site Experience)',
+          org: '',
+          location: 'Ocean City, Maryland, US',
+          desc: 'Direct on-site US workplace experience in Ocean City, Maryland across two consecutive summer seasons—high-volume customer operations, cross-cultural teamwork, and full English operational fluency.',
+          skills: 'US On-Site Workplace · High-Volume Operations · Cross-Cultural Teamwork · English Fluency'
+        },
+        es: {
+          period: 'Veranos 2021 y 2022',
+          role: 'Summer Work & Travel Program (Experiencia Presencial EE. UU.)',
+          org: '',
+          location: 'Ocean City, Maryland, EE. UU.',
+          desc: 'Experiencia laboral presencial en Ocean City, Maryland durante dos temporadas de verano consecutivas—operaciones de alto volumen, trabajo multicultural y fluidez operativa total en inglés.',
+          skills: 'Entorno Presencial EE. UU. · Operaciones de Alto Volumen · Trabajo Multicultural · Fluidez en Inglés'
         }
       }
     ],
@@ -520,6 +546,9 @@
           openDefaultName: 'this region',
           openMeta: 'Remote or On-Site · Ready to Deploy',
           ctaNextPin: 'You choose the next pin on this map',
+          resetRegion: '← Show all experience (World)',
+          resetOpen: '← Back to all experience',
+          openCta: 'Put {name} on this map',
           hintSelect: 'Select any highlighted region to inspect site coverage.',
           legendActive: 'Worked Region',
           legendGrey: 'Open Territory',
@@ -551,7 +580,7 @@
           kicker: '03 // ABOUT & EXPERIENCE',
           title: 'Career Evolution & Standards',
           lead: 'Systems Engineer focused on protecting corporate and industrial (IT/OT) environments without slowing operations down. I combine risk-based vulnerability remediation, endpoint defense, and rollback-first automation to deliver calm, auditable security at scale.',
-          expKicker: 'CAREER TRAJECTORY // CLICK TO FLY',
+          expKicker: 'CAREER TRAJECTORY // ALL LOCATIONS',
           expTitle: 'Experience',
           tabTimeline: 'Experience Timeline',
           tabFootprint: 'Global Footprint Map',
@@ -625,6 +654,9 @@
           openDefaultName: 'esta región',
           openMeta: 'Remoto o Presencial · Disponible',
           ctaNextPin: 'Tú eliges el próximo destino en este mapa',
+          resetRegion: '← Ver toda la trayectoria',
+          resetOpen: '← Volver a toda la trayectoria',
+          openCta: 'Pon a {name} en este mapa',
           hintSelect: 'Selecciona cualquier región resaltada para ver el detalle.',
           legendActive: 'Región Trabajada',
           legendGrey: 'Territorio Disponible',
@@ -656,8 +688,8 @@
           kicker: '03 // SOBRE MÍ Y EXPERIENCIA',
           title: 'Evolución Profesional y Marcos',
           lead: 'Ingeniero en Sistemas enfocado en proteger entornos corporativos e industriales (IT/OT) sin frenar la operación. Combino remediación de vulnerabilidades basada en riesgo, defensa de endpoints y automatización con rollback para entregar seguridad auditable y estable.',
-          expKicker: 'TRAYECTORIA // CLIC PARA VOLAR EN EL MAPA',
-          expTitle: 'Trayectoria',
+          expKicker: 'TRAYECTORIA // TODAS LAS UBICACIONES',
+          expTitle: 'Experiencia',
           tabTimeline: 'Trayectoria',
           tabFootprint: 'Mapa de Operación',
           t1Year: '2024 · BASE',

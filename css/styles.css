@@ -2167,22 +2167,12 @@ body.is-low-motion * {
   position: relative;
   width: 100%;
   height: clamp(440px, 56vh, 620px);
-  border-radius: 18px;
+  border-radius: 0;
   border: none;
   box-shadow: none;
-  background: #050D1B;
+  background: transparent !important;
   overflow: hidden;
   z-index: 1;
-}
-
-.footprint-leaflet-map::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 450;
-  border-radius: inherit;
-  box-shadow: inset 0 0 38px 18px #050D1B;
 }
 
 .map-lazy-status {
@@ -2195,38 +2185,37 @@ body.is-low-motion * {
   color: var(--text-muted);
 }
 
-.abyssal-map-tiles {
-  filter: sepia(26%) hue-rotate(178deg) saturate(165%) brightness(0.88) contrast(1.08);
-}
-
-.footprint-leaflet-map.is-osm-dark-fallback .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(195deg) brightness(0.72) contrast(1.08) saturate(0.55);
-}
-
 .leaflet-container {
-  background: #050D1B !important;
+  background: transparent !important;
   font-family: var(--font-sans) !important;
 }
 
+.leaflet-control-zoom {
+  border: 1px solid rgba(125, 211, 252, 0.22) !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+}
+
 .leaflet-control-zoom a {
-  background: rgba(8, 20, 40, 0.90) !important;
+  background: rgba(6, 16, 34, 0.45) !important;
   color: #E2E8F0 !important;
-  border-color: rgba(56, 189, 248, 0.28) !important;
+  border-bottom-color: rgba(125, 211, 252, 0.16) !important;
 }
 
 .leaflet-control-zoom a:hover {
-  background: rgba(14, 165, 233, 0.26) !important;
+  background: rgba(14, 165, 233, 0.28) !important;
   color: #FFFFFF !important;
 }
 
 .leaflet-control-attribution {
-  background: rgba(5, 13, 27, 0.72) !important;
-  color: rgba(148, 163, 184, 0.70) !important;
+  background: transparent !important;
+  color: rgba(148, 163, 184, 0.46) !important;
   font-size: 10px !important;
 }
 
 .leaflet-control-attribution a {
-  color: rgba(125, 211, 252, 0.82) !important;
+  color: rgba(125, 211, 252, 0.62) !important;
 }
 
 .abyssal-leaflet-tooltip {
@@ -2237,6 +2226,7 @@ body.is-low-motion * {
   padding: 4px 8px !important;
   font-size: 11.5px !important;
   box-shadow: 0 8px 20px rgba(2, 6, 16, 0.52) !important;
+  pointer-events: none !important;
 }
 
 .abyssal-leaflet-tooltip::before {
@@ -2368,12 +2358,124 @@ body.is-low-motion * {
   color: var(--accent-amber-bright);
 }
 
-.map-info-card {
-  padding: 0.35rem 0 0.35rem 1.1rem;
-  border-radius: 0;
+.unified-territory-panel {
   background: transparent;
   border: none;
-  border-left: 2px solid rgba(56, 189, 248, 0.42);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-reset-btn {
+  align-self: flex-start;
+  padding: 0;
+  margin: 0 0 1.05rem;
+  border: none;
+  background: transparent;
+  color: var(--accent-cyan-soft);
+  font-family: var(--font-label);
+  font-size: clamp(0.8rem, 0.92vw, 0.88rem);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.panel-reset-btn:hover {
+  color: #F8FAFC;
+  transform: translateX(-3px);
+}
+
+.region-panel-title {
+  margin: 0.15rem 0 0.3rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+}
+
+.region-panel-coords {
+  margin: 0 0 1.15rem;
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.region-roles-stack {
+  border-top: 1px solid rgba(125, 211, 252, 0.14);
+  margin-bottom: 1.35rem;
+}
+
+.region-role-card {
+  padding: 1.05rem 0;
+  border-bottom: 1px solid rgba(125, 211, 252, 0.14);
+}
+
+.region-role-title {
+  margin: 0.22rem 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.06rem, 1.32vw, 1.2rem);
+  font-weight: 600;
+  color: #F1F5F9;
+  line-height: 1.25;
+}
+
+.region-role-desc {
+  margin: 0;
+  font-size: clamp(0.9rem, 1.02vw, 0.98rem);
+  line-height: 1.56;
+  color: var(--text-secondary);
+}
+
+.open-territory-view {
+  padding: 0.5rem 0 0.75rem;
+}
+
+.open-territory-title {
+  margin: 0.25rem 0 0.85rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 2.8vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.12;
+  color: #F8FAFC;
+}
+
+.open-territory-msg {
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.02rem, 1.2vw, 1.14rem);
+  line-height: 1.6;
+  color: #E2E8F0;
+}
+
+.open-territory-meta {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-label);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.open-territory-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.6);
+  background: rgba(245, 158, 11, 0.14);
+  color: #FDE68A;
+  font-family: var(--font-label);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.open-territory-cta:hover {
+  background: rgba(245, 158, 11, 0.26);
+  border-color: #FCD34D;
+  color: #FEF3C7;
+  transform: translateY(-2px);
 }
 
 .next-pin-cta {
@@ -2381,6 +2483,7 @@ body.is-low-motion * {
   align-items: center;
   gap: 0.5rem;
   align-self: flex-start;
+  margin-top: 1.2rem;
   padding: 0.55rem 0;
   border: none;
   border-bottom: 1px solid rgba(245, 158, 11, 0.52);

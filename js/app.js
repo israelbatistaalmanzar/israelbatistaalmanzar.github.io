@@ -23,9 +23,10 @@
     if (saved === 'es' || saved === 'en') lang = saved;
   } catch (e) {}
 
-  let activeLocation = 'sdo';
+  let panelMode = 'overview'; // 'overview' | 'region' | 'open'
+  let activeRegionKey = 'sdo';
   let activeMapPill = 'overview';
-  let highlightedRegionKeys = ['sdo'];
+  let highlightedRegionKeys = [];
   let selectedOpenPlaceName = '';
   let expandedProjectId = null;
   let expandedServiceId = null;
@@ -34,6 +35,8 @@
   let leafletGeoLayer = null;
   let leafletLoadingPromise = null;
   let selectedOpenLayer = null;
+  let activeHoverLayer = null;
+  let sharedHoverTooltip = null;
   let audioCtx = null;
   let audioEnabled = false;
 
@@ -86,16 +89,14 @@
   const socPillarsGrid = document.getElementById('soc-pillars-grid');
   const servicesGrid = document.getElementById('services-grid');
   const aboutSection = document.getElementById('about');
-  const expTimelineEl = document.getElementById('experience-timeline');
+  const unifiedPanelEl = document.getElementById('unified-territory-panel');
   const footerEmailBtn = document.getElementById('footer-email-btn');
   const footerEmailToast = document.getElementById('footer-email-toast');
   let emailToastTimer = null;
 
   const mapContainer = document.getElementById('footprint-leaflet-map');
   const mapLazyStatus = document.getElementById('map-lazy-status');
-  const mapInfoCard = document.getElementById('map-info-card');
   const mapQuickPills = Array.prototype.slice.call(document.querySelectorAll('[data-loc-btn]'));
-  const chooseNextPinBtn = document.getElementById('choose-next-pin-btn');
 
   const projectsGrid = document.getElementById('projects-grid');
 
@@ -223,10 +224,9 @@
 
     /* Render dynamic lists & modules */
     renderRolesAndStory();
-    renderExperienceTimeline();
     renderSocPillars();
     renderKpis();
-    renderMapInfo(activeLocation, selectedOpenPlaceName);
+    renderUnifiedPanel();
     renderProjects();
     renderServices();
     refreshFadeTargets();
@@ -306,17 +306,114 @@
     }).join('');
   }
 
-  function renderExperienceTimeline() {
-    if (!expTimelineEl || !Array.isArray(DATA.experienceTimeline)) return;
-    expTimelineEl.innerHTML = DATA.experienceTimeline.map(function (item) {
+  function buildNextPinMailto(placeName) {
+    const email = DATA.contact.email;
+    let subject;
+    let body;
+    if (placeName) {
+      if (lang === 'es') {
+        subject = 'Próxima Base de Operaciones — ' + placeName + ' (Israel Batista)';
+        body = 'Hola Israel,\n\n' +
+          'Vi tu portafolio y me gustaría conversar sobre una oportunidad remota o presencial vinculada a ' + placeName + '.\n\n' +
+          '- Empresa / Equipo: \n' +
+          '- Rol o necesidad principal: \n\n' +
+          'Quedo atento para coordinar.\n\nSaludos,';
+      } else {
+        subject = 'Next Base of Operations — ' + placeName + ' (Israel Batista)';
+        body = 'Hi Israel,\n\n' +
+          'I viewed your portfolio and would like to connect about a remote or on-site opportunity connected to ' + placeName + '.\n\n' +
+          '- Company / Team: \n' +
+          '- Role or primary focus: \n\n' +
+          'Looking forward to hearing from you.\n\nBest regards,';
+      }
+    } else if (lang === 'es') {
+      subject = 'Oportunidad de Ciberseguridad — Próximo Destino en el Mapa (Israel Batista)';
+      body = 'Hola Israel,\n\nMe gustaría conversar sobre una oportunidad para sumar a nuestro equipo en tu mapa.\n\nSaludos,';
+    } else {
+      subject = 'Security Opportunity — Next Pin on Map (Israel Batista)';
+      body = 'Hi Israel,\n\nI would like to connect about a security opportunity to add our team to your map.\n\nBest regards,';
+    }
+    return 'mailto:' + email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+
+  function renderUnifiedPanel() {
+    mapQuickPills.forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-loc-btn') === activeMapPill);
+    });
+    if (!unifiedPanelEl) return;
+
+    const dict = getDict();
+    const mapDict = dict.map || {};
+    const storyDict = dict.story || {};
+
+    /* State C: Open Territory Invite (Hides ALL experience entries) */
+    if (panelMode === 'open') {
+      const placeName = selectedOpenPlaceName || mapDict.openDefaultName || 'this region';
+      const msg = (mapDict.openMsg || "I haven't worked in {name} yet — you can make this my next base of operations.").replace('{name}', placeName);
+      const ctaText = (mapDict.openCta || 'Put {name} on this map').replace('{name}', placeName);
+      unifiedPanelEl.innerHTML =
+        '<button type="button" class="panel-reset-btn" data-panel-reset="1">' + escapeHtml(mapDict.resetOpen || '← Back to all experience') + '</button>' +
+        '<div class="open-territory-view">' +
+          '<span class="map-status-pill is-amber">' + escapeHtml(mapDict.openBadge || 'Open Territory') + '</span>' +
+          '<h3 class="open-territory-title">' + escapeHtml(placeName) + '</h3>' +
+          '<p class="open-territory-msg">' + escapeHtml(msg) + '</p>' +
+          '<p class="open-territory-meta">' + escapeHtml(mapDict.openMeta || 'Remote or On-Site · Ready to Deploy') + '</p>' +
+          '<a href="' + escapeHtml(buildNextPinMailto(placeName)) + '" class="open-territory-cta">' +
+            '<span aria-hidden="true">&#9733;</span> ' +
+            '<span>' + escapeHtml(ctaText) + '</span> ' +
+            '<span aria-hidden="true">&rarr;</span>' +
+          '</a>' +
+        '</div>';
+      return;
+    }
+
+    /* State B: Filtered Worked Region (Shows ONLY roles for selected city/region) */
+    if (panelMode === 'region') {
+      const loc = DATA.locations[activeRegionKey] || DATA.locations.sdo;
+      const copy = loc[lang] || loc.en;
+      const entriesHtml = (copy.entries || []).map(function (entry) {
+        const skillsHtml = entry.skills
+          ? '<p class="exp-acc-skills">' + escapeHtml(entry.skills) + '</p>'
+          : '';
+        return '<article class="region-role-card">' +
+          '<div class="map-role-head">' +
+            '<span class="map-role-org">' + escapeHtml(entry.org) + '</span>' +
+            '<span class="map-role-period">' + escapeHtml(entry.period) + '</span>' +
+          '</div>' +
+          '<p class="region-role-title">' + escapeHtml(entry.role) + '</p>' +
+          '<p class="region-role-desc">' + escapeHtml(entry.desc) + '</p>' +
+          skillsHtml +
+        '</article>';
+      }).join('');
+
+      unifiedPanelEl.innerHTML =
+        '<button type="button" class="panel-reset-btn" data-panel-reset="1">' + escapeHtml(mapDict.resetRegion || '← Show all experience (World)') + '</button>' +
+        '<span class="map-status-pill">' + escapeHtml(copy.status) + '</span>' +
+        '<h3 class="exp-sidebar-heading region-panel-title">' + escapeHtml(copy.title) + '</h3>' +
+        '<p class="region-panel-coords">' + escapeHtml(loc.coords) + (loc.metaRight ? ' · ' + escapeHtml(loc.metaRight) : '') + '</p>' +
+        '<div class="region-roles-stack">' + entriesHtml + '</div>' +
+        '<a href="' + escapeHtml(buildNextPinMailto('')) + '" class="next-pin-cta">' +
+          '<span class="next-pin-star" aria-hidden="true">&#9733;</span> ' +
+          '<span>' + escapeHtml(mapDict.ctaNextPin || 'You choose the next pin on this map') + '</span> ' +
+          '<span aria-hidden="true">&rarr;</span>' +
+        '</a>';
+      return;
+    }
+
+    /* State A: Default World / Overview (All 4 collapsible experiences) */
+    const rowsHtml = (DATA.experienceTimeline || []).map(function (item) {
       const copy = item[lang] || item.en;
       const isOpen = expandedExpId === item.id;
       const hiClass = item.highlight ? ' is-current' : '';
       const progHtml = copy.progression
         ? '<span class="exp-progression">' + escapeHtml(copy.progression) + '</span>'
         : '';
-      const skillsHtml = item.skills
-        ? '<p class="exp-acc-skills">' + escapeHtml(item.skills) + '</p>'
+      const orgHtml = copy.org
+        ? ' <span class="exp-org">· ' + escapeHtml(copy.org) + '</span>'
+        : '';
+      const skillsText = copy.skills || item.skills || '';
+      const skillsHtml = skillsText
+        ? '<p class="exp-acc-skills">' + escapeHtml(skillsText) + '</p>'
         : '';
       return '<article class="exp-acc-row' + hiClass + (isOpen ? ' is-open' : '') + '" data-exp-id="' + escapeHtml(item.id) + '" role="listitem">' +
         '<button type="button" class="exp-acc-trigger" data-exp-toggle="' + escapeHtml(item.id) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="exp-panel-' + escapeHtml(item.id) + '">' +
@@ -326,7 +423,7 @@
               progHtml +
               '<span class="exp-location">' + escapeHtml(copy.location) + '</span>' +
             '</span>' +
-            '<span class="exp-acc-title">' + escapeHtml(copy.role) + ' <span class="exp-org">· ' + escapeHtml(copy.org) + '</span></span>' +
+            '<span class="exp-acc-title">' + escapeHtml(copy.role) + orgHtml + '</span>' +
           '</span>' +
           '<span class="exp-acc-icon" aria-hidden="true">+</span>' +
         '</button>' +
@@ -338,6 +435,68 @@
         '</div>' +
       '</article>';
     }).join('');
+
+    unifiedPanelEl.innerHTML =
+      '<p class="section-kicker exp-sidebar-kicker">' + escapeHtml(storyDict.expKicker || 'CAREER TRAJECTORY // ALL LOCATIONS') + '</p>' +
+      '<h3 class="exp-sidebar-heading">' + escapeHtml(storyDict.expTitle || 'Experience') + '</h3>' +
+      '<div class="exp-accordion" role="list">' + rowsHtml + '</div>' +
+      '<a href="' + escapeHtml(buildNextPinMailto('')) + '" class="next-pin-cta">' +
+        '<span class="next-pin-star" aria-hidden="true">&#9733;</span> ' +
+        '<span>' + escapeHtml(mapDict.ctaNextPin || 'You choose the next pin on this map') + '</span> ' +
+        '<span aria-hidden="true">&rarr;</span>' +
+      '</a>';
+  }
+
+  function resetToOverview(shouldFly) {
+    panelMode = 'overview';
+    activeMapPill = 'overview';
+    expandedExpId = null;
+    selectedOpenLayer = null;
+    selectedOpenPlaceName = '';
+    highlightedRegionKeys = [];
+    clearActiveHover();
+    renderUnifiedPanel();
+    restyleGeoLayers();
+    refreshFadeTargets();
+    if (shouldFly) {
+      ensureLeafletMap().then(function () {
+        restyleGeoLayers();
+        flyToMapTarget('overview');
+      });
+    }
+  }
+
+  function selectWorkedRegion(key, shouldFly) {
+    panelMode = 'region';
+    activeRegionKey = key;
+    activeMapPill = key;
+    expandedExpId = null;
+    selectedOpenLayer = null;
+    selectedOpenPlaceName = '';
+    highlightedRegionKeys = [key];
+    clearActiveHover();
+    renderUnifiedPanel();
+    restyleGeoLayers();
+    refreshFadeTargets();
+    if (shouldFly) {
+      ensureLeafletMap().then(function () {
+        restyleGeoLayers();
+        flyToMapTarget(key);
+      });
+    }
+  }
+
+  function selectOpenTerritory(layer, placeName) {
+    panelMode = 'open';
+    activeMapPill = '';
+    expandedExpId = null;
+    selectedOpenLayer = layer;
+    selectedOpenPlaceName = placeName;
+    highlightedRegionKeys = [];
+    clearActiveHover();
+    renderUnifiedPanel();
+    restyleGeoLayers();
+    refreshFadeTargets();
   }
 
   function syncMapToExperience(item) {
@@ -347,12 +506,11 @@
     const target = item.mapTarget || 'jabil-dr';
     if (target === 'jabil-dr') {
       highlightedRegionKeys = ['sdo', 'scb'];
-      activeMapPill = 'sdo';
+    } else if (target === 'md-us') {
+      highlightedRegionKeys = ['md'];
     } else {
       highlightedRegionKeys = ['sdo'];
-      activeMapPill = 'sdo';
     }
-    renderMapInfo('sdo', '');
     restyleGeoLayers();
     ensureLeafletMap().then(function () {
       if (!leafletMap) return;
@@ -363,6 +521,8 @@
         leafletMap.flyTo([18.476, -69.915], 11, { duration: 0.9 });
       } else if (target === 'outplex-sdo') {
         leafletMap.flyTo([18.486, -69.931], 10, { duration: 0.9 });
+      } else if (target === 'md-us') {
+        leafletMap.flyTo([38.55, -76.10], 7, { duration: 0.9 });
       }
     });
   }
@@ -488,19 +648,47 @@
   function getRegionStyle(feature, isSelected, isHover) {
     const props = feature.properties || {};
     const key = props.regionKey;
-    if (key) {
-      if (isSelected || isHover) {
-        return { fillColor: '#F59E0B', fillOpacity: 0.48, color: '#FCD34D', weight: 1.7 };
-      }
-      return { fillColor: '#0EA5E9', fillOpacity: 0.42, color: '#38BDF8', weight: 1.35 };
-    }
     if (isSelected || isHover) {
-      return { fillColor: '#F59E0B', fillOpacity: 0.36, color: '#FCD34D', weight: 1.35 };
+      return {
+        fillColor: '#F59E0B',
+        fillOpacity: 0.32,
+        color: '#F59E0B',
+        weight: 1.8
+      };
     }
-    if (props.country === 'WORLD') {
-      return { fillColor: '#0F1E36', fillOpacity: 0.28, color: 'rgba(56, 189, 248, 0.16)', weight: 0.65 };
+    if (key) {
+      return {
+        fillColor: '#38BDF8',
+        fillOpacity: 0.34,
+        color: '#38BDF8',
+        weight: 1.5
+      };
     }
-    return { fillColor: '#1E293B', fillOpacity: 0.34, color: 'rgba(56, 189, 248, 0.22)', weight: 0.75 };
+    return {
+      fillColor: '#0F203A',
+      fillOpacity: 0.42,
+      color: 'rgba(125, 211, 252, 0.22)',
+      weight: 0.8
+    };
+  }
+
+  function isLayerSelected(layer) {
+    const props = layer && layer.feature && layer.feature.properties;
+    if (!props) return false;
+    if (props.regionKey) {
+      return panelMode !== 'open' && highlightedRegionKeys.indexOf(props.regionKey) !== -1;
+    }
+    return panelMode === 'open' && selectedOpenLayer === layer;
+  }
+
+  function clearActiveHover() {
+    if (activeHoverLayer) {
+      activeHoverLayer.setStyle(getRegionStyle(activeHoverLayer.feature, isLayerSelected(activeHoverLayer), false));
+      activeHoverLayer = null;
+    }
+    if (leafletMap && sharedHoverTooltip) {
+      leafletMap.closeTooltip(sharedHoverTooltip);
+    }
   }
 
   function restyleGeoLayers() {
@@ -508,10 +696,7 @@
     leafletGeoLayer.eachLayer(function (layer) {
       const props = layer.feature && layer.feature.properties;
       if (!props) return;
-      const isSelected = props.regionKey
-        ? (activeLocation !== 'open' && highlightedRegionKeys.indexOf(props.regionKey) !== -1)
-        : (activeLocation === 'open' && selectedOpenLayer === layer);
-      layer.setStyle(getRegionStyle(layer.feature, isSelected, false));
+      layer.setStyle(getRegionStyle(layer.feature, isLayerSelected(layer), false));
     });
   }
 
@@ -526,14 +711,6 @@
     } else if (key === 'md') {
       leafletMap.flyTo([38.72, -76.45], 7, { duration: 0.85 });
     }
-  }
-
-  function mountOsmDarkFallback(map, L) {
-    if (mapContainer) mapContainer.classList.add('is-osm-dark-fallback');
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
   }
 
   function ensureLeafletMap() {
@@ -562,43 +739,38 @@
         mapLazyStatus.parentNode.removeChild(mapLazyStatus);
       }
 
+      /* 100% Pure-Vector Transparent Leaflet Map (Zero Raster Tiles, Zero API Keys, Zero Noisy POIs) */
       leafletMap = L.map(mapContainer, {
         zoomControl: true,
         attributionControl: true,
         scrollWheelZoom: true,
         minZoom: 2,
-        maxZoom: 12,
+        maxZoom: 11,
         worldCopyJump: false
       });
 
-      const proxyUrl = typeof window.MAP_TILE_PROXY_URL === 'string' ? window.MAP_TILE_PROXY_URL.trim() : '';
-      if (proxyUrl && window.location.protocol !== 'file:') {
-        let fallbackMounted = false;
-        const proxyLayer = L.tileLayer(proxyUrl, {
-          subdomains: 'abcd',
-          maxZoom: 19,
-          className: 'abyssal-map-tiles',
-          attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-        }).addTo(leafletMap);
-
-        proxyLayer.on('tileerror', function () {
-          if (fallbackMounted) return;
-          fallbackMounted = true;
-          if (leafletMap && leafletMap.hasLayer(proxyLayer)) {
-            leafletMap.removeLayer(proxyLayer);
-          }
-          mountOsmDarkFallback(leafletMap, L);
-        });
-      } else {
-        mountOsmDarkFallback(leafletMap, L);
+      if (leafletMap.attributionControl) {
+        leafletMap.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>');
       }
+
+      sharedHoverTooltip = L.tooltip({
+        sticky: false,
+        direction: 'top',
+        offset: [0, -10],
+        opacity: 1,
+        className: 'abyssal-leaflet-tooltip',
+        interactive: false
+      });
+
+      leafletMap.on('zoomstart movestart mouseout', clearActiveHover);
+      mapContainer.addEventListener('mouseleave', clearActiveHover);
 
       leafletMap.fitBounds(MAP_OVERVIEW_BOUNDS, { padding: [18, 18] });
 
       leafletGeoLayer = L.geoJSON(geojson, {
         style: function (feat) {
           const k = feat.properties && feat.properties.regionKey;
-          const isSel = k && activeLocation !== 'open' && highlightedRegionKeys.indexOf(k) !== -1;
+          const isSel = k && panelMode !== 'open' && highlightedRegionKeys.indexOf(k) !== -1;
           return getRegionStyle(feat, isSel, false);
         },
         onEachFeature: function (feat, layer) {
@@ -606,41 +778,43 @@
           const name = props.name || 'Region';
           const isWorked = Boolean(props.regionKey);
 
-          layer.bindTooltip(function () {
+          layer.on('mouseover', function (ev) {
+            if (activeHoverLayer && activeHoverLayer !== layer) {
+              activeHoverLayer.setStyle(getRegionStyle(activeHoverLayer.feature, isLayerSelected(activeHoverLayer), false));
+            }
+            activeHoverLayer = layer;
+            layer.setStyle(getRegionStyle(feat, isLayerSelected(layer), true));
             const tag = isWorked
               ? (lang === 'es' ? 'Trabajado' : 'Worked')
               : (lang === 'es' ? 'Territorio Disponible' : 'Open Territory');
-            return escapeHtml(name) + ' · ' + escapeHtml(tag);
-          }, { sticky: true, direction: 'top', className: 'abyssal-leaflet-tooltip' });
+            sharedHoverTooltip
+              .setContent(escapeHtml(name) + ' · ' + escapeHtml(tag))
+              .setLatLng(ev.latlng);
+            leafletMap.openTooltip(sharedHoverTooltip);
+          });
 
-          layer.on('mouseover', function () {
-            layer.setStyle(getRegionStyle(feat, false, true));
-            if (layer.bringToFront) layer.bringToFront();
+          layer.on('mousemove', function (ev) {
+            if (activeHoverLayer === layer && sharedHoverTooltip && leafletMap.hasLayer(sharedHoverTooltip)) {
+              sharedHoverTooltip.setLatLng(ev.latlng);
+            }
           });
 
           layer.on('mouseout', function () {
-            const isSel = isWorked
-              ? (activeLocation !== 'open' && highlightedRegionKeys.indexOf(props.regionKey) !== -1)
-              : (activeLocation === 'open' && selectedOpenLayer === layer);
-            layer.setStyle(getRegionStyle(feat, isSel, false));
+            if (activeHoverLayer === layer) {
+              clearActiveHover();
+            } else {
+              layer.setStyle(getRegionStyle(feat, isLayerSelected(layer), false));
+            }
           });
 
           layer.on('click', function () {
+            clearActiveHover();
             playTone(493.88, 587.33, 0.08, 0.02);
             if (isWorked) {
-              selectedOpenLayer = null;
-              selectedOpenPlaceName = '';
-              highlightedRegionKeys = [props.regionKey];
-              activeMapPill = props.regionKey;
-              renderMapInfo(props.regionKey, '');
+              selectWorkedRegion(props.regionKey, false);
             } else {
-              selectedOpenLayer = layer;
-              selectedOpenPlaceName = name;
-              highlightedRegionKeys = [];
-              activeMapPill = '';
-              renderMapInfo('open', name);
+              selectOpenTerritory(layer, name);
             }
-            restyleGeoLayers();
           });
         }
       }).addTo(leafletMap);
@@ -669,14 +843,9 @@
           fillOpacity: 0.92
         }).addTo(leafletMap);
         marker.on('click', function () {
+          clearActiveHover();
           playTone(493.88, 587.33, 0.08, 0.02);
-          selectedOpenLayer = null;
-          selectedOpenPlaceName = '';
-          highlightedRegionKeys = [b.key];
-          activeMapPill = b.key;
-          renderMapInfo(b.key, '');
-          restyleGeoLayers();
-          flyToMapTarget(b.key);
+          selectWorkedRegion(b.key, true);
         });
       });
 
@@ -693,59 +862,6 @@
     });
 
     return leafletLoadingPromise;
-  }
-
-  function renderMapInfo(locId, customPlaceName) {
-    const dict = getDict();
-    const mapDict = dict.map || {};
-    const email = DATA.contact.email;
-
-    mapQuickPills.forEach(function (btn) {
-      btn.classList.toggle('is-active', btn.getAttribute('data-loc-btn') === activeMapPill);
-    });
-
-    if (locId === 'open') {
-      activeLocation = 'open';
-      const placeName = customPlaceName || selectedOpenPlaceName || mapDict.openDefaultName || 'this region';
-      selectedOpenPlaceName = placeName;
-      const msg = (mapDict.openMsg || "I haven't worked in {name} yet — you can make this my next base of operations.").replace('{name}', placeName);
-      if (mapInfoCard) {
-        mapInfoCard.innerHTML =
-          '<span class="map-status-pill is-amber">' + escapeHtml(mapDict.openBadge || 'Open Territory') + '</span>' +
-          '<h3 class="map-info-title">' + escapeHtml(placeName) + '</h3>' +
-          '<p class="map-info-desc">' + escapeHtml(msg) + '</p>' +
-          '<div class="map-info-meta"><span>' + escapeHtml(mapDict.openMeta || 'Remote or On-Site · Ready to Deploy') + '</span></div>';
-      }
-      if (chooseNextPinBtn) {
-        chooseNextPinBtn.setAttribute('href', 'mailto:' + email + '?subject=' + encodeURIComponent('Next Base of Operations — ' + placeName + ' (Israel Batista)'));
-      }
-      return;
-    }
-
-    const loc = DATA.locations[locId] || DATA.locations.sdo;
-    activeLocation = loc.id;
-    const copy = loc[lang] || loc.en;
-    const entriesHtml = (copy.entries || []).map(function (entry) {
-      return '<div class="map-role-item">' +
-        '<div class="map-role-head">' +
-          '<span class="map-role-org">' + escapeHtml(entry.org) + '</span>' +
-          '<span class="map-role-period">' + escapeHtml(entry.period) + '</span>' +
-        '</div>' +
-        '<p class="map-role-title">' + escapeHtml(entry.role) + '</p>' +
-        '<p class="map-role-desc">' + escapeHtml(entry.desc) + '</p>' +
-      '</div>';
-    }).join('');
-
-    if (mapInfoCard) {
-      mapInfoCard.innerHTML =
-        '<span class="map-status-pill">' + escapeHtml(copy.status) + '</span>' +
-        '<h3 class="map-info-title">' + escapeHtml(copy.title) + '</h3>' +
-        '<div class="map-role-list">' + entriesHtml + '</div>' +
-        '<div class="map-info-meta"><span>' + escapeHtml(loc.coords) + '</span><span>' + escapeHtml(loc.metaRight || '') + '</span></div>';
-    }
-    if (chooseNextPinBtn) {
-      chooseNextPinBtn.setAttribute('href', 'mailto:' + email + '?subject=' + encodeURIComponent('Opportunity — Next Pin on Map (Israel Batista)'));
-    }
   }
 
   /* ========================================================================
@@ -871,7 +987,10 @@
       '.proj-index-row',
       '.service-row',
       '.timeline-card',
-      '.map-info-card',
+      '.unified-territory-panel',
+      '.panel-reset-btn',
+      '.region-role-card',
+      '.open-territory-view',
       '.map-quick-pills',
       '.next-pin-cta',
       '.story-bottom-grid .card-heading',
@@ -1240,8 +1359,14 @@
       mapObs.observe(aboutSection);
     }
 
-    if (expTimelineEl) {
-      expTimelineEl.addEventListener('click', function (ev) {
+    if (unifiedPanelEl) {
+      unifiedPanelEl.addEventListener('click', function (ev) {
+        const resetBtn = ev.target && ev.target.closest ? ev.target.closest('[data-panel-reset]') : null;
+        if (resetBtn) {
+          playTone(493.88, 587.33, 0.08, 0.02);
+          resetToOverview(true);
+          return;
+        }
         const btn = ev.target && ev.target.closest ? ev.target.closest('[data-exp-toggle]') : null;
         if (!btn) return;
         const eid = btn.getAttribute('data-exp-toggle');
@@ -1249,7 +1374,7 @@
         expandedExpId = nextOpen;
         playTone(493.88, 659.25, 0.08, 0.02);
 
-        expTimelineEl.querySelectorAll('.exp-acc-row').forEach(function (row) {
+        unifiedPanelEl.querySelectorAll('.exp-acc-row').forEach(function (row) {
           const isOpen = row.getAttribute('data-exp-id') === expandedExpId;
           row.classList.toggle('is-open', isOpen);
           const trigger = row.querySelector('[data-exp-toggle]');
@@ -1284,17 +1409,12 @@
     mapQuickPills.forEach(function (btn) {
       btn.addEventListener('click', function () {
         const key = btn.getAttribute('data-loc-btn');
-        activeMapPill = key;
-        selectedOpenLayer = null;
-        selectedOpenPlaceName = '';
-        highlightedRegionKeys = key === 'overview' ? ['sdo', 'scb', 'md'] : [key];
         playTone(493.88, 587.33, 0.08, 0.02);
-        renderMapInfo(key === 'overview' ? 'sdo' : key, '');
-        restyleGeoLayers();
-        ensureLeafletMap().then(function () {
-          restyleGeoLayers();
-          flyToMapTarget(key);
-        });
+        if (key === 'overview') {
+          resetToOverview(true);
+        } else {
+          selectWorkedRegion(key, true);
+        }
       });
     });
 

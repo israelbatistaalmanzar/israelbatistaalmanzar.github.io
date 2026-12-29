@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#050B16">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://cdn.jsdelivr.net; font-src 'self' https://cdn.fontshare.com https://api.fontshare.com data:; img-src 'self' data: blob: https://israel-map-proxy.batistaquo.workers.dev https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://cdn.jsdelivr.net; connect-src 'self' https://israel-map-proxy.batistaquo.workers.dev https://cdn.jsdelivr.net https://api.fontshare.com https://cdn.fontshare.com https://tile.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://cdn.jsdelivr.net; font-src 'self' https://cdn.fontshare.com https://api.fontshare.com data:; img-src 'self' data: blob: https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://api.fontshare.com https://cdn.fontshare.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
   <meta name="description" content="Israel Batista — Bilingual Cybersecurity &amp; Vulnerability Management Analyst, SOC Operations, and Endpoint Security (EDR) engineer protecting Fortune 500 corporate and industrial IT/OT environments.">
   <meta property="og:title" content="Israel Batista — Cybersecurity &amp; Vulnerability Management">
   <meta property="og:description" content="Single-page Abyssal Sapphire SecOps portfolio with verified SLA telemetry, interactive footprint map, and open-source PowerShell remediation automation.">
@@ -207,23 +207,9 @@
             </div>
 
             <div class="map-info-panel">
-              <div class="exp-sidebar-block">
-                <p class="section-kicker exp-sidebar-kicker" data-i18n="story.expKicker">CAREER TRAJECTORY // CLICK TO FLY</p>
-                <h3 class="exp-sidebar-heading" data-i18n="story.expTitle">Experience</h3>
-                <div id="experience-timeline" class="exp-accordion" role="list">
-                  <!-- Rendered dynamically as frameless collapsible items synced to the map -->
-                </div>
+              <div id="unified-territory-panel" class="unified-territory-panel" aria-live="polite">
+                <!-- Dynamically renders State A (World Experience), State B (Worked Region Filter), or State C (Open Territory Invite) -->
               </div>
-
-              <div id="map-info-card" class="map-info-card">
-                <!-- Populated dynamically by js/app.js -->
-              </div>
-
-              <a id="choose-next-pin-btn" href="#about" class="next-pin-cta">
-                <span class="next-pin-star" aria-hidden="true">&#9733;</span>
-                <span data-i18n="map.ctaNextPin">You choose the next pin on this map</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
             </div>
           </div>
         </div>
