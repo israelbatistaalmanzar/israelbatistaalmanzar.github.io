@@ -383,7 +383,7 @@
         },
         es: {
           title: 'EDR y Operaciones SOC',
-          pillars: ['Contención de Amenazas', 'Endurecimiento EDR', 'Listo para Auditoría'],
+          pillars: ['Contención de Amenazas', 'Endurecimiento de Endpoints', 'Listo para Auditoría'],
           tools: ['Defender EDR', 'NIST CSF 2.0', 'ISO 27001', 'ITIL 4']
         }
       },
@@ -494,7 +494,7 @@
           langKey: 'Languages',
           langVal: 'Bilingual EN / ES',
           modeKey: 'Modality',
-          modeVal: 'Remote · Full-Time & Select Consulting',
+          modeVal: 'Remote · Full-Time & Consulting',
           nextPinBanner: 'Selected on map: ready to connect about adding your team to the footprint.'
         },
         metrics: {
@@ -605,7 +605,7 @@
           langKey: 'Idiomas',
           langVal: 'Bilingüe EN / ES',
           modeKey: 'Modalidad',
-          modeVal: 'Remoto · Tiempo Completo y Consultoría Selecta',
+          modeVal: 'Remoto · Full-Time y Consultoría',
           nextPinBanner: 'Seleccionado en el mapa: listo para conversar y sumar tu equipo al mapa.'
         },
         metrics: {

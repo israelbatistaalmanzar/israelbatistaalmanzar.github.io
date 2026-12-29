@@ -791,35 +791,34 @@
       '.fw-item'
     ].join(',');
 
-    const atomicNodes = Array.prototype.slice.call(document.querySelectorAll(atomicSelector))
+    const allNodes = Array.prototype.slice.call(document.querySelectorAll(atomicSelector + ', .glass-card'))
       .filter(function (el) { return el.offsetParent !== null; });
-    const cardNodes = Array.prototype.slice.call(document.querySelectorAll('.glass-card'))
-      .filter(function (el) { return el.offsetParent !== null; });
-    const total = atomicNodes.length + cardNodes.length;
 
+    // Deduplicate and measure EVERY tracked element strictly by rect.bottom + sy
+    // so tall containers (bubbles, cards) stay at opacity: 1 while scrolling upward
+    // and dissolve continuously pixel-by-pixel under #top-scroll-veil.
+    const seen = new Set();
+    const uniqueNodes = [];
+    for (let i = 0; i < allNodes.length; i += 1) {
+      if (!seen.has(allNodes[i])) {
+        seen.add(allNodes[i]);
+        uniqueNodes.push(allNodes[i]);
+      }
+    }
+
+    const total = uniqueNodes.length;
     fadeEls = new Array(total);
     fadeMetric = new Float32Array(total);
     fadeIsBottom = new Uint8Array(total);
     fadeState = new Uint8Array(total);
 
-    let idx = 0;
-    for (let i = 0; i < atomicNodes.length; i += 1) {
-      const el = atomicNodes[i];
+    for (let i = 0; i < total; i += 1) {
+      const el = uniqueNodes[i];
       const rect = el.getBoundingClientRect();
-      fadeEls[idx] = el;
-      fadeMetric[idx] = rect.top + sy;
-      fadeIsBottom[idx] = 0;
-      fadeState[idx] = 2;
-      idx += 1;
-    }
-    for (let j = 0; j < cardNodes.length; j += 1) {
-      const el = cardNodes[j];
-      const rect = el.getBoundingClientRect();
-      fadeEls[idx] = el;
-      fadeMetric[idx] = rect.bottom + sy;
-      fadeIsBottom[idx] = 1;
-      fadeState[idx] = 2;
-      idx += 1;
+      fadeEls[i] = el;
+      fadeMetric[i] = rect.bottom + sy;
+      fadeIsBottom[i] = 1;
+      fadeState[i] = 2;
     }
 
     updateTopEdgeFade(sy);
@@ -829,8 +828,8 @@
     if (topScrollVeil) {
       topScrollVeil.classList.toggle('is-active', sy > 18);
     }
-    const FADE_START = 130;
-    const FADE_END = 58;
+    const FADE_START = 106;
+    const FADE_END = 54;
     const SPAN = FADE_START - FADE_END;
 
     for (let i = 0; i < fadeEls.length; i += 1) {
@@ -850,9 +849,6 @@
       } else {
         const t = (edgeY - FADE_END) / SPAN;
         el.style.opacity = t.toFixed(3);
-        if (!fadeIsBottom[i] && !isReducedMotion) {
-          el.style.transform = 'translate3d(0,' + ((-1 - (1 - t) * 5).toFixed(1)) + 'px,0)';
-        }
         fadeState[i] = 1;
       }
     }
@@ -1081,7 +1077,7 @@
     if (capabilitiesSec && 'IntersectionObserver' in window) {
       const capObs = new IntersectionObserver(function (entries) {
         capabilitiesSec.classList.toggle('in-view', entries[0].isIntersecting);
-      }, { threshold: 0.05 });
+      }, { threshold: 0 });
       capObs.observe(capabilitiesSec);
     } else if (capabilitiesSec) {
       capabilitiesSec.classList.add('in-view');
