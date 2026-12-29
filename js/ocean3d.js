@@ -14,17 +14,19 @@
  */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 import { createPelagicLife } from './pelagic-life.js';
+import { createCapabilityBubbles } from './capability-bubbles3d.js';
 
 const canvas = document.getElementById('ocean-canvas');
 const heroStage = document.getElementById('hero-stage');
 
 function noop() {}
-const fallbackApi = { setScrollDepth: noop, setReducedMotion: noop, setLowMotion: noop, destroy: noop };
+const fallbackApi = { setScrollDepth: noop, setReducedMotion: noop, setLowMotion: noop, refreshCapabilityBubbles: noop, destroy: noop };
 
 if (!canvas) {
+  document.body.classList.add('eco-bubble-fallback');
   window.AbyssalOcean3D = fallbackApi;
 } else {
-  const HERO_FPS_INTERVAL = 1 / 24;
+  const HERO_FPS_INTERVAL = 1 / 26;
   const DEEP_FPS_INTERVAL = 1 / 14;
   const CLEAR_HEX = 0x050c1a;
 
@@ -44,6 +46,7 @@ if (!canvas) {
   let rafId = null;
   let resizeTimer = null;
   let lastFrameMs = 0;
+  let lastDt = 0;
   let accumulator = 0;
   let elapsed = 0;
 
@@ -67,6 +70,7 @@ if (!canvas) {
   let snowMat = null;
   let bubbleMat = null;
   let pelagic = null;
+  let capBubbles = null;
 
   const snowCount = isMobile ? 55 : 105;
   const bubbleCount = isMobile ? 11 : 18;
@@ -93,6 +97,10 @@ if (!canvas) {
     if (backdropMat) backdropMat.uniforms.uAspect.value = camera.aspect;
     if (snowMat) snowMat.uniforms.uPixelRatio.value = lockedScale;
     if (bubbleMat) bubbleMat.uniforms.uPixelRatio.value = lockedScale;
+    if (capBubbles) {
+      capBubbles.setViewport(w, h, lockedScale);
+      capBubbles.refreshLayout();
+    }
   }
 
   /* ========================================================================
@@ -317,7 +325,9 @@ if (!canvas) {
       `
     }));
 
-    scene.add(new THREE.Points(geo, snowMat));
+    const snowPoints = new THREE.Points(geo, snowMat);
+    snowPoints.renderOrder = 5;
+    scene.add(snowPoints);
   }
 
   /* ========================================================================
@@ -464,6 +474,7 @@ if (!canvas) {
     camera.position.x = mouseSmooth.x * 0.50 + Math.sin(elapsed * 0.19) * 0.18;
     camera.position.y = 1.1 + Math.cos(elapsed * 0.15) * 0.14;
     camera.lookAt(mouseSmooth.x * 0.18, 0, -12);
+    camera.updateMatrixWorld();
 
     if (backdropMat) {
       backdropMat.uniforms.uTime.value = elapsed;
@@ -479,6 +490,9 @@ if (!canvas) {
     }
 
     updateHeroCulling();
+    if (capBubbles) {
+      capBubbles.syncAndUpdate(lastDt, elapsed, scrollDepth, camera, mouseSmooth, isLowMotion, isReducedMotion);
+    }
     renderer.render(scene, camera);
   }
 
@@ -489,7 +503,9 @@ if (!canvas) {
     }
     rafId = window.requestAnimationFrame(tick);
 
-    const interval = (isHeroVisible && heroProgress < 0.88) ? HERO_FPS_INTERVAL : DEEP_FPS_INTERVAL;
+    const interval = ((isHeroVisible && heroProgress < 0.88) || (capBubbles && capBubbles.isVisible()))
+      ? HERO_FPS_INTERVAL
+      : DEEP_FPS_INTERVAL;
     if (!lastFrameMs) lastFrameMs = nowMs;
     const rawDt = Math.min((nowMs - lastFrameMs) / 1000, 0.12);
     lastFrameMs = nowMs;
@@ -499,6 +515,7 @@ if (!canvas) {
     if (accumulator < interval) return;
     const dt = Math.min(accumulator, 0.085);
     accumulator = 0;
+    lastDt = dt;
     elapsed += dt;
 
     if (pelagic) {
@@ -539,7 +556,8 @@ if (!canvas) {
   }
 
   function handlePointerMove(e) {
-    if (!isHeroVisible || isLowMotion || document.hidden) return;
+    const active = isHeroVisible || (capBubbles && capBubbles.isVisible());
+    if (!active || isLowMotion || document.hidden) return;
     const now = performance.now();
     if (now - lastPointerMs < 40) return;
     lastPointerMs = now;
@@ -569,6 +587,10 @@ if (!canvas) {
     if (pelagic) {
       pelagic.dispose();
       pelagic = null;
+    }
+    if (capBubbles) {
+      capBubbles.dispose();
+      capBubbles = null;
     }
     for (let i = 0; i < ownedGeometries.length; i += 1) ownedGeometries[i].dispose();
     for (let i = 0; i < ownedMaterials.length; i += 1) ownedMaterials[i].dispose();
@@ -603,6 +625,8 @@ if (!canvas) {
       createMarineSnow();
       pelagic = createPelagicLife(THREE);
       scene.add(pelagic.group);
+      capBubbles = createCapabilityBubbles(THREE);
+      scene.add(capBubbles.group);
       createHeroBubbles();
 
       // Lock framebuffer resolution ONCE on init
@@ -624,6 +648,8 @@ if (!canvas) {
       canvas.addEventListener('webglcontextlost', function (ev) {
         ev.preventDefault();
         stopLoop();
+        document.body.classList.add('eco-bubble-fallback');
+        if (capBubbles) capBubbles.resetTransforms();
       });
 
       if (!isLowMotion) renderOnce();
@@ -633,9 +659,18 @@ if (!canvas) {
         setScrollDepth: function (d) {
           targetScrollDepth = Math.max(0, Math.min(1, Number(d) || 0));
           updateHeroCulling();
-          if (isReducedMotion && !isLowMotion) {
-            scrollDepth = targetScrollDepth;
-            renderOnce();
+          if (!isLowMotion && !document.hidden) {
+            if (capBubbles && capBubbles.isVisible()) {
+              // Immediate same-frame sync during active scroll through Section 01 -> zero DOM/WebGL slip
+              lastDt = 0;
+              accumulator = 0;
+              renderOnce();
+              return;
+            }
+            if (isReducedMotion) {
+              scrollDepth = targetScrollDepth;
+              renderOnce();
+            }
           }
         },
         setReducedMotion: function (flag) {
@@ -645,13 +680,22 @@ if (!canvas) {
         },
         setLowMotion: function (flag) {
           isLowMotion = Boolean(flag);
+          document.body.classList.toggle('eco-bubble-fallback', isLowMotion);
+          if (isLowMotion && capBubbles) capBubbles.resetTransforms();
           syncLoopState();
           if (!isLowMotion) renderOnce();
+        },
+        refreshCapabilityBubbles: function () {
+          if (capBubbles) {
+            capBubbles.refreshLayout();
+            if (!isLowMotion && !document.hidden) renderOnce();
+          }
         },
         destroy: destroy
       };
     } catch (err) {
       canvas.style.opacity = '0';
+      document.body.classList.add('eco-bubble-fallback');
       window.AbyssalOcean3D = fallbackApi;
     }
   }

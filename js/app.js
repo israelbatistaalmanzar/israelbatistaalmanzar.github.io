@@ -743,6 +743,9 @@
 
     updateTopEdgeFade(sy);
     updateScrollSpy(sy);
+    if (window.AbyssalOcean3D && window.AbyssalOcean3D.refreshCapabilityBubbles) {
+      window.AbyssalOcean3D.refreshCapabilityBubbles();
+    }
   }
 
   function updateScrollSpy(sy) {
@@ -976,6 +979,7 @@
         try { window.localStorage.setItem('ib_portfolio_eco', ecoMode ? '1' : '0'); } catch (e) {}
         document.body.classList.toggle('is-low-motion', ecoMode);
         document.body.classList.toggle('eco-mode', ecoMode);
+        document.body.classList.toggle('eco-bubble-fallback', ecoMode);
         ecoToggleBtn.setAttribute('aria-pressed', ecoMode ? 'true' : 'false');
         if (window.AbyssalOcean3D && window.AbyssalOcean3D.setLowMotion) {
           window.AbyssalOcean3D.setLowMotion(ecoMode);
@@ -1151,6 +1155,7 @@
     if (ecoMode) {
       document.body.classList.add('is-low-motion');
       document.body.classList.add('eco-mode');
+      document.body.classList.add('eco-bubble-fallback');
       if (ecoToggleBtn) ecoToggleBtn.setAttribute('aria-pressed', 'true');
     }
     buildChoroplethMap();
