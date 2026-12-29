@@ -45,10 +45,9 @@
       <!-- Enlaces principales flotando en la línea de agua -->
       <nav class="surface-links" aria-label="Primary navigation">
         <a href="#capabilities" data-section="capabilities" data-i18n="nav.capabilities">Capabilities</a>
-        <a href="#impact" data-section="impact" data-i18n="nav.impact">Impact</a>
-        <a href="#projects" data-section="projects" data-i18n="nav.projects">Projects</a>
+        <a href="#work" data-section="work" data-i18n="nav.work">Work</a>
+        <a href="#about" data-section="about" data-i18n="nav.about">About</a>
         <a href="#services" data-section="services" data-i18n="nav.services">Services</a>
-        <a href="#story" data-section="story" data-i18n="nav.story">Story</a>
       </nav>
 
       <!-- Controles agrupados sin ruido + CTA prioritario para reclutadores -->
@@ -93,10 +92,9 @@
     <!-- Menú móvil desplegable -->
     <nav class="mobile-drawer" id="mobileDrawer" aria-label="Mobile menu" hidden>
       <a href="#capabilities" data-i18n="nav.capabilities">Capabilities</a>
-      <a href="#impact" data-i18n="nav.impact">Impact</a>
-      <a href="#projects" data-i18n="nav.projects">Projects</a>
+      <a href="#work" data-i18n="nav.work">Work</a>
+      <a href="#about" data-i18n="nav.about">About</a>
       <a href="#services" data-i18n="nav.services">Services</a>
-      <a href="#story" data-i18n="nav.story">Story</a>
     </nav>
   </header>
 
@@ -147,11 +145,11 @@
       </div>
     </section>
 
-    <!-- SECTION 2: CONSOLIDATED IMPACT & FOOTPRINT (4 KPIs + 2-Tab Module) -->
-    <section id="impact" class="ocean-section" aria-labelledby="metrics-heading">
+    <!-- SECTION 2: CONSOLIDATED IMPACT & PROJECTS (4 KPIs + 2-Tab Hub) -->
+    <section id="work" class="ocean-section" aria-labelledby="metrics-heading">
       <div class="section-shell">
         <div class="section-header">
-          <p class="section-kicker" data-i18n="metrics.kicker">02 // IMPACT &amp; FOOTPRINT</p>
+          <p class="section-kicker" data-i18n="metrics.kicker">02 // IMPACT &amp; PROJECTS</p>
           <h2 id="metrics-heading" class="section-title" data-i18n="metrics.title">Impact Measured in Production</h2>
           <p class="section-lead" data-i18n="metrics.lead">Aggregated operational metrics across multi-year Fortune 500 IT/OT operations (2024–2026). All figures are sanitized and abstracted for strict OPSEC compliance.</p>
         </div>
@@ -159,14 +157,30 @@
         <!-- 4 KPI Cards (Always Visible) -->
         <div id="kpi-grid" class="kpi-grid"></div>
 
-        <!-- High-Contrast 2-Tab Segmented Switcher -->
-        <div class="impact-tab-bar" role="tablist" aria-label="Impact and footprint modules">
-          <button type="button" role="tab" id="tab-telemetry" class="impact-tab is-active" data-impact-tab="telemetry" aria-controls="panel-telemetry" aria-selected="true" data-i18n="metrics.tabPanelTelemetry">Operational Telemetry</button>
-          <button type="button" role="tab" id="tab-footprint" class="impact-tab" data-impact-tab="footprint" aria-controls="panel-footprint" aria-selected="false" data-i18n="metrics.tabPanelFootprint">Global Footprint Map</button>
+        <!-- Unified 2-Tab Switcher (Selected Projects default + Operational Telemetry) -->
+        <div class="impact-tab-bar" role="tablist" aria-label="Impact and projects modules">
+          <button type="button" role="tab" id="tab-projects" class="impact-tab is-active" data-work-tab="projects" aria-controls="panel-projects" aria-selected="true" tabindex="0" data-i18n="metrics.tabPanelProjects">Selected Projects</button>
+          <button type="button" role="tab" id="tab-telemetry" class="impact-tab" data-work-tab="telemetry" aria-controls="panel-telemetry" aria-selected="false" tabindex="-1" data-i18n="metrics.tabPanelTelemetry">Operational Telemetry</button>
         </div>
 
-        <!-- Tab Panel 1: Operational Telemetry (Default Active) -->
-        <div id="panel-telemetry" class="impact-panel" role="tabpanel" aria-labelledby="tab-telemetry">
+        <!-- Tab Panel 1: Selected Projects (Default Active) -->
+        <div id="panel-projects" class="impact-panel" role="tabpanel" aria-labelledby="tab-projects">
+          <div class="filter-bar" role="group" aria-label="Filter projects by category">
+            <button type="button" class="filter-btn is-active" data-filter="all" data-i18n="projects.filterAll">All</button>
+            <button type="button" class="filter-btn" data-filter="automation" data-i18n="projects.filterAuto">Automation</button>
+            <button type="button" class="filter-btn" data-filter="vm" data-i18n="projects.filterVm">Vulnerability Mgmt</button>
+            <button type="button" class="filter-btn" data-filter="infra" data-i18n="projects.filterInfra">Infrastructure</button>
+          </div>
+
+          <div id="projects-grid" class="projects-grid">
+            <!-- Rendered dynamically from window.PORTFOLIO_DATA.projects -->
+          </div>
+
+          <p class="registry-note" data-i18n="projects.futureNote">Modular registry: new projects plug directly into js/data.js without modifying HTML or CSS.</p>
+        </div>
+
+        <!-- Tab Panel 2: Operational Telemetry -->
+        <div id="panel-telemetry" class="impact-panel" role="tabpanel" aria-labelledby="tab-telemetry" hidden>
           <div class="glass-card chart-panel">
             <div class="chart-tabs" role="tablist" aria-label="Metrics views">
               <button type="button" role="tab" class="chart-tab is-active" data-chart-tab="throughput" aria-selected="true" data-i18n="metrics.tabThroughput">24-Month Histogram</button>
@@ -187,9 +201,33 @@
             </p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: ABOUT & EXPERIENCE (Bio + Timeline/Footprint Tabs + Credentials) -->
+    <section id="about" class="ocean-section" aria-labelledby="about-heading">
+      <div class="section-shell">
+        <div class="section-header">
+          <p class="section-kicker" data-i18n="story.kicker">03 // ABOUT &amp; EXPERIENCE</p>
+          <h2 id="about-heading" class="section-title" data-i18n="story.title">Career Evolution &amp; Standards</h2>
+          <p class="section-lead about-bio" data-i18n="story.lead">Systems Engineer focused on protecting corporate and industrial (IT/OT) environments without slowing operations down. I combine risk-based vulnerability remediation, endpoint defense, and rollback-first automation to deliver calm, auditable security at scale.</p>
+        </div>
+
+        <!-- Unified 2-Tab Switcher (Experience Timeline default + Global Footprint Map) -->
+        <div class="impact-tab-bar about-tab-bar" role="tablist" aria-label="Experience timeline and global footprint">
+          <button type="button" role="tab" id="tab-timeline" class="impact-tab is-active" data-about-tab="timeline" aria-controls="panel-timeline" aria-selected="true" tabindex="0" data-i18n="story.tabTimeline">Experience Timeline</button>
+          <button type="button" role="tab" id="tab-footprint" class="impact-tab" data-about-tab="footprint" aria-controls="panel-footprint" aria-selected="false" tabindex="-1" data-i18n="story.tabFootprint">Global Footprint Map</button>
+        </div>
+
+        <!-- Tab Panel 1: Experience Timeline (Default Active) -->
+        <div id="panel-timeline" class="impact-panel about-tab-panel" role="tabpanel" aria-labelledby="tab-timeline">
+          <div id="experience-timeline" class="exp-timeline" role="list">
+            <!-- Rendered dynamically from window.PORTFOLIO_DATA.experienceTimeline -->
+          </div>
+        </div>
 
         <!-- Tab Panel 2: Global Footprint Map (Preserves exact ADM1 choropleth SVG & logic) -->
-        <div id="panel-footprint" class="impact-panel" role="tabpanel" aria-labelledby="tab-footprint" hidden>
+        <div id="panel-footprint" class="impact-panel about-tab-panel" role="tabpanel" aria-labelledby="tab-footprint" hidden>
           <p class="impact-panel-lead" data-i18n="map.lead">Greyed zones represent regions not yet covered. Active sites and remote alignment are illuminated in Sapphire.</p>
           <div class="glass-card map-layout">
             <div class="map-canvas-wrap">
@@ -223,74 +261,6 @@
             </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- SECTION 3: SCALABLE PROJECTS REGISTRY -->
-    <section id="projects" class="ocean-section" aria-labelledby="projects-heading">
-      <div class="section-shell">
-        <div class="section-header">
-          <p class="section-kicker" data-i18n="projects.kicker">03 // SCALABLE CASE STUDIES</p>
-          <h2 id="projects-heading" class="section-title" data-i18n="projects.title">Engineering &amp; Security Projects</h2>
-          <p class="section-lead" data-i18n="projects.lead">Structured as Problem → Architecture → Verified Result. Built on a modular data registry ready for continuous additions.</p>
-        </div>
-
-        <div class="filter-bar" role="group" aria-label="Filter projects by category">
-          <button type="button" class="filter-btn is-active" data-filter="all" data-i18n="projects.filterAll">All</button>
-          <button type="button" class="filter-btn" data-filter="automation" data-i18n="projects.filterAuto">Automation</button>
-          <button type="button" class="filter-btn" data-filter="vm" data-i18n="projects.filterVm">Vulnerability Mgmt</button>
-          <button type="button" class="filter-btn" data-filter="infra" data-i18n="projects.filterInfra">Infrastructure</button>
-        </div>
-
-        <div id="projects-grid" class="projects-grid">
-          <!-- Rendered dynamically from window.PORTFOLIO_DATA.projects -->
-        </div>
-
-        <p class="registry-note" data-i18n="projects.futureNote">Modular registry: new projects plug directly into js/data.js without modifying HTML or CSS.</p>
-      </div>
-    </section>
-
-    <!-- SECTION 4: SELECT SERVICES & TECHNICAL BUILDS -->
-    <section id="services" class="ocean-section" aria-labelledby="services-heading">
-      <div class="section-shell">
-        <div class="section-header">
-          <p class="section-kicker" data-i18n="services.kicker">04 // SELECT SERVICES &amp; BUILDS</p>
-          <h2 id="services-heading" class="section-title" data-i18n="services.title">Technical Consulting &amp; Custom Builds</h2>
-          <p class="section-lead" data-i18n="services.lead">Open to full-time remote security roles and select technical projects. Clear scope, zero bloat, production-grade execution.</p>
-        </div>
-
-        <div id="services-grid" class="services-grid">
-          <!-- Rendered dynamically from window.PORTFOLIO_DATA.services -->
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 5: STORY, TIMELINE & CREDENTIALS -->
-    <section id="story" class="ocean-section" aria-labelledby="story-heading">
-      <div class="section-shell">
-        <div class="section-header">
-          <p class="section-kicker" data-i18n="story.kicker">05 // TRAJECTORY &amp; CREDENTIALS</p>
-          <h2 id="story-heading" class="section-title" data-i18n="story.title">Career Evolution &amp; Standards</h2>
-          <p class="section-lead" data-i18n="story.lead">Promoted through measurable reliability, continuous improvement, and IT/OT security ownership.</p>
-        </div>
-
-        <div class="timeline-grid">
-          <article class="glass-card timeline-card">
-            <span class="timeline-year" data-i18n="story.t1Year">2024 · FOUNDATION</span>
-            <h3 class="timeline-title" data-i18n="story.t1Title">Support Technician I → Promoted to II</h3>
-            <p class="timeline-desc" data-i18n="story.t1Desc">Led 95%+ patching &amp; vulnerability remediation, earned Lean Bronze Certification, and boosted bandwidth by 60% at -50% cost.</p>
-          </article>
-          <article class="glass-card timeline-card timeline-card-highlight">
-            <span class="timeline-year" data-i18n="story.t2Year">2025 · IMPACT</span>
-            <h3 class="timeline-title" data-i18n="story.t2Title">Multi-Site IT/OT Ownership (SDO + SCB)</h3>
-            <p class="timeline-desc" data-i18n="story.t2Desc">Consistent High Standards evaluation (+16.7% YoY growth). Delivered 98.5% Incident SLA compliance, 12 process improvements, 64% SAM compliance, and focused vulnerability burn-down sprints.</p>
-          </article>
-          <article class="glass-card timeline-card">
-            <span class="timeline-year" data-i18n="story.t3Year">2026 · SCALING</span>
-            <h3 class="timeline-title" data-i18n="story.t3Title">SecOps Automation &amp; 98% VM Target</h3>
-            <p class="timeline-desc" data-i18n="story.t3Desc">Driving 98% monthly remediation for Critical &amp; High vulnerabilities, 70% SAM target, PowerShell/Python remediation automation, and open-source SecOps tooling.</p>
-          </article>
-        </div>
 
         <div class="story-bottom-grid">
           <div class="glass-card">
@@ -301,6 +271,21 @@
             <h3 class="card-heading" data-i18n="story.fwTitle">Frameworks &amp; Governance</h3>
             <div id="frameworks-list" class="frameworks-stack"></div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: SELECT SERVICES & TECHNICAL BUILDS (Final section above seabed footer) -->
+    <section id="services" class="ocean-section" aria-labelledby="services-heading">
+      <div class="section-shell">
+        <div class="section-header">
+          <p class="section-kicker" data-i18n="services.kicker">04 // SELECT SERVICES &amp; BUILDS</p>
+          <h2 id="services-heading" class="section-title" data-i18n="services.title">Technical Consulting &amp; Custom Builds</h2>
+          <p class="section-lead" data-i18n="services.lead">Open to full-time remote security roles and select technical projects. Clear scope, zero bloat, production-grade execution.</p>
+        </div>
+
+        <div id="services-grid" class="services-grid">
+          <!-- Rendered dynamically from window.PORTFOLIO_DATA.services -->
         </div>
       </div>
     </section>
@@ -317,11 +302,12 @@
         <p data-i18n="footer.copy">© 2026 Israel Batista · SecOps &amp; Vulnerability Management · UTC-4</p>
         <div class="footer-right-controls">
           <div class="footer-socials" aria-label="Social links">
-            <a href="mailto:batistaquo@gmail.com" class="seabed-social-btn" aria-label="Email Israel Batista" title="Email — batistaquo@gmail.com">
+            <a href="mailto:batistaquo@gmail.com" id="footer-email-btn" class="seabed-social-btn seabed-email-btn" aria-label="Email Israel Batista" title="Email — batistaquo@gmail.com">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
               </svg>
+              <span id="footer-email-toast" class="footer-copy-toast" role="status" aria-live="polite" data-i18n="footer.emailCopied">Email copied</span>
             </a>
             <a href="https://github.com/israelbatistaalmanzar" target="_blank" rel="noopener noreferrer" class="seabed-social-btn" aria-label="Israel Batista on GitHub" title="GitHub">
               <img src="./assets/github.png" alt="" width="18" height="18" class="seabed-social-img" loading="lazy" decoding="async">

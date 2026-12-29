@@ -24,7 +24,8 @@
   } catch (e) {}
 
   let activeChart = 'throughput';
-  let activeImpactTab = 'telemetry';
+  let activeWorkTab = 'projects';
+  let activeAboutTab = 'timeline';
   let activeLocation = 'sdo';
   let activeFilter = 'all';
   let nextPinSelected = false;
@@ -79,9 +80,16 @@
   const kpiGrid = document.getElementById('kpi-grid');
   const socPillarsGrid = document.getElementById('soc-pillars-grid');
   const servicesGrid = document.getElementById('services-grid');
-  const impactTabs = Array.prototype.slice.call(document.querySelectorAll('[data-impact-tab]'));
+  const workTabs = Array.prototype.slice.call(document.querySelectorAll('[data-work-tab]'));
+  const panelProjects = document.getElementById('panel-projects');
   const panelTelemetry = document.getElementById('panel-telemetry');
+  const aboutTabs = Array.prototype.slice.call(document.querySelectorAll('[data-about-tab]'));
+  const panelTimeline = document.getElementById('panel-timeline');
   const panelFootprint = document.getElementById('panel-footprint');
+  const expTimelineEl = document.getElementById('experience-timeline');
+  const footerEmailBtn = document.getElementById('footer-email-btn');
+  const footerEmailToast = document.getElementById('footer-email-toast');
+  let emailToastTimer = null;
   const chartTabs = Array.prototype.slice.call(document.querySelectorAll('[data-chart-tab]'));
   const chartStage = document.getElementById('chart-stage');
   const chartTooltip = document.getElementById('chart-tooltip');
@@ -223,6 +231,7 @@
 
     /* Render dynamic lists & modules */
     renderRolesAndStory();
+    renderExperienceTimeline();
     renderSocPillars();
     renderKpis();
     renderChart();
@@ -275,17 +284,102 @@
     }).join('');
   }
 
-  function switchImpactTab(tabId) {
-    activeImpactTab = tabId === 'footprint' ? 'footprint' : 'telemetry';
-    impactTabs.forEach(function (tab) {
-      const active = tab.getAttribute('data-impact-tab') === activeImpactTab;
+  function renderExperienceTimeline() {
+    if (!expTimelineEl || !Array.isArray(DATA.experienceTimeline)) return;
+    expTimelineEl.innerHTML = DATA.experienceTimeline.map(function (item) {
+      const copy = item[lang] || item.en;
+      const hiClass = item.highlight ? ' is-current' : '';
+      return '<article class="exp-item' + hiClass + '" role="listitem">' +
+        '<span class="exp-node" aria-hidden="true"></span>' +
+        '<div class="glass-card exp-card">' +
+          '<div class="exp-meta-row">' +
+            '<span class="exp-period">' + escapeHtml(copy.period) + '</span>' +
+            '<span class="exp-location">' + escapeHtml(copy.location) + '</span>' +
+          '</div>' +
+          '<h3 class="exp-role">' + escapeHtml(copy.role) + ' <span class="exp-org">· ' + escapeHtml(copy.org) + '</span></h3>' +
+          '<p class="exp-desc">' + escapeHtml(copy.desc) + '</p>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function switchWorkTab(tabId) {
+    activeWorkTab = tabId === 'telemetry' ? 'telemetry' : 'projects';
+    workTabs.forEach(function (tab) {
+      const active = tab.getAttribute('data-work-tab') === activeWorkTab;
       tab.classList.toggle('is-active', active);
       tab.setAttribute('aria-selected', active ? 'true' : 'false');
       tab.setAttribute('tabindex', active ? '0' : '-1');
     });
-    if (panelTelemetry) panelTelemetry.hidden = activeImpactTab !== 'telemetry';
-    if (panelFootprint) panelFootprint.hidden = activeImpactTab !== 'footprint';
+    if (panelProjects) panelProjects.hidden = activeWorkTab !== 'projects';
+    if (panelTelemetry) panelTelemetry.hidden = activeWorkTab !== 'telemetry';
+    if (activeWorkTab === 'telemetry') {
+      renderChart();
+    }
     refreshFadeTargets();
+  }
+
+  function switchAboutTab(tabId) {
+    activeAboutTab = tabId === 'footprint' ? 'footprint' : 'timeline';
+    aboutTabs.forEach(function (tab) {
+      const active = tab.getAttribute('data-about-tab') === activeAboutTab;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.setAttribute('tabindex', active ? '0' : '-1');
+    });
+    if (panelTimeline) panelTimeline.hidden = activeAboutTab !== 'timeline';
+    if (panelFootprint) panelFootprint.hidden = activeAboutTab !== 'footprint';
+    if (activeAboutTab === 'footprint') {
+      renderMapInfo(activeLocation);
+    }
+    refreshFadeTargets();
+  }
+
+  function bindTabGroup(tabs, attrName, onSwitch) {
+    tabs.forEach(function (tab, idx) {
+      tab.addEventListener('click', function () {
+        playTone(523.25, 659.25, 0.07, 0.02);
+        onSwitch(tab.getAttribute(attrName));
+      });
+      tab.addEventListener('keydown', function (ev) {
+        if (!tabs.length) return;
+        let nextIdx = -1;
+        if (ev.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        else if (ev.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (ev.key === 'Home') nextIdx = 0;
+        else if (ev.key === 'End') nextIdx = tabs.length - 1;
+        if (nextIdx >= 0) {
+          ev.preventDefault();
+          const targetTab = tabs[nextIdx];
+          targetTab.focus();
+          onSwitch(targetTab.getAttribute(attrName));
+        }
+      });
+    });
+  }
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () {
+        fallbackCopyText(text);
+      });
+    }
+    fallbackCopyText(text);
+    return Promise.resolve();
+  }
+
+  function fallbackCopyText(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) {}
   }
 
   function renderRolesAndStory() {
@@ -756,11 +850,13 @@
       '.ocean-section .section-kicker',
       '.ocean-section .section-title',
       '.ocean-section .section-lead',
+      '.about-bio',
       '#next-pin-banner:not([hidden])',
       '.crystal-bubble-slot',
       '.kpi-card',
       '.impact-tab-bar',
       '.impact-panel-lead',
+      '.exp-card',
       '.filter-bar',
       '.registry-note',
       '.service-card',
@@ -842,7 +938,7 @@
     if (sy + window.innerHeight >= docH - 24) {
       activeId = spySectionsCache[spySectionsCache.length - 1].id;
     } else {
-      const probeY = sy + window.innerHeight * 0.38;
+      const probeY = sy + window.innerHeight * 0.45;
       let bestDist = Infinity;
       for (let i = 0; i < spySectionsCache.length; i += 1) {
         const s = spySectionsCache[i];
@@ -1130,26 +1226,24 @@
       });
     }
 
-    impactTabs.forEach(function (tab, idx) {
-      tab.addEventListener('click', function () {
-        playTone(523.25, 659.25, 0.07, 0.02);
-        switchImpactTab(tab.getAttribute('data-impact-tab'));
-      });
-      tab.addEventListener('keydown', function (ev) {
-        if (!impactTabs.length) return;
-        let nextIdx = -1;
-        if (ev.key === 'ArrowRight') nextIdx = (idx + 1) % impactTabs.length;
-        else if (ev.key === 'ArrowLeft') nextIdx = (idx - 1 + impactTabs.length) % impactTabs.length;
-        else if (ev.key === 'Home') nextIdx = 0;
-        else if (ev.key === 'End') nextIdx = impactTabs.length - 1;
-        if (nextIdx >= 0) {
-          ev.preventDefault();
-          const targetTab = impactTabs[nextIdx];
-          targetTab.focus();
-          switchImpactTab(targetTab.getAttribute('data-impact-tab'));
+    bindTabGroup(workTabs, 'data-work-tab', switchWorkTab);
+    bindTabGroup(aboutTabs, 'data-about-tab', switchAboutTab);
+
+    if (footerEmailBtn) {
+      footerEmailBtn.addEventListener('click', function () {
+        const email = DATA.contact.email;
+        copyTextToClipboard(email);
+        if (footerEmailToast) {
+          footerEmailToast.textContent = (getDict().footer && getDict().footer.emailCopied) || 'Email copied';
+          footerEmailToast.classList.add('is-visible');
+          if (emailToastTimer !== null) window.clearTimeout(emailToastTimer);
+          emailToastTimer = window.setTimeout(function () {
+            footerEmailToast.classList.remove('is-visible');
+            emailToastTimer = null;
+          }, 2000);
         }
       });
-    });
+    }
 
     chartTabs.forEach(function (tab) {
       tab.addEventListener('click', function () {

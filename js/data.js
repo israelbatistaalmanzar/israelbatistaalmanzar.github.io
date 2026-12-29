@@ -457,15 +457,72 @@
       }
     ],
 
+    /* Experience Timeline (Section 03 // About & Experience) */
+    experienceTimeline: [
+      {
+        id: 'jabil-secops',
+        highlight: true,
+        en: {
+          period: 'Jul 2024 – Present',
+          role: 'Technical Support II — Endpoint Security & IT/OT Infrastructure',
+          org: 'Jabil',
+          location: 'Santo Domingo & San Cristóbal, DR',
+          desc: 'Vulnerability lifecycle via ServiceNow, Microsoft Defender EDR, Cisco switches, Palo Alto firewalls, Okta & Active Directory governance, Windows/software compliance across 200+ site devices, and PowerShell automation.'
+        },
+        es: {
+          period: 'Jul 2024 – Presente',
+          role: 'Technical Support II — Seguridad de Endpoints e Infraestructura IT/OT',
+          org: 'Jabil',
+          location: 'Santo Domingo y San Cristóbal, RD',
+          desc: 'Ciclo de vida de vulnerabilidades vía ServiceNow, Microsoft Defender EDR, switches Cisco, firewalls Palo Alto, gobierno de Okta y Active Directory, cumplimiento de Windows/software en 200+ equipos de planta y automatización con PowerShell.'
+        }
+      },
+      {
+        id: 'contraloria-net',
+        highlight: false,
+        en: {
+          period: 'Feb 2024 – Mar 2024',
+          role: 'Network Support Specialist (Technical Internship)',
+          org: 'Contraloría General de la República',
+          location: 'Santo Domingo, DR',
+          desc: 'Government LAN hardening, Fortinet switch administration, and Active Directory support.'
+        },
+        es: {
+          period: 'Feb 2024 – Mar 2024',
+          role: 'Especialista de Soporte de Redes (Pasantía Técnica)',
+          org: 'Contraloría General de la República',
+          location: 'Santo Domingo, RD',
+          desc: 'Endurecimiento de red LAN gubernamental, administración de switches Fortinet y soporte de Active Directory.'
+        }
+      },
+      {
+        id: 'outplex-sla',
+        highlight: false,
+        en: {
+          period: 'Oct 2022 – Feb 2024',
+          role: 'Technical Support & Account Retention Specialist',
+          org: 'Outplex',
+          location: 'Dominican Republic · US English Ops',
+          desc: 'Bilingual (EN) technical troubleshooting via Zendesk under strict SLA governance.'
+        },
+        es: {
+          period: 'Oct 2022 – Feb 2024',
+          role: 'Especialista de Soporte Técnico y Retención de Cuentas',
+          org: 'Outplex',
+          location: 'República Dominicana · Operaciones US English',
+          desc: 'Resolución técnica bilingüe (EN) vía Zendesk bajo estricto cumplimiento y gobierno de SLAs.'
+        }
+      }
+    ],
+
     /* Complete UI i18n strings */
     i18n: {
       en: {
         nav: {
           capabilities: 'Capabilities',
-          impact: 'Impact',
-          projects: 'Projects',
-          services: 'Services',
-          story: 'Story'
+          work: 'Work',
+          about: 'About',
+          services: 'Services'
         },
         hero: {
           eyebrow: 'SECOPS · VULNERABILITY MANAGEMENT · IT/OT EDR',
@@ -484,9 +541,10 @@
           nextPinBanner: 'Selected on map: ready to connect about adding your team to the footprint.'
         },
         metrics: {
-          kicker: '02 // IMPACT & FOOTPRINT',
+          kicker: '02 // IMPACT & PROJECTS',
           title: 'Impact Measured in Production',
           lead: 'Aggregated operational metrics across multi-year Fortune 500 IT/OT operations (2024–2026). All figures are sanitized and abstracted for strict OPSEC compliance.',
+          tabPanelProjects: 'Selected Projects',
           tabPanelTelemetry: 'Operational Telemetry',
           tabPanelFootprint: 'Global Footprint Map',
           tabThroughput: '24-Month Histogram',
@@ -530,9 +588,11 @@
           cta: 'Request Scope'
         },
         story: {
-          kicker: '05 // TRAJECTORY & CREDENTIALS',
+          kicker: '03 // ABOUT & EXPERIENCE',
           title: 'Career Evolution & Standards',
-          lead: 'Promoted through measurable reliability, continuous improvement, and IT/OT security ownership.',
+          lead: 'Systems Engineer focused on protecting corporate and industrial (IT/OT) environments without slowing operations down. I combine risk-based vulnerability remediation, endpoint defense, and rollback-first automation to deliver calm, auditable security at scale.',
+          tabTimeline: 'Experience Timeline',
+          tabFootprint: 'Global Footprint Map',
           t1Year: '2024 · FOUNDATION',
           t1Title: 'Support Technician I → Promoted to II',
           t1Desc: 'Led 95%+ patching & vulnerability remediation, earned Lean Bronze Certification, and boosted bandwidth by 60% at -50% cost.',
@@ -559,16 +619,16 @@
         },
         footer: {
           copy: '© 2026 Israel Batista · SecOps & Vulnerability Management · UTC-4',
-          top: 'Back to Surface ↑'
+          top: 'Back to Surface ↑',
+          emailCopied: 'Email copied'
         }
       },
       es: {
         nav: {
           capabilities: 'Capacidades',
-          impact: 'Impacto',
-          projects: 'Proyectos',
-          services: 'Servicios',
-          story: 'Historia'
+          work: 'Trabajo',
+          about: 'Sobre Mí',
+          services: 'Servicios'
         },
         hero: {
           eyebrow: 'SECOPS · GESTIÓN DE VULNERABILIDADES · IT/OT EDR',
@@ -587,9 +647,10 @@
           nextPinBanner: 'Seleccionado en el mapa: listo para conversar y sumar tu equipo al mapa.'
         },
         metrics: {
-          kicker: '02 // IMPACTO Y PRESENCIA',
+          kicker: '02 // IMPACTO Y PROYECTOS',
           title: 'Impacto Medido en Producción',
           lead: 'Métricas operativas agregadas de operaciones IT/OT Fortune 500 (2024–2026). Todas las cifras están sanitizadas y abstraídas bajo estricto cumplimiento OPSEC.',
+          tabPanelProjects: 'Proyectos Destacados',
           tabPanelTelemetry: 'Telemetría Operativa',
           tabPanelFootprint: 'Mapa de Presencia Global',
           tabThroughput: 'Histograma 24 Meses',
@@ -633,9 +694,11 @@
           cta: 'Solicitar Alcance'
         },
         story: {
-          kicker: '05 // TRAYECTORIA Y CREDENCIALES',
+          kicker: '03 // SOBRE MÍ Y EXPERIENCIA',
           title: 'Evolución Profesional y Marcos',
-          lead: 'Promovido gracias a confiabilidad medible, mejora continua y propiedad en seguridad IT/OT.',
+          lead: 'Ingeniero en Sistemas enfocado en proteger entornos corporativos e industriales (IT/OT) sin frenar la operación. Combino remediación de vulnerabilidades basada en riesgo, defensa de endpoints y automatización con rollback para entregar seguridad auditable y estable.',
+          tabTimeline: 'Trayectoria',
+          tabFootprint: 'Mapa de Operación',
           t1Year: '2024 · BASE',
           t1Title: 'Support Technician I → Promovido a II',
           t1Desc: '95%+ en parches y remediación, certificación Lean Bronze y +60% de ancho de banda con -50% de costo.',
@@ -662,7 +725,8 @@
         },
         footer: {
           copy: '© 2026 Israel Batista · SecOps & Gestión de Vulnerabilidades · UTC-4',
-          top: 'Volver a la Superficie ↑'
+          top: 'Volver a la Superficie ↑',
+          emailCopied: 'Correo copiado'
         }
       }
     }
