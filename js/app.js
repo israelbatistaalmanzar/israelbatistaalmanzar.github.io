@@ -232,17 +232,25 @@
 
   function renderSocPillars() {
     if (!socPillarsGrid || !Array.isArray(DATA.socPillars)) return;
-    socPillarsGrid.innerHTML = DATA.socPillars.map(function (p) {
+    socPillarsGrid.innerHTML = DATA.socPillars.map(function (p, i) {
       const copy = p[lang] || p.en;
+      const pillars = (copy && copy.pillars) || [];
       const tools = (copy && copy.tools) || p.tools || [];
-      const toolsHtml = tools.map(function (t) {
-        return '<span class="tag-pill">' + escapeHtml(t) + '</span>';
+      const pillarsHtml = pillars.map(function (item) {
+        return '<li>' + escapeHtml(item) + '</li>';
       }).join('');
-      return '<article class="pillar-card">' +
-        '<h3 class="pillar-title">' + escapeHtml(copy.title) + '</h3>' +
-        '<p class="pillar-desc">' + escapeHtml(copy.desc) + '</p>' +
-        '<div class="pillar-tools">' + toolsHtml + '</div>' +
-      '</article>';
+      const toolsHtml = tools.map(function (t) {
+        return '<span class="bubble-tool-pill">' + escapeHtml(t) + '</span>';
+      }).join('');
+      return '<div class="crystal-bubble-slot crystal-slot--' + (i + 1) + '">' +
+        '<article class="crystal-bubble">' +
+          '<div class="crystal-bubble-inner">' +
+            '<h3 class="pillar-title">' + escapeHtml(copy.title) + '</h3>' +
+            '<ul class="bubble-pillars">' + pillarsHtml + '</ul>' +
+            '<div class="pillar-tools">' + toolsHtml + '</div>' +
+          '</div>' +
+        '</article>' +
+      '</div>';
     }).join('');
   }
 
@@ -756,7 +764,7 @@
       '.ocean-section .section-title',
       '.ocean-section .section-lead',
       '#next-pin-banner:not([hidden])',
-      '.pillar-card',
+      '.crystal-bubble-slot',
       '.op-profile-strip',
       '.kpi-card',
       '.impact-tab-bar',
@@ -1066,6 +1074,17 @@
         heroStage.classList.toggle('is-offscreen', !entries[0].isIntersecting);
       }, { threshold: 0.01 });
       heroObs.observe(heroStage);
+    }
+
+    /* Run crystal bubble float animations ONLY while Section 01 is in viewport */
+    const capabilitiesSec = document.getElementById('capabilities');
+    if (capabilitiesSec && 'IntersectionObserver' in window) {
+      const capObs = new IntersectionObserver(function (entries) {
+        capabilitiesSec.classList.toggle('in-view', entries[0].isIntersecting);
+      }, { threshold: 0.05 });
+      capObs.observe(capabilitiesSec);
+    } else if (capabilitiesSec) {
+      capabilitiesSec.classList.add('in-view');
     }
 
     if (audioToggleBtn) {

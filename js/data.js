@@ -361,42 +361,42 @@
       }
     ],
 
-    /* 3 Core Capability Pillars (SOC & VM Lifecycle Language) for Section 01 */
+    /* 3 Floating Crystal Capability Bubbles (Ultra-Scannable Keywords) for Section 01 */
     socPillars: [
       {
         en: {
-          title: 'Vulnerability Management Lifecycle',
-          desc: 'Proactive asset visibility, continuous monitoring, risk-based prioritization, and safe remediation across Windows, Linux, and IT/OT endpoints with zero operational disruption.',
-          tools: ['Tenable.io / Nessus', 'Risk Prioritization', 'Safe Patching', 'ServiceNow', 'Exposure Reduction']
+          title: 'Vulnerability Management',
+          pillars: ['Risk-Based Triage', 'Safe Patching', 'Zero Downtime'],
+          tools: ['Tenable / Nessus', 'ServiceNow', 'PowerShell']
         },
         es: {
-          title: 'Ciclo de Vida de Gestión de Vulnerabilidades',
-          desc: 'Visibilidad proactiva de activos, monitoreo continuo, priorización basada en riesgo y remediación segura en endpoints Windows, Linux e IT/OT sin interrupción operativa.',
-          tools: ['Tenable.io / Nessus', 'Priorización por Riesgo', 'Parcheo Seguro', 'ServiceNow', 'Reducción de Exposición']
+          title: 'Gestión de Vulnerabilidades',
+          pillars: ['Triaje por Riesgo', 'Parcheo Seguro', 'Cero Caídas'],
+          tools: ['Tenable / Nessus', 'ServiceNow', 'PowerShell']
         }
       },
       {
         en: {
-          title: 'Endpoint Security (EDR) & SOC Operations',
-          desc: 'Alert triage, threat containment, endpoint hardening baselines, SLA governance, and traceable audit evidence aligned with enterprise security frameworks.',
-          tools: ['Microsoft Defender EDR', 'Incident Triage', 'Defense Controls', 'NIST CSF 2.0', 'ISO 27001', 'ITIL 4']
+          title: 'EDR & SOC Operations',
+          pillars: ['Threat Containment', 'Endpoint Hardening', 'Audit Readiness'],
+          tools: ['Defender EDR', 'NIST CSF 2.0', 'ISO 27001', 'ITIL 4']
         },
         es: {
-          title: 'Seguridad de Endpoints (EDR) y Operaciones SOC',
-          desc: 'Triaje de alertas, contención de amenazas, líneas base de endurecimiento, gobierno SLA y evidencia auditable alineada a marcos de seguridad empresarial.',
-          tools: ['Microsoft Defender EDR', 'Triaje de Incidentes', 'Controles de Defensa', 'NIST CSF 2.0', 'ISO 27001', 'ITIL 4']
+          title: 'EDR y Operaciones SOC',
+          pillars: ['Contención de Amenazas', 'Endurecimiento EDR', 'Listo para Auditoría'],
+          tools: ['Defender EDR', 'NIST CSF 2.0', 'ISO 27001', 'ITIL 4']
         }
       },
       {
         en: {
-          title: 'Network, Identity & SecOps Automation',
-          desc: 'Perimeter & LAN/VLAN segmentation, IAM access governance (RBAC/MFA), and safe rollback-first automation scripts that cut manual overhead.',
-          tools: ['Cisco', 'Palo Alto', 'Fortinet', 'Active Directory', 'Okta', 'PowerShell', 'Python', 'Linux / Docker']
+          title: 'Network, IAM & SecOps',
+          pillars: ['IT/OT Segmentation', 'RBAC & MFA', 'Safe Automation'],
+          tools: ['Cisco / Palo Alto', 'AD / Okta', 'Python', 'Linux / Docker']
         },
         es: {
-          title: 'Red, Identidad y Automatización SecOps',
-          desc: 'Segmentación perimetral y LAN/VLAN, gobierno de acceso IAM (RBAC/MFA) y scripts de automatización seguros con rollback que reducen carga manual.',
-          tools: ['Cisco', 'Palo Alto', 'Fortinet', 'Active Directory', 'Okta', 'PowerShell', 'Python', 'Linux / Docker']
+          title: 'Red, IAM y SecOps',
+          pillars: ['Segmentación IT/OT', 'RBAC y MFA', 'Automatización Segura'],
+          tools: ['Cisco / Palo Alto', 'AD / Okta', 'Python', 'Linux / Docker']
         }
       }
     ],
@@ -486,7 +486,7 @@
         hire: {
           kicker: '01 // CORE CAPABILITIES',
           title: 'Ready to reduce risk from day one.',
-          lead: 'Cybersecurity & Vulnerability Management Analyst protecting Fortune 500 corporate and industrial (IT/OT) environments with measurable remediation and practical automation.',
+          lead: 'Fortune 500 IT/OT Cybersecurity & Vulnerability Management.',
           envKey: 'Environment',
           envVal: 'Fortune 500 IT/OT',
           tzKey: 'Timezone',
@@ -597,7 +597,7 @@
         hire: {
           kicker: '01 // CAPACIDADES CLAVE',
           title: 'Listo para reducir riesgo desde el día uno.',
-          lead: 'Analista de Ciberseguridad y Gestión de Vulnerabilidades protegiendo entornos corporativos e industriales (IT/OT) Fortune 500 con remediación medible y automatización práctica.',
+          lead: 'Ciberseguridad y Gestión de Vulnerabilidades IT/OT Fortune 500.',
           envKey: 'Entorno',
           envVal: 'Fortune 500 IT/OT',
           tzKey: 'Zona Horaria',
