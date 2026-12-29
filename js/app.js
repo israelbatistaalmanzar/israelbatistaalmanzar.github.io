@@ -234,7 +234,8 @@
     if (!socPillarsGrid || !Array.isArray(DATA.socPillars)) return;
     socPillarsGrid.innerHTML = DATA.socPillars.map(function (p) {
       const copy = p[lang] || p.en;
-      const toolsHtml = (p.tools || []).map(function (t) {
+      const tools = (copy && copy.tools) || p.tools || [];
+      const toolsHtml = tools.map(function (t) {
         return '<span class="tag-pill">' + escapeHtml(t) + '</span>';
       }).join('');
       return '<article class="pillar-card">' +
@@ -755,8 +756,8 @@
       '.ocean-section .section-title',
       '.ocean-section .section-lead',
       '#next-pin-banner:not([hidden])',
-      '.pillars-kicker',
       '.pillar-card',
+      '.op-profile-strip',
       '.kpi-card',
       '.impact-tab-bar',
       '.impact-panel-lead',
@@ -764,9 +765,6 @@
       '.registry-note',
       '.service-card',
       '.timeline-card',
-      '.recruiter-grid > div',
-      '.action-tile',
-      '#email-copy-status:not([hidden])',
       '.chart-tabs',
       '.chart-legend-inline',
       '.category-bars > div',
@@ -878,7 +876,7 @@
 
   function popStartBubbleAndDive() {
     if (isReducedMotion || ecoMode || !pressStartBtn) {
-      diveToSection('hire-me');
+      diveToSection('capabilities');
       return;
     }
     if (isBubblePopping) return;
@@ -922,7 +920,7 @@
     }
 
     window.setTimeout(function () {
-      diveToSection('hire-me');
+      diveToSection('capabilities');
     }, 145);
 
     window.setTimeout(function () {
@@ -1150,7 +1148,7 @@
         }
         playTone(440, 659.25, 0.18, 0.032);
         window.setTimeout(function () {
-          diveToSection('hire-me');
+          diveToSection('capabilities');
         }, 420);
       });
     }

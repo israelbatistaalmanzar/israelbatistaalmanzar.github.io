@@ -361,39 +361,42 @@
       }
     ],
 
-    /* Compact 3-Pillar SOC & SecOps Strip for Section 01 */
+    /* 3 Core Capability Pillars (SOC & VM Lifecycle Language) for Section 01 */
     socPillars: [
       {
-        tools: ['Tenable.io', 'Nessus', 'ServiceNow', 'PowerShell'],
         en: {
-          title: 'Vulnerability Management & Remediation',
-          desc: 'Risk-based triage, safe patching, and zero-downtime backlog reduction.'
+          title: 'Vulnerability Management Lifecycle',
+          desc: 'Proactive asset visibility, continuous monitoring, risk-based prioritization, and safe remediation across Windows, Linux, and IT/OT endpoints with zero operational disruption.',
+          tools: ['Tenable.io / Nessus', 'Risk Prioritization', 'Safe Patching', 'ServiceNow', 'Exposure Reduction']
         },
         es: {
-          title: 'Gestión de Vulnerabilidades y Remediación',
-          desc: 'Priorización basada en riesgo, parcheo seguro y reducción de backlog sin caídas.'
+          title: 'Ciclo de Vida de Gestión de Vulnerabilidades',
+          desc: 'Visibilidad proactiva de activos, monitoreo continuo, priorización basada en riesgo y remediación segura en endpoints Windows, Linux e IT/OT sin interrupción operativa.',
+          tools: ['Tenable.io / Nessus', 'Priorización por Riesgo', 'Parcheo Seguro', 'ServiceNow', 'Reducción de Exposición']
         }
       },
       {
-        tools: ['Defender EDR', 'IT/OT', 'SLA Governance'],
         en: {
-          title: 'Endpoint Security (EDR) & Incident Triage',
-          desc: 'Threat containment, policy hardening, and high-SLA operational governance.'
+          title: 'Endpoint Security (EDR) & SOC Operations',
+          desc: 'Alert triage, threat containment, endpoint hardening baselines, SLA governance, and traceable audit evidence aligned with enterprise security frameworks.',
+          tools: ['Microsoft Defender EDR', 'Incident Triage', 'Defense Controls', 'NIST CSF 2.0', 'ISO 27001', 'ITIL 4']
         },
         es: {
-          title: 'Seguridad de Endpoints (EDR) y Triaje de Incidentes',
-          desc: 'Contención de amenazas, endurecimiento de políticas y gobierno operativo de alto SLA.'
+          title: 'Seguridad de Endpoints (EDR) y Operaciones SOC',
+          desc: 'Triaje de alertas, contención de amenazas, líneas base de endurecimiento, gobierno SLA y evidencia auditable alineada a marcos de seguridad empresarial.',
+          tools: ['Microsoft Defender EDR', 'Triaje de Incidentes', 'Controles de Defensa', 'NIST CSF 2.0', 'ISO 27001', 'ITIL 4']
         }
       },
       {
-        tools: ['Cisco', 'Palo Alto', 'Active Directory', 'Okta', 'Linux'],
         en: {
-          title: 'Network, Identity & Hardening',
-          desc: 'Perimeter segmentation, access governance, and audit-ready compliance evidence.'
+          title: 'Network, Identity & SecOps Automation',
+          desc: 'Perimeter & LAN/VLAN segmentation, IAM access governance (RBAC/MFA), and safe rollback-first automation scripts that cut manual overhead.',
+          tools: ['Cisco', 'Palo Alto', 'Fortinet', 'Active Directory', 'Okta', 'PowerShell', 'Python', 'Linux / Docker']
         },
         es: {
-          title: 'Red, Identidad y Endurecimiento',
-          desc: 'Segmentación perimetral, gobierno de accesos y evidencia lista para auditoría.'
+          title: 'Red, Identidad y Automatización SecOps',
+          desc: 'Segmentación perimetral y LAN/VLAN, gobierno de acceso IAM (RBAC/MFA) y scripts de automatización seguros con rollback que reducen carga manual.',
+          tools: ['Cisco', 'Palo Alto', 'Fortinet', 'Active Directory', 'Okta', 'PowerShell', 'Python', 'Linux / Docker']
         }
       }
     ],
@@ -464,7 +467,7 @@
     i18n: {
       en: {
         nav: {
-          hire: 'Hire Me',
+          capabilities: 'Capabilities',
           impact: 'Impact',
           projects: 'Projects',
           services: 'Services',
@@ -481,30 +484,17 @@
           scrollLabel: 'Dive into portfolio'
         },
         hire: {
-          kicker: '01 // RECRUITER FAST-TRACK',
+          kicker: '01 // CORE CAPABILITIES',
           title: 'Ready to reduce risk from day one.',
           lead: 'Cybersecurity & Vulnerability Management Analyst protecting Fortune 500 corporate and industrial (IT/OT) environments with measurable remediation and practical automation.',
-          rolesLabel: 'TARGET ROLES',
-          pillarsLabel: 'WHAT I DELIVER',
-          roles: [
-            'Cybersecurity & Vulnerability Management Analyst',
-            'SOC Operations / EDR Analyst',
-            'Cybersecurity / SecOps Engineer'
-          ],
-          metaLabel: 'SNAPSHOT',
+          envKey: 'Environment',
+          envVal: 'Fortune 500 IT/OT',
           tzKey: 'Timezone',
           tzVal: 'UTC-4 (US Eastern)',
           langKey: 'Languages',
           langVal: 'Bilingual EN / ES',
           modeKey: 'Modality',
-          modeVal: 'Remote · US & Global',
-          expKey: 'SLA Track',
-          expVal: '98.5% INC · 2,050+ Resolved',
-          emailTitle: 'Direct Email',
-          emailSub: 'batistaquo@gmail.com (click to email & copy)',
-          linkedinSub: 'linkedin.com/in/israelbatistaalmanzar',
-          githubSub: 'github.com/israelbatistaalmanzar',
-          copied: 'Email copied to clipboard: batistaquo@gmail.com',
+          modeVal: 'Remote · Full-Time & Select Consulting',
           nextPinBanner: 'Selected on map: ready to connect about adding your team to the footprint.'
         },
         metrics: {
@@ -588,7 +578,7 @@
       },
       es: {
         nav: {
-          hire: 'Contrátame',
+          capabilities: 'Capacidades',
           impact: 'Impacto',
           projects: 'Proyectos',
           services: 'Servicios',
@@ -605,30 +595,17 @@
           scrollLabel: 'Sumergirse en el portafolio'
         },
         hire: {
-          kicker: '01 // ACCESO RÁPIDO RECLUTADORES',
+          kicker: '01 // CAPACIDADES CLAVE',
           title: 'Listo para reducir riesgo desde el día uno.',
           lead: 'Analista de Ciberseguridad y Gestión de Vulnerabilidades protegiendo entornos corporativos e industriales (IT/OT) Fortune 500 con remediación medible y automatización práctica.',
-          rolesLabel: 'ROLES OBJETIVO',
-          pillarsLabel: 'LO QUE ENTREGO',
-          roles: [
-            'Analista de Ciberseguridad y Gestión de Vulnerabilidades',
-            'Operaciones SOC / Analista EDR',
-            'Ingeniero de Ciberseguridad / SecOps'
-          ],
-          metaLabel: 'RESUMEN',
+          envKey: 'Entorno',
+          envVal: 'Fortune 500 IT/OT',
           tzKey: 'Zona Horaria',
           tzVal: 'UTC-4 (US Eastern)',
           langKey: 'Idiomas',
           langVal: 'Bilingüe EN / ES',
           modeKey: 'Modalidad',
-          modeVal: 'Remoto · EE. UU. y Global',
-          expKey: 'Récord SLA',
-          expVal: '98.5% INC · 2,050+ Resueltas',
-          emailTitle: 'Correo Directo',
-          emailSub: 'batistaquo@gmail.com (clic para escribir y copiar)',
-          linkedinSub: 'linkedin.com/in/israelbatistaalmanzar',
-          githubSub: 'github.com/israelbatistaalmanzar',
-          copied: 'Correo copiado al portapapeles: batistaquo@gmail.com',
+          modeVal: 'Remoto · Tiempo Completo y Consultoría Selecta',
           nextPinBanner: 'Seleccionado en el mapa: listo para conversar y sumar tu equipo al mapa.'
         },
         metrics: {
