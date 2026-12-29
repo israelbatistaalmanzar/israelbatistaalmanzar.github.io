@@ -361,42 +361,36 @@
       }
     ],
 
-    /* 3 Floating Crystal Capability Bubbles (Ultra-Scannable Keywords) for Section 01 */
+    /* 3 Minimalist Transparent Ocean Bubbles for Section 01 */
     socPillars: [
       {
         en: {
           title: 'Vulnerability Management',
-          pillars: ['Risk-Based Triage', 'Safe Patching', 'Zero Downtime'],
-          tools: ['Tenable / Nessus', 'ServiceNow', 'PowerShell']
+          stack: 'Tenable · Nessus · ServiceNow · PowerShell'
         },
         es: {
           title: 'Gestión de Vulnerabilidades',
-          pillars: ['Triaje por Riesgo', 'Parcheo Seguro', 'Cero Caídas'],
-          tools: ['Tenable / Nessus', 'ServiceNow', 'PowerShell']
+          stack: 'Tenable · Nessus · ServiceNow · PowerShell'
         }
       },
       {
         en: {
           title: 'EDR & SOC Operations',
-          pillars: ['Threat Containment', 'Endpoint Hardening', 'Audit Readiness'],
-          tools: ['Defender EDR', 'NIST CSF 2.0', 'ISO 27001', 'ITIL 4']
+          stack: 'Defender EDR · NIST CSF 2.0 · ISO 27001 · ITIL 4'
         },
         es: {
           title: 'EDR y Operaciones SOC',
-          pillars: ['Contención de Amenazas', 'Endurecimiento de Endpoints', 'Listo para Auditoría'],
-          tools: ['Defender EDR', 'NIST CSF 2.0', 'ISO 27001', 'ITIL 4']
+          stack: 'Defender EDR · NIST CSF 2.0 · ISO 27001 · ITIL 4'
         }
       },
       {
         en: {
           title: 'Network, IAM & SecOps',
-          pillars: ['IT/OT Segmentation', 'RBAC & MFA', 'Safe Automation'],
-          tools: ['Cisco / Palo Alto', 'AD / Okta', 'Python', 'Linux / Docker']
+          stack: 'Cisco · Palo Alto · AD · Okta · Linux · Docker'
         },
         es: {
           title: 'Red, IAM y SecOps',
-          pillars: ['Segmentación IT/OT', 'RBAC y MFA', 'Automatización Segura'],
-          tools: ['Cisco / Palo Alto', 'AD / Okta', 'Python', 'Linux / Docker']
+          stack: 'Cisco · Palo Alto · AD · Okta · Linux · Docker'
         }
       }
     ],
@@ -487,14 +481,6 @@
           kicker: '01 // CORE CAPABILITIES',
           title: 'Ready to reduce risk from day one.',
           lead: 'Fortune 500 IT/OT Cybersecurity & Vulnerability Management.',
-          envKey: 'Environment',
-          envVal: 'Fortune 500 IT/OT',
-          tzKey: 'Timezone',
-          tzVal: 'UTC-4 (US Eastern)',
-          langKey: 'Languages',
-          langVal: 'Bilingual EN / ES',
-          modeKey: 'Modality',
-          modeVal: 'Remote · Full-Time & Consulting',
           nextPinBanner: 'Selected on map: ready to connect about adding your team to the footprint.'
         },
         metrics: {
@@ -598,14 +584,6 @@
           kicker: '01 // CAPACIDADES CLAVE',
           title: 'Listo para reducir riesgo desde el día uno.',
           lead: 'Ciberseguridad y Gestión de Vulnerabilidades IT/OT Fortune 500.',
-          envKey: 'Entorno',
-          envVal: 'Fortune 500 IT/OT',
-          tzKey: 'Zona Horaria',
-          tzVal: 'UTC-4 (US Eastern)',
-          langKey: 'Idiomas',
-          langVal: 'Bilingüe EN / ES',
-          modeKey: 'Modalidad',
-          modeVal: 'Remoto · Full-Time y Consultoría',
           nextPinBanner: 'Seleccionado en el mapa: listo para conversar y sumar tu equipo al mapa.'
         },
         metrics: {

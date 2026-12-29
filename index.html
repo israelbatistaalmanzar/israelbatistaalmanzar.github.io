@@ -54,7 +54,10 @@
       <!-- Controles agrupados sin ruido + CTA prioritario para reclutadores -->
       <div class="surface-actions">
         <div class="util-capsule" role="group" aria-label="Preferences">
-          <button type="button" class="util-btn is-active" id="langToggle" aria-label="Toggle language" title="Language (EN / ES)">EN</button>
+          <div class="lang-switch" id="langSwitch" role="group" aria-label="Language selector">
+            <button type="button" class="lang-opt is-active" data-lang-opt="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-opt" data-lang-opt="es" aria-pressed="false">ES</button>
+          </div>
           <span class="util-sep" aria-hidden="true"></span>
           <button type="button" class="util-btn" id="ecoToggle" aria-pressed="false" aria-label="Toggle low-power eco mode" title="Low-power / Eco mode">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -139,16 +142,8 @@
 
         <p id="next-pin-banner" class="next-pin-banner" role="status" aria-live="polite" hidden></p>
 
-        <!-- 3 Core Capability Pillars (SOC & VM Lifecycle Language) -->
+        <!-- 3 Minimalist Transparent Ocean Capability Bubbles -->
         <div id="soc-pillars-grid" class="soc-pillars-grid"></div>
-
-        <!-- Compact Horizontal Operational Profile Strip -->
-        <dl class="op-profile-strip" aria-label="Operational profile">
-          <div class="op-profile-item"><dt data-i18n="hire.envKey">Environment</dt><dd data-i18n="hire.envVal">Fortune 500 IT/OT</dd></div>
-          <div class="op-profile-item"><dt data-i18n="hire.tzKey">Timezone</dt><dd data-i18n="hire.tzVal">UTC-4 (US Eastern)</dd></div>
-          <div class="op-profile-item"><dt data-i18n="hire.langKey">Languages</dt><dd data-i18n="hire.langVal">Bilingual EN / ES</dd></div>
-          <div class="op-profile-item"><dt data-i18n="hire.modeKey">Modality</dt><dd data-i18n="hire.modeVal">Remote · Full-Time &amp; Consulting</dd></div>
-        </dl>
       </div>
     </section>
 

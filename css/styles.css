@@ -368,6 +368,42 @@ body.is-low-motion * {
 .util-btn[aria-pressed="true"] .icon-muted { display: none; }
 .util-btn[aria-pressed="true"] .icon-on { display: block; }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+}
+
+.lang-opt {
+  height: 26px;
+  min-width: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94A3B8;
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.lang-opt:hover {
+  color: #E2E8F0;
+}
+
+.lang-opt.is-active {
+  color: #F8FAFC;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.38), rgba(56, 189, 248, 0.24));
+  border-color: rgba(56, 189, 248, 0.56);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.20);
+}
+
 .util-sep {
   width: 1px;
   height: 14px;
@@ -2018,9 +2054,13 @@ body.is-low-motion * {
 }
 
 /* ==========================================================================
-   SECTION 01: OPTION B — THIN-WALLED PHOTOREALISTIC UNDERWATER BUBBLES
-   Pure CSS Fresnel / razor-thin meniscus specular optics — NO milky haze
+   SECTION 01: GENUINELY TRANSPARENT OCEAN-INTEGRATED CAPABILITY BUBBLES
+   Pure CSS thin-film refraction + foreground specular glass layer over text
    ========================================================================== */
+
+#capabilities.ocean-section {
+  padding-bottom: 5.2rem;
+}
 
 #capabilities .section-shell {
   max-width: 1160px;
@@ -2044,35 +2084,37 @@ body.is-low-motion * {
 }
 
 /* Organic asymmetry & buoyancy variance on desktop (>= 1024px) */
-.crystal-slot--1 { margin-top: 6px; }
+.crystal-slot--1 { margin-top: 8px; }
 .crystal-slot--2 { margin-top: -14px; }
-.crystal-slot--3 { margin-top: 12px; }
+.crystal-slot--3 { margin-top: 14px; }
 
 .crystal-bubble {
   position: relative;
   overflow: hidden;
   aspect-ratio: 1 / 1;
   width: 100%;
-  max-width: 382px;
+  max-width: 372px;
   margin: 0 auto;
-  padding: 2.65rem 2.35rem;
-  border-radius: 50%;
+  padding: 2.4rem 2.1rem;
+  border-radius: 49% 51% 52% 48% / 51% 48% 52% 49%;
   display: grid;
   place-items: center;
   text-align: center;
-  background:
-    radial-gradient(circle at 22% 19%, rgba(240, 249, 255, 0.34) 0px, rgba(224, 242, 254, 0.14) 4px, transparent 11px),
-    radial-gradient(
-      circle at 50% 48%,
-      rgba(5, 13, 27, 0.78) 0%,
-      rgba(8, 22, 44, 0.48) 72%,
-      rgba(125, 211, 252, 0.20) 100%
-    );
-  border: 1px solid rgba(125, 211, 252, 0.24);
+  /* Hollow translucent water core — live ocean & fish visibly pass behind */
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(6, 18, 38, 0.14) 0%,
+    rgba(8, 24, 48, 0.24) 58%,
+    rgba(56, 189, 248, 0.14) 84%,
+    rgba(186, 230, 253, 0.28) 97%,
+    rgba(224, 242, 254, 0.06) 100%
+  );
+  border: 1px solid rgba(186, 230, 253, 0.34);
   box-shadow:
-    inset 0 0 18px rgba(56, 189, 248, 0.11),
-    inset 0 -6px 16px rgba(56, 189, 248, 0.09),
-    0 16px 38px rgba(2, 6, 16, 0.42);
+    inset 0 0 22px rgba(56, 189, 248, 0.18),
+    inset -6px -8px 18px rgba(147, 197, 253, 0.14),
+    inset 5px 7px 16px rgba(196, 181, 253, 0.07),
+    0 14px 36px rgba(2, 8, 20, 0.22);
   transition:
     scale 280ms cubic-bezier(0.22, 1, 0.36, 1),
     translate 280ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -2081,24 +2123,29 @@ body.is-low-motion * {
 }
 
 .crystal-slot--2 .crystal-bubble {
+  border-radius: 51% 49% 48% 52% / 49% 52% 48% 51%;
   scale: 1.04;
 }
 
-/* Razor-thin curved meniscus specular arc tracing upper-left inner curvature */
+.crystal-slot--3 .crystal-bubble {
+  border-radius: 48% 52% 51% 49% / 52% 50% 50% 48%;
+}
+
+/* Back Layer (z-index: 1): delicate bottom-right refracted caustic exit arc */
 .crystal-bubble::before {
   content: "";
   position: absolute;
-  inset: 6px;
+  inset: 5px;
+  z-index: 1;
   border-radius: inherit;
-  padding: 1.6px;
+  padding: 1.5px;
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    transparent 278deg,
-    rgba(240, 249, 255, 0.12) 294deg,
-    rgba(240, 249, 255, 0.36) 318deg,
-    rgba(224, 242, 254, 0.14) 342deg,
-    transparent 358deg,
+    transparent 112deg,
+    rgba(125, 211, 252, 0.28) 142deg,
+    rgba(186, 230, 253, 0.14) 162deg,
+    transparent 174deg,
     transparent 360deg
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -2108,39 +2155,85 @@ body.is-low-motion * {
   pointer-events: none;
 }
 
-/* Whisper-faint lower-right caustic bounce along bottom edge */
+/* Middle Suspended Text Layer (z-index: 2): physically inside the bubble */
+.crystal-bubble-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+}
+
+.pillar-title {
+  margin: 0;
+  max-width: 82%;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: #F8FAFC;
+  text-wrap: balance;
+  text-shadow:
+    0 2px 16px rgba(3, 9, 22, 0.92),
+    0 0 6px rgba(3, 9, 22, 0.68);
+}
+
+.bubble-stack-line {
+  margin: 0;
+  max-width: 84%;
+  font-family: var(--font-body);
+  font-size: clamp(0.85rem, 0.98vw, 0.92rem);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: #7DD3FC;
+  text-wrap: balance;
+  text-shadow:
+    0 2px 16px rgba(3, 9, 22, 0.92),
+    0 0 6px rgba(3, 9, 22, 0.68);
+}
+
+/* Foreground Glass Overlay (z-index: 3): specular reflection IN FRONT of text */
 .crystal-bubble::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 3;
   border-radius: inherit;
-  background: radial-gradient(
-    54% 20% at 62% 95%,
-    rgba(56, 189, 248, 0.16) 0%,
-    rgba(56, 189, 248, 0.05) 52%,
-    transparent 100%
-  );
+  background:
+    radial-gradient(circle at 23% 19%, rgba(248, 250, 252, 0.32) 0px, rgba(224, 242, 254, 0.14) 5px, transparent 13px),
+    radial-gradient(62% 32% at 31% 22%, rgba(224, 242, 254, 0.14) 0%, rgba(186, 230, 253, 0.05) 52%, transparent 100%),
+    radial-gradient(52% 18% at 64% 94%, rgba(56, 189, 248, 0.16) 0%, transparent 100%);
   pointer-events: none;
 }
 
-/* Staggered GPU-only buoyant float (paused ONLY when 100% outside viewport) */
+/* Gentle water-pressure wobble & buoyant float (paused ONLY when 100% off-screen) */
 @keyframes crystalBubbleFloat {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -6px, 0); }
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    border-radius: 49% 51% 52% 48% / 51% 48% 52% 49%;
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+    border-radius: 51% 49% 48% 52% / 49% 52% 49% 51%;
+  }
 }
 
 .crystal-slot--1 .crystal-bubble {
-  animation: crystalBubbleFloat 7.8s ease-in-out infinite;
+  animation: crystalBubbleFloat 8.2s ease-in-out infinite;
   animation-play-state: paused;
 }
 
 .crystal-slot--2 .crystal-bubble {
-  animation: crystalBubbleFloat 9.2s ease-in-out -2.2s infinite;
+  animation: crystalBubbleFloat 9.6s ease-in-out -2.4s infinite;
   animation-play-state: paused;
 }
 
 .crystal-slot--3 .crystal-bubble {
-  animation: crystalBubbleFloat 8.4s ease-in-out -4.5s infinite;
+  animation: crystalBubbleFloat 8.8s ease-in-out -4.8s infinite;
   animation-play-state: paused;
 }
 
@@ -2150,152 +2243,18 @@ body.is-low-motion * {
 
 /* Elastic surface-tension hover */
 .crystal-bubble:hover {
-  scale: 1.024;
+  scale: 1.028;
   translate: 0 -6px;
-  border-color: rgba(186, 230, 253, 0.50);
+  border-color: rgba(186, 230, 253, 0.56);
   box-shadow:
-    inset 0 0 24px rgba(125, 211, 252, 0.18),
-    inset 0 -8px 20px rgba(56, 189, 248, 0.15),
-    0 22px 46px rgba(2, 6, 16, 0.50);
+    inset 0 0 28px rgba(125, 211, 252, 0.24),
+    inset -6px -8px 20px rgba(147, 197, 253, 0.20),
+    inset 5px 7px 18px rgba(196, 181, 253, 0.10),
+    0 20px 44px rgba(2, 8, 20, 0.30);
 }
 
 .crystal-slot--2 .crystal-bubble:hover {
-  scale: 1.062;
-}
-
-.crystal-bubble-inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.92rem;
-  width: 100%;
-}
-
-.pillar-title {
-  margin: 0;
-  max-width: 78%;
-  font-family: var(--font-display);
-  font-size: clamp(1.26rem, 1.72vw, 1.5rem);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  color: #F8FAFC;
-  text-wrap: balance;
-  text-shadow: 0 2px 14px rgba(2, 6, 16, 0.72);
-}
-
-.bubble-pillars {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.bubble-pillars li {
-  font-family: var(--font-body);
-  font-size: clamp(0.96rem, 1.1vw, 1.04rem);
-  font-weight: 500;
-  line-height: 1.3;
-  color: #E2E8F0;
-  letter-spacing: 0.01em;
-}
-
-.pillar-tools {
-  margin-top: 0.15rem;
-  padding-top: 0;
-  max-width: 86%;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.36rem;
-}
-
-.bubble-tool-pill {
-  padding: 0.24rem 0.62rem;
-  border-radius: 999px;
-  background: rgba(7, 19, 38, 0.74);
-  border: 1px solid rgba(125, 211, 252, 0.24);
-  font-family: var(--font-label);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: var(--accent-cyan-soft);
-  transition: border-color 200ms ease, color 200ms ease;
-}
-
-.crystal-bubble:hover .bubble-tool-pill {
-  border-color: rgba(125, 211, 252, 0.48);
-  color: #E0F2FE;
-}
-
-/* Single-line Desktop Floating Liquid-Crystal Pill Capsule */
-.op-profile-strip {
-  position: relative;
-  overflow: hidden;
-  margin: 2.15rem 0 0;
-  padding: 1.05rem 2.1rem;
-  border-radius: 999px;
-  background:
-    radial-gradient(ellipse 60% 120% at 22% 0%, rgba(224, 242, 254, 0.08) 0%, transparent 60%),
-    linear-gradient(180deg, rgba(8, 22, 44, 0.82) 0%, rgba(5, 13, 27, 0.86) 100%);
-  border: 1px solid rgba(125, 211, 252, 0.26);
-  box-shadow:
-    inset 0 0 18px rgba(56, 189, 248, 0.10),
-    inset 0 1px 1px rgba(224, 242, 254, 0.30),
-    inset 0 -4px 12px rgba(14, 165, 233, 0.08),
-    0 14px 34px rgba(2, 6, 16, 0.42);
-  display: grid;
-  grid-template-columns: 0.9fr 0.95fr 0.85fr 1.35fr;
-  align-items: center;
-  gap: 0.85rem 1.25rem;
-}
-
-.op-profile-strip::before {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 8%;
-  right: 8%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(224, 242, 254, 0.32), transparent);
-  pointer-events: none;
-}
-
-.op-profile-item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.18rem;
-  min-width: 0;
-  padding-right: 0.75rem;
-}
-
-.op-profile-item:not(:last-child) {
-  border-right: 1px solid rgba(125, 211, 252, 0.14);
-}
-
-.op-profile-item dt {
-  font-family: var(--font-label);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent-cyan-soft);
-}
-
-.op-profile-item dd {
-  margin: 0;
-  font-family: var(--font-label);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: #F8FAFC;
-  white-space: nowrap;
+  scale: 1.066;
 }
 
 /* High-Contrast 2-Tab Segmented Switcher for Section 02 */
@@ -2451,27 +2410,16 @@ body.is-low-motion * {
   .crystal-slot--2,
   .crystal-slot--3 { margin-top: 0; }
   .crystal-slot--2 .crystal-bubble { scale: 1; }
-  .op-profile-strip {
-    border-radius: 28px;
-    padding: 1.15rem 1.4rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 1.45rem;
-  }
-  .op-profile-item:not(:last-child) { border-right: none; padding-right: 0; }
-  .op-profile-item dd { white-space: normal; }
 }
 
 @media (max-width: 960px) {
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .soc-pillars-grid { grid-template-columns: 1fr; gap: 1.15rem; }
+  .soc-pillars-grid { grid-template-columns: 1fr; gap: 1.5rem; }
   .crystal-bubble {
-    aspect-ratio: auto;
-    max-width: 540px;
-    border-radius: 36px;
-    padding: 1.85rem 1.5rem;
+    aspect-ratio: 1 / 1;
+    max-width: 332px;
+    padding: 2rem 1.75rem;
   }
-  .pillar-title,
-  .pillar-tools { max-width: 100%; }
   .map-layout { grid-template-columns: 1fr; }
   .timeline-grid { grid-template-columns: 1fr; }
   .story-bottom-grid { grid-template-columns: 1fr; }
@@ -2490,13 +2438,8 @@ body.is-low-motion * {
 @media (max-width: 520px) {
   .ocean-section { padding: 4.8rem 1rem 2.8rem; }
   .glass-card { padding: 1.25rem; }
-  .crystal-bubble { border-radius: 30px; padding: 1.55rem 1.2rem; }
+  .crystal-bubble { max-width: 300px; padding: 1.75rem 1.4rem; }
   .kpi-grid { grid-template-columns: 1fr; }
-  .op-profile-strip {
-    border-radius: 24px;
-    grid-template-columns: 1fr;
-    padding: 1.1rem 1.25rem;
-  }
   .pipeline-row { grid-template-columns: 1fr; }
   .surface-brand__name { display: none; }
   .press-start-btn { font-size: 0.68rem; padding: 0.9rem 1.4rem; }
