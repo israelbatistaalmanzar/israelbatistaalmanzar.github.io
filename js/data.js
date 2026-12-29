@@ -9,10 +9,17 @@
 (function (global) {
   'use strict';
 
+  // CARTO Basemap API Key — Injected at deploy time via GitHub Actions Secret (window.__RUNTIME_CONFIG__).
+  // Never hardcode keys in source files. When empty (""), the map automatically uses the keyless OSM abyssal dark fallback.
+  const CARTO_API_KEY = (global.__RUNTIME_CONFIG__ && typeof global.__RUNTIME_CONFIG__.cartoApiKey === 'string')
+    ? global.__RUNTIME_CONFIG__.cartoApiKey.trim()
+    : '';
+  global.CARTO_API_KEY = CARTO_API_KEY;
+
   const PORTFOLIO_DATA = {
     contact: {
       name: 'Israel Batista',
-      email: 'batistaquo@gmail.com',
+      email: ['batistaquo', 'gmail.com'].join('@'),
       linkedin: 'https://www.linkedin.com/in/israelbatistaalmanzar/',
       github: 'https://github.com/israelbatistaalmanzar',
       timezone: 'UTC-4 (US Eastern)',
@@ -411,7 +418,9 @@
     experienceTimeline: [
       {
         id: 'jabil-secops',
+        mapTarget: 'jabil-dr',
         highlight: true,
+        skills: 'ServiceNow VM · Microsoft Defender EDR · Tenable / Nessus · Palo Alto · Cisco · Okta / AD · PowerShell',
         en: {
           period: 'Jul 2024 – Present',
           progression: '2024 → 2026 · Promoted I → II · 2,050+ Tasks Resolved',
@@ -431,7 +440,9 @@
       },
       {
         id: 'contraloria-net',
+        mapTarget: 'contraloria-sdo',
         highlight: false,
+        skills: 'Fortinet Switches · Government LAN Hardening · Active Directory · Network Segmentation',
         en: {
           period: 'Feb 2024 – Mar 2024',
           role: 'Network Support Specialist (Technical Internship)',
@@ -449,7 +460,9 @@
       },
       {
         id: 'outplex-sla',
+        mapTarget: 'outplex-sdo',
         highlight: false,
+        skills: 'Bilingual US English Ops · Zendesk · Strict SLA Governance · Incident Triage',
         en: {
           period: 'Oct 2022 – Feb 2024',
           role: 'Technical Support & Account Retention Specialist',
@@ -500,9 +513,9 @@
         map: {
           kicker: '03 // GLOBAL FOOTPRINT',
           title: 'Where I Operate — And Where Next',
-          lead: 'Worked regions glow in Sapphire Cyan (Santo Domingo, San Cristóbal & Maryland). Click or zoom into any US state or Dominican province.',
+          lead: 'Worked regions glow in Sapphire Cyan (Santo Domingo, San Cristóbal & Maryland). Click any country, US state, or Dominican province—or select a role on the right to fly there.',
           loading: 'Loading interactive 2D map…',
-          pillOverview: 'Overview (US + DR)',
+          pillOverview: 'World / Overview',
           openBadge: 'Open Territory',
           openMsg: "I haven't worked in {name} yet — you can make this my next base of operations.",
           openDefaultName: 'this region',
@@ -517,6 +530,8 @@
           kicker: '03 // SCALABLE CASE STUDIES',
           title: 'Engineering & Security Projects',
           lead: 'Structured as Problem → Architecture → Verified Result.',
+          subKicker: 'SELECTED PROJECTS // HANDS-ON ENGINEERING',
+          subTitle: 'Selected Projects',
           indexIntro: 'Hands-on security engineering & infrastructure execution — select any project to inspect its breakdown.',
           catAuto: '01 · Automation',
           catVm: '02 · Vulnerability Management',
@@ -537,6 +552,8 @@
           kicker: '03 // ABOUT & EXPERIENCE',
           title: 'Career Evolution & Standards',
           lead: 'Systems Engineer focused on protecting corporate and industrial (IT/OT) environments without slowing operations down. I combine risk-based vulnerability remediation, endpoint defense, and rollback-first automation to deliver calm, auditable security at scale.',
+          expKicker: 'CAREER TRAJECTORY // CLICK TO FLY',
+          expTitle: 'Experience',
           tabTimeline: 'Experience Timeline',
           tabFootprint: 'Global Footprint Map',
           t1Year: '2024 · FOUNDATION',
@@ -601,9 +618,9 @@
         map: {
           kicker: '03 // PRESENCIA GLOBAL',
           title: 'Dónde Opero — Y Cuál Es el Próximo',
-          lead: 'Las regiones trabajadas brillan en Cian Zafiro (Santo Domingo, San Cristóbal y Maryland). Haz clic o acerca cualquier estado de EE. UU. o provincia dominicana.',
+          lead: 'Las regiones trabajadas brillan en Cian Zafiro (Santo Domingo, San Cristóbal y Maryland). Haz clic en cualquier país, estado de EE. UU. o provincia dominicana, o selecciona un rol a la derecha.',
           loading: 'Cargando mapa interactivo 2D…',
-          pillOverview: 'Vista General (EE. UU. + RD)',
+          pillOverview: 'Mundo / Vista General',
           openBadge: 'Territorio Disponible',
           openMsg: 'Aún no he trabajado en {name} — puedes hacer que este sea mi próximo lugar de trabajo.',
           openDefaultName: 'esta región',
@@ -618,6 +635,8 @@
           kicker: '03 // CASOS DE ESTUDIO ESCALABLES',
           title: 'Proyectos de Ingeniería y Seguridad',
           lead: 'Estructurados en Problema → Arquitectura → Resultado Verificado.',
+          subKicker: 'PROYECTOS DESTACADOS // INGENIERÍA PRÁCTICA',
+          subTitle: 'Proyectos Destacados',
           indexIntro: 'Ejecución práctica en ingeniería de seguridad e infraestructura — selecciona cualquier proyecto para ver su desglose.',
           catAuto: '01 · Automatización',
           catVm: '02 · Gestión de Vulnerabilidades',
@@ -638,6 +657,8 @@
           kicker: '03 // SOBRE MÍ Y EXPERIENCIA',
           title: 'Evolución Profesional y Marcos',
           lead: 'Ingeniero en Sistemas enfocado en proteger entornos corporativos e industriales (IT/OT) sin frenar la operación. Combino remediación de vulnerabilidades basada en riesgo, defensa de endpoints y automatización con rollback para entregar seguridad auditable y estable.',
+          expKicker: 'TRAYECTORIA // CLIC PARA VOLAR EN EL MAPA',
+          expTitle: 'Trayectoria',
           tabTimeline: 'Trayectoria',
           tabFootprint: 'Mapa de Operación',
           t1Year: '2024 · BASE',

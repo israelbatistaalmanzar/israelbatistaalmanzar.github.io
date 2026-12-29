@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#050B16">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://api.fontshare.com https://cdn.jsdelivr.net; font-src 'self' https://cdn.fontshare.com https://api.fontshare.com data:; img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://cdn.jsdelivr.net; connect-src 'self' https://cdn.jsdelivr.net https://api.fontshare.com https://cdn.fontshare.com https://*.basemaps.cartocdn.com https://tile.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
   <meta name="description" content="Israel Batista — Bilingual Cybersecurity &amp; Vulnerability Management Analyst, SOC Operations, and Endpoint Security (EDR) engineer protecting Fortune 500 corporate and industrial IT/OT environments.">
   <meta property="og:title" content="Israel Batista — Cybersecurity &amp; Vulnerability Management">
   <meta property="og:description" content="Single-page Abyssal Sapphire SecOps portfolio with verified SLA telemetry, interactive footprint map, and open-source PowerShell remediation automation.">
@@ -159,9 +161,13 @@
 
         <!-- Frameless Categorized Collapsible Project Index -->
         <div class="work-projects-block">
-          <p class="projects-index-intro" data-i18n="projects.indexIntro">Hands-on security engineering &amp; infrastructure execution — select any project to inspect its breakdown.</p>
+          <div class="projects-subheader">
+            <p class="section-kicker projects-subkicker" data-i18n="projects.subKicker">SELECTED PROJECTS // HANDS-ON ENGINEERING</p>
+            <h3 class="projects-subtitle" data-i18n="projects.subTitle">Selected Projects</h3>
+            <p class="projects-index-intro" data-i18n="projects.indexIntro">Hands-on security engineering &amp; infrastructure execution — select any project to inspect its breakdown.</p>
+          </div>
           <div id="projects-grid" class="projects-index">
-            <!-- Rendered dynamically as frameless categorized collapsible index + equilateral triangle -->
+            <!-- Rendered dynamically as frameless categorized collapsible index + bubble triad -->
           </div>
         </div>
       </div>
@@ -176,25 +182,20 @@
           <p class="section-lead about-bio" data-i18n="story.lead">Systems Engineer focused on protecting corporate and industrial (IT/OT) environments without slowing operations down. I combine risk-based vulnerability remediation, endpoint defense, and rollback-first automation to deliver calm, auditable security at scale.</p>
         </div>
 
-        <!-- Unified 2-Tab Switcher (Experience Timeline default + Global Footprint Map) -->
-        <div class="impact-tab-bar about-tab-bar" role="tablist" aria-label="Experience timeline and global footprint">
-          <button type="button" role="tab" id="tab-timeline" class="impact-tab is-active" data-about-tab="timeline" aria-controls="panel-timeline" aria-selected="true" tabindex="0" data-i18n="story.tabTimeline">Experience Timeline</button>
-          <button type="button" role="tab" id="tab-footprint" class="impact-tab" data-about-tab="footprint" aria-controls="panel-footprint" aria-selected="false" tabindex="-1" data-i18n="story.tabFootprint">Global Footprint Map</button>
-        </div>
+        <!-- Unified Global World Map (Default View) + Collapsible Experience Sidebar -->
+        <div class="about-footprint-hub">
+          <p class="impact-panel-lead" data-i18n="map.lead">Worked regions glow in Sapphire Cyan (Santo Domingo, San Cristóbal &amp; Maryland). Click any country, US state, or Dominican province—or select a role on the right to fly there.</p>
 
-        <!-- Tab Panel 1: Experience Timeline (Default Active) -->
-        <div id="panel-timeline" class="impact-panel about-tab-panel" role="tabpanel" aria-labelledby="tab-timeline">
-          <div id="experience-timeline" class="exp-timeline" role="list">
-            <!-- Rendered dynamically from window.PORTFOLIO_DATA.experienceTimeline -->
+          <div class="map-quick-pills" role="group" aria-label="Map region shortcuts">
+            <button type="button" class="pill-btn is-active" data-loc-btn="overview" data-i18n="map.pillOverview">World / Overview</button>
+            <button type="button" class="pill-btn" data-loc-btn="sdo">DO · Santo Domingo</button>
+            <button type="button" class="pill-btn" data-loc-btn="scb">DO · San Cristóbal</button>
+            <button type="button" class="pill-btn" data-loc-btn="md">US · Maryland</button>
           </div>
-        </div>
 
-        <!-- Tab Panel 2: Unified 2D Interactive Leaflet Map (Strictly Lazy-Loaded) -->
-        <div id="panel-footprint" class="impact-panel about-tab-panel" role="tabpanel" aria-labelledby="tab-footprint" hidden>
-          <p class="impact-panel-lead" data-i18n="map.lead">Worked regions glow in Sapphire Cyan (Santo Domingo, San Cristóbal &amp; Maryland). Click or zoom into any US state or Dominican province.</p>
           <div class="map-layout map-layout--unified">
             <div class="map-canvas-wrap">
-              <div id="footprint-leaflet-map" class="footprint-leaflet-map" role="region" aria-label="Interactive 2D map of United States states and Dominican Republic provinces">
+              <div id="footprint-leaflet-map" class="footprint-leaflet-map" role="region" aria-label="Interactive Global Operations World Map">
                 <div id="map-lazy-status" class="map-lazy-status" data-i18n="map.loading">Loading interactive 2D map…</div>
               </div>
 
@@ -206,18 +207,19 @@
             </div>
 
             <div class="map-info-panel">
-              <div class="map-quick-pills" role="group" aria-label="Map region shortcuts">
-                <button type="button" class="pill-btn is-active" data-loc-btn="overview" data-i18n="map.pillOverview">Overview (US + DR)</button>
-                <button type="button" class="pill-btn" data-loc-btn="sdo">DO · Santo Domingo</button>
-                <button type="button" class="pill-btn" data-loc-btn="scb">DO · San Cristóbal</button>
-                <button type="button" class="pill-btn" data-loc-btn="md">US · Maryland</button>
+              <div class="exp-sidebar-block">
+                <p class="section-kicker exp-sidebar-kicker" data-i18n="story.expKicker">CAREER TRAJECTORY // CLICK TO FLY</p>
+                <h3 class="exp-sidebar-heading" data-i18n="story.expTitle">Experience</h3>
+                <div id="experience-timeline" class="exp-accordion" role="list">
+                  <!-- Rendered dynamically as frameless collapsible items synced to the map -->
+                </div>
               </div>
 
               <div id="map-info-card" class="map-info-card">
                 <!-- Populated dynamically by js/app.js -->
               </div>
 
-              <a id="choose-next-pin-btn" href="mailto:batistaquo@gmail.com?subject=Opportunity%20%E2%80%94%20Next%20Pin%20on%20Map%20(Israel%20Batista)" class="next-pin-cta">
+              <a id="choose-next-pin-btn" href="#about" class="next-pin-cta">
                 <span class="next-pin-star" aria-hidden="true">&#9733;</span>
                 <span data-i18n="map.ctaNextPin">You choose the next pin on this map</span>
                 <span aria-hidden="true">&rarr;</span>
@@ -269,7 +271,7 @@
         </a>
 
         <div class="footer-socials" aria-label="Social links">
-          <a href="mailto:batistaquo@gmail.com" id="footer-email-btn" class="seabed-social-btn seabed-email-btn" aria-label="Email Israel Batista" title="Email — batistaquo@gmail.com">
+          <a href="#seabed-footer" id="footer-email-btn" class="seabed-social-btn seabed-email-btn" aria-label="Email Israel Batista" title="Direct Email">
             <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
               <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
@@ -294,6 +296,7 @@
   </footer>
 
   <!-- Build-free classic scripts (100% compatible with file:// and GitHub Pages) -->
+  <script defer src="js/runtime-config.js"></script>
   <script defer src="js/data.js"></script>
   <script type="module" src="js/ocean3d.js"></script>
   <script defer src="js/seabed-footer.js"></script>

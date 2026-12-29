@@ -39,7 +39,7 @@ No build step or package manager required:
 
 ### 1. CV PDF & Contact Email (configured)
 - `assets/Israel_Batista_CV.pdf` is already installed and linked from the **Download CV (PDF)** button in `Hire Me`.
-- `CONTACT_EMAIL` in `js/app.js` is configured as `'batistaquo@gmail.com'` (opens mail client and copies to clipboard on click).
+- Contact email is assembled dynamically at runtime in `js/data.js` (opens mail client and copies to clipboard on click; not exposed in plain-text HTML).
 
 ### 2. Custom domain (`israelbatistaalmanzar.dev`)
 By default, this repository publishes free at `https://israelbatistaalmanzar.github.io/`. If you later purchase `israelbatistaalmanzar.dev`:

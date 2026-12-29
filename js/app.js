@@ -23,12 +23,13 @@
     if (saved === 'es' || saved === 'en') lang = saved;
   } catch (e) {}
 
-  let activeAboutTab = 'timeline';
   let activeLocation = 'sdo';
   let activeMapPill = 'overview';
+  let highlightedRegionKeys = ['sdo'];
   let selectedOpenPlaceName = '';
   let expandedProjectId = null;
   let expandedServiceId = null;
+  let expandedExpId = null;
   let leafletMap = null;
   let leafletGeoLayer = null;
   let leafletLoadingPromise = null;
@@ -84,9 +85,7 @@
   const kpiGrid = document.getElementById('kpi-grid');
   const socPillarsGrid = document.getElementById('soc-pillars-grid');
   const servicesGrid = document.getElementById('services-grid');
-  const aboutTabs = Array.prototype.slice.call(document.querySelectorAll('[data-about-tab]'));
-  const panelTimeline = document.getElementById('panel-timeline');
-  const panelFootprint = document.getElementById('panel-footprint');
+  const aboutSection = document.getElementById('about');
   const expTimelineEl = document.getElementById('experience-timeline');
   const footerEmailBtn = document.getElementById('footer-email-btn');
   const footerEmailToast = document.getElementById('footer-email-toast');
@@ -248,10 +247,35 @@
     }).join('');
   }
 
+  function buildServiceMailto(serviceTitle) {
+    const email = DATA.contact.email;
+    let subject;
+    let body;
+    if (lang === 'es') {
+      subject = 'Solicitud de Servicio: ' + serviceTitle + ' — [Nombre / Empresa]';
+      body = 'Hola Israel,\n\n' +
+        'Me interesa solicitar información y alcance para el servicio de ' + serviceTitle + '.\n\n' +
+        '- Empresa / Proyecto: \n' +
+        '- Contexto o necesidad principal: \n' +
+        '- Plazo estimado: \n\n' +
+        'Quedo atento/a para coordinar una breve llamada o intercambio por correo.\n\n' +
+        'Saludos,';
+    } else {
+      subject = 'Service Inquiry: ' + serviceTitle + ' — [Name / Company]';
+      body = 'Hi Israel,\n\n' +
+        'I would like to request scope and availability details for ' + serviceTitle + '.\n\n' +
+        '- Company / Project: \n' +
+        '- Primary context or goal: \n' +
+        '- Estimated timeline: \n\n' +
+        'Looking forward to connecting via email or scheduling a brief call.\n\n' +
+        'Best regards,';
+    }
+    return 'mailto:' + email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+
   function renderServices() {
     if (!servicesGrid || !Array.isArray(DATA.services)) return;
     const dict = getDict();
-    const email = DATA.contact.email;
     const ctaLabel = (dict.services && dict.services.cta) || 'Request Scope';
     servicesGrid.innerHTML = DATA.services.map(function (s) {
       const copy = s[lang] || s.en;
@@ -260,7 +284,7 @@
         ? '<span class="service-signature-badge">' + escapeHtml(copy.badge) + '</span>'
         : '';
       const toolsLine = (s.tags || []).join(' · ');
-      const mailHref = 'mailto:' + email + '?subject=' + encodeURIComponent(s.subject || copy.title);
+      const mailHref = buildServiceMailto(copy.title);
       return '<article class="service-row' + (isOpen ? ' is-open' : '') + (s.signature ? ' is-signature' : '') + '" data-service-id="' + escapeHtml(s.id) + '">' +
         '<button type="button" class="service-row-trigger" data-service-toggle="' + escapeHtml(s.id) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="srv-panel-' + escapeHtml(s.id) + '">' +
           '<span class="service-row-heading">' +
@@ -286,64 +310,60 @@
     if (!expTimelineEl || !Array.isArray(DATA.experienceTimeline)) return;
     expTimelineEl.innerHTML = DATA.experienceTimeline.map(function (item) {
       const copy = item[lang] || item.en;
+      const isOpen = expandedExpId === item.id;
       const hiClass = item.highlight ? ' is-current' : '';
       const progHtml = copy.progression
         ? '<span class="exp-progression">' + escapeHtml(copy.progression) + '</span>'
         : '';
-      return '<article class="exp-item' + hiClass + '" role="listitem">' +
-        '<span class="exp-node" aria-hidden="true"></span>' +
-        '<div class="glass-card exp-card">' +
-          '<div class="exp-meta-row">' +
-            '<div class="exp-meta-left">' +
+      const skillsHtml = item.skills
+        ? '<p class="exp-acc-skills">' + escapeHtml(item.skills) + '</p>'
+        : '';
+      return '<article class="exp-acc-row' + hiClass + (isOpen ? ' is-open' : '') + '" data-exp-id="' + escapeHtml(item.id) + '" role="listitem">' +
+        '<button type="button" class="exp-acc-trigger" data-exp-toggle="' + escapeHtml(item.id) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="exp-panel-' + escapeHtml(item.id) + '">' +
+          '<span class="exp-acc-head">' +
+            '<span class="exp-meta-row">' +
               '<span class="exp-period">' + escapeHtml(copy.period) + '</span>' +
               progHtml +
-            '</div>' +
-            '<span class="exp-location">' + escapeHtml(copy.location) + '</span>' +
+              '<span class="exp-location">' + escapeHtml(copy.location) + '</span>' +
+            '</span>' +
+            '<span class="exp-acc-title">' + escapeHtml(copy.role) + ' <span class="exp-org">· ' + escapeHtml(copy.org) + '</span></span>' +
+          '</span>' +
+          '<span class="exp-acc-icon" aria-hidden="true">+</span>' +
+        '</button>' +
+        '<div id="exp-panel-' + escapeHtml(item.id) + '" class="exp-acc-collapse' + (isOpen ? ' is-open' : '') + '">' +
+          '<div class="exp-acc-collapse-inner">' +
+            '<p class="exp-desc">' + escapeHtml(copy.desc) + '</p>' +
+            skillsHtml +
           '</div>' +
-          '<h3 class="exp-role">' + escapeHtml(copy.role) + ' <span class="exp-org">· ' + escapeHtml(copy.org) + '</span></h3>' +
-          '<p class="exp-desc">' + escapeHtml(copy.desc) + '</p>' +
         '</div>' +
       '</article>';
     }).join('');
   }
 
-  function switchAboutTab(tabId) {
-    activeAboutTab = tabId === 'footprint' ? 'footprint' : 'timeline';
-    aboutTabs.forEach(function (tab) {
-      const active = tab.getAttribute('data-about-tab') === activeAboutTab;
-      tab.classList.toggle('is-active', active);
-      tab.setAttribute('aria-selected', active ? 'true' : 'false');
-      tab.setAttribute('tabindex', active ? '0' : '-1');
-    });
-    if (panelTimeline) panelTimeline.hidden = activeAboutTab !== 'timeline';
-    if (panelFootprint) panelFootprint.hidden = activeAboutTab !== 'footprint';
-    if (activeAboutTab === 'footprint') {
-      renderMapInfo(activeLocation, selectedOpenPlaceName);
-      ensureLeafletMap();
+  function syncMapToExperience(item) {
+    if (!item) return;
+    selectedOpenLayer = null;
+    selectedOpenPlaceName = '';
+    const target = item.mapTarget || 'jabil-dr';
+    if (target === 'jabil-dr') {
+      highlightedRegionKeys = ['sdo', 'scb'];
+      activeMapPill = 'sdo';
+    } else {
+      highlightedRegionKeys = ['sdo'];
+      activeMapPill = 'sdo';
     }
-    refreshFadeTargets();
-  }
-
-  function bindTabGroup(tabs, attrName, onSwitch) {
-    tabs.forEach(function (tab, idx) {
-      tab.addEventListener('click', function () {
-        playTone(523.25, 659.25, 0.07, 0.02);
-        onSwitch(tab.getAttribute(attrName));
-      });
-      tab.addEventListener('keydown', function (ev) {
-        if (!tabs.length) return;
-        let nextIdx = -1;
-        if (ev.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
-        else if (ev.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
-        else if (ev.key === 'Home') nextIdx = 0;
-        else if (ev.key === 'End') nextIdx = tabs.length - 1;
-        if (nextIdx >= 0) {
-          ev.preventDefault();
-          const targetTab = tabs[nextIdx];
-          targetTab.focus();
-          onSwitch(targetTab.getAttribute(attrName));
-        }
-      });
+    renderMapInfo('sdo', '');
+    restyleGeoLayers();
+    ensureLeafletMap().then(function () {
+      if (!leafletMap) return;
+      restyleGeoLayers();
+      if (target === 'jabil-dr') {
+        leafletMap.flyToBounds(MAP_JABIL_DR_BOUNDS, { padding: [24, 24], duration: 0.9 });
+      } else if (target === 'contraloria-sdo') {
+        leafletMap.flyTo([18.476, -69.915], 11, { duration: 0.9 });
+      } else if (target === 'outplex-sdo') {
+        leafletMap.flyTo([18.486, -69.931], 10, { duration: 0.9 });
+      }
     });
   }
 
@@ -381,7 +401,7 @@
     if (credsList) {
       credsList.innerHTML = dict.story.creds
         .map(function (c) {
-          return '<li><span>' + escapeHtml(c.title) + '</span><span class="cred-meta">' + escapeHtml(c.meta) + '</span></li>';
+          return '<li><span class="cred-title">' + escapeHtml(c.title) + '</span><span class="cred-meta">' + escapeHtml(c.meta) + '</span></li>';
         })
         .join('');
     }
@@ -411,9 +431,10 @@
   }
 
   /* ========================================================================
-     UNIFIED 2D INTERACTIVE LEAFLET MAP (100% lazy-loaded on tab click)
+     UNIFIED 2D INTERACTIVE GLOBAL WORLD MAP (Strictly lazy-loaded via IO)
      ======================================================================== */
-  const MAP_OVERVIEW_BOUNDS = [[17.2, -98.5], [44.2, -66.5]];
+  const MAP_OVERVIEW_BOUNDS = [[-24, -120], [54, 24]];
+  const MAP_JABIL_DR_BOUNDS = [[18.20, -70.40], [18.74, -69.52]];
   const MAP_DR_BOUNDS = [[17.48, -72.02], [19.98, -68.30]];
 
   function loadStylesheetOnce(href) {
@@ -465,7 +486,8 @@
   }
 
   function getRegionStyle(feature, isSelected, isHover) {
-    const key = feature.properties && feature.properties.regionKey;
+    const props = feature.properties || {};
+    const key = props.regionKey;
     if (key) {
       if (isSelected || isHover) {
         return { fillColor: '#F59E0B', fillOpacity: 0.48, color: '#FCD34D', weight: 1.7 };
@@ -473,9 +495,12 @@
       return { fillColor: '#0EA5E9', fillOpacity: 0.42, color: '#38BDF8', weight: 1.35 };
     }
     if (isSelected || isHover) {
-      return { fillColor: '#F59E0B', fillOpacity: 0.36, color: '#FCD34D', weight: 1.4 };
+      return { fillColor: '#F59E0B', fillOpacity: 0.36, color: '#FCD34D', weight: 1.35 };
     }
-    return { fillColor: '#1E293B', fillOpacity: 0.35, color: 'rgba(56, 189, 248, 0.22)', weight: 0.75 };
+    if (props.country === 'WORLD') {
+      return { fillColor: '#0F1E36', fillOpacity: 0.28, color: 'rgba(56, 189, 248, 0.16)', weight: 0.65 };
+    }
+    return { fillColor: '#1E293B', fillOpacity: 0.34, color: 'rgba(56, 189, 248, 0.22)', weight: 0.75 };
   }
 
   function restyleGeoLayers() {
@@ -484,7 +509,7 @@
       const props = layer.feature && layer.feature.properties;
       if (!props) return;
       const isSelected = props.regionKey
-        ? (activeLocation === props.regionKey)
+        ? (activeLocation !== 'open' && highlightedRegionKeys.indexOf(props.regionKey) !== -1)
         : (activeLocation === 'open' && selectedOpenLayer === layer);
       layer.setStyle(getRegionStyle(layer.feature, isSelected, false));
     });
@@ -493,7 +518,7 @@
   function flyToMapTarget(key) {
     if (!leafletMap) return;
     if (key === 'overview') {
-      leafletMap.flyToBounds(MAP_OVERVIEW_BOUNDS, { padding: [20, 20], duration: 0.85 });
+      leafletMap.flyToBounds(MAP_OVERVIEW_BOUNDS, { padding: [18, 18], duration: 0.85 });
     } else if (key === 'sdo') {
       leafletMap.flyToBounds(MAP_DR_BOUNDS, { padding: [18, 18], duration: 0.85 });
     } else if (key === 'scb') {
@@ -503,15 +528,23 @@
     }
   }
 
+  function mountOsmDarkFallback(map, L) {
+    if (mapContainer) mapContainer.classList.add('is-osm-dark-fallback');
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+  }
+
   function ensureLeafletMap() {
-    if (!mapContainer) return;
+    if (!mapContainer) return Promise.resolve();
     if (leafletMap) {
       window.setTimeout(function () {
         if (leafletMap) leafletMap.invalidateSize();
       }, 60);
-      return;
+      return Promise.resolve();
     }
-    if (leafletLoadingPromise) return;
+    if (leafletLoadingPromise) return leafletLoadingPromise;
 
     leafletLoadingPromise = Promise.all([
       loadStylesheetOnce('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css'),
@@ -533,24 +566,43 @@
         zoomControl: true,
         attributionControl: true,
         scrollWheelZoom: true,
-        minZoom: 3,
+        minZoom: 2,
         maxZoom: 12,
         worldCopyJump: false
       });
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd',
-        maxZoom: 19,
-        className: 'abyssal-map-tiles',
-        attribution: '&copy; OpenStreetMap &copy; CARTO'
-      }).addTo(leafletMap);
+      const cartoKey = typeof window.CARTO_API_KEY === 'string' ? window.CARTO_API_KEY.trim() : '';
+      if (cartoKey && window.location.protocol !== 'file:') {
+        let fallbackMounted = false;
+        const cartoLayer = L.tileLayer(
+          'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=' + encodeURIComponent(cartoKey),
+          {
+            subdomains: 'abcd',
+            maxZoom: 19,
+            className: 'abyssal-map-tiles',
+            attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+          }
+        ).addTo(leafletMap);
 
-      leafletMap.fitBounds(MAP_OVERVIEW_BOUNDS, { padding: [20, 20] });
+        cartoLayer.on('tileerror', function () {
+          if (fallbackMounted) return;
+          fallbackMounted = true;
+          if (leafletMap && leafletMap.hasLayer(cartoLayer)) {
+            leafletMap.removeLayer(cartoLayer);
+          }
+          mountOsmDarkFallback(leafletMap, L);
+        });
+      } else {
+        mountOsmDarkFallback(leafletMap, L);
+      }
+
+      leafletMap.fitBounds(MAP_OVERVIEW_BOUNDS, { padding: [18, 18] });
 
       leafletGeoLayer = L.geoJSON(geojson, {
         style: function (feat) {
           const k = feat.properties && feat.properties.regionKey;
-          return getRegionStyle(feat, k && k === activeLocation, false);
+          const isSel = k && activeLocation !== 'open' && highlightedRegionKeys.indexOf(k) !== -1;
+          return getRegionStyle(feat, isSel, false);
         },
         onEachFeature: function (feat, layer) {
           const props = feat.properties || {};
@@ -571,7 +623,7 @@
 
           layer.on('mouseout', function () {
             const isSel = isWorked
-              ? (activeLocation === props.regionKey)
+              ? (activeLocation !== 'open' && highlightedRegionKeys.indexOf(props.regionKey) !== -1)
               : (activeLocation === 'open' && selectedOpenLayer === layer);
             layer.setStyle(getRegionStyle(feat, isSel, false));
           });
@@ -581,11 +633,13 @@
             if (isWorked) {
               selectedOpenLayer = null;
               selectedOpenPlaceName = '';
+              highlightedRegionKeys = [props.regionKey];
               activeMapPill = props.regionKey;
               renderMapInfo(props.regionKey, '');
             } else {
               selectedOpenLayer = layer;
               selectedOpenPlaceName = name;
+              highlightedRegionKeys = [];
               activeMapPill = '';
               renderMapInfo('open', name);
             }
@@ -621,6 +675,7 @@
           playTone(493.88, 587.33, 0.08, 0.02);
           selectedOpenLayer = null;
           selectedOpenPlaceName = '';
+          highlightedRegionKeys = [b.key];
           activeMapPill = b.key;
           renderMapInfo(b.key, '');
           restyleGeoLayers();
@@ -639,6 +694,8 @@
           : 'Unable to load interactive map.';
       }
     });
+
+    return leafletLoadingPromise;
   }
 
   function renderMapInfo(locId, customPlaceName) {
@@ -695,24 +752,23 @@
   }
 
   /* ========================================================================
-     FRAMELESS CATEGORIZED PROJECT INDEX + EQUILATERAL TRIANGLE ACCORDION
+     FRAMELESS CATEGORIZED PROJECT INDEX + CRYSTAL-BUBBLE TRIAD ACCORDION
      ======================================================================== */
   function buildTriadSvg() {
     return '<div class="triad-svg-wrap" aria-hidden="true">' +
-      '<svg class="triad-svg" viewBox="0 0 680 108" preserveAspectRatio="xMidYMid meet">' +
+      '<svg class="triad-svg" viewBox="0 0 760 112" preserveAspectRatio="xMidYMid meet">' +
         '<defs>' +
           '<linearGradient id="triadBaseGrad" x1="0%" y1="0%" x2="100%" y2="0%">' +
-            '<stop offset="0%" stop-color="rgba(56,189,248,0.34)"/>' +
-            '<stop offset="100%" stop-color="rgba(245,158,11,0.44)"/>' +
+            '<stop offset="0%" stop-color="rgba(125,211,252,0.24)"/>' +
+            '<stop offset="100%" stop-color="rgba(253,230,138,0.32)"/>' +
           '</linearGradient>' +
         '</defs>' +
-        '<line x1="340" y1="12" x2="160" y2="96" stroke="rgba(56,189,248,0.34)" stroke-width="1.2"/>' +
-        '<line x1="340" y1="12" x2="520" y2="96" stroke="rgba(56,189,248,0.28)" stroke-width="1.2"/>' +
-        '<line x1="160" y1="96" x2="520" y2="96" stroke="url(#triadBaseGrad)" stroke-width="1.2"/>' +
-        '<line x1="340" y1="12" x2="340" y2="96" stroke="rgba(125,211,252,0.12)" stroke-width="1" stroke-dasharray="3 5"/>' +
-        '<circle cx="340" cy="12" r="4" fill="#38BDF8"/>' +
-        '<circle cx="160" cy="96" r="4" fill="#38BDF8"/>' +
-        '<circle cx="520" cy="96" r="4" fill="#F59E0B"/>' +
+        '<line x1="380" y1="10" x2="190" y2="100" stroke="rgba(125,211,252,0.24)" stroke-width="1"/>' +
+        '<line x1="380" y1="10" x2="570" y2="100" stroke="rgba(125,211,252,0.24)" stroke-width="1"/>' +
+        '<line x1="190" y1="100" x2="570" y2="100" stroke="url(#triadBaseGrad)" stroke-width="1"/>' +
+        '<circle cx="380" cy="10" r="3" fill="#7DD3FC"/>' +
+        '<circle cx="190" cy="100" r="3" fill="#7DD3FC"/>' +
+        '<circle cx="570" cy="100" r="3" fill="#FCD34D"/>' +
       '</svg>' +
     '</div>';
   }
@@ -749,17 +805,19 @@
           '<div id="proj-panel-' + escapeHtml(p.id) + '" class="proj-collapse' + (isOpen ? ' is-open' : '') + '">' +
             '<div class="proj-collapse-inner">' +
               '<div class="triad-layout">' +
-                '<div class="triad-node triad-node--apex">' +
+                '<div class="triad-bubble triad-bubble--apex">' +
                   '<span class="triad-kicker">' + escapeHtml(dict.projects.triadProblem || '01 · PROBLEM') + '</span>' +
                   '<p class="triad-text">' + escapeHtml(copy.problem) + '</p>' +
                 '</div>' +
                 buildTriadSvg() +
+                '<span class="triad-mobile-stem" aria-hidden="true"></span>' +
                 '<div class="triad-base-row">' +
-                  '<div class="triad-node triad-node--left">' +
+                  '<div class="triad-bubble triad-bubble--left">' +
                     '<span class="triad-kicker">' + escapeHtml(dict.projects.triadSolution || '02 · HOW I SOLVED IT') + '</span>' +
                     '<p class="triad-text">' + escapeHtml(copy.architecture) + '</p>' +
                   '</div>' +
-                  '<div class="triad-node triad-node--right">' +
+                  '<span class="triad-mobile-stem triad-mobile-stem--amber" aria-hidden="true"></span>' +
+                  '<div class="triad-bubble triad-bubble--right">' +
                     '<span class="triad-kicker triad-kicker--amber">' + escapeHtml(dict.projects.triadResult || '03 · RESULT') + '</span>' +
                     '<p class="triad-text">' + escapeHtml(copy.result) + '</p>' +
                   '</div>' +
@@ -806,9 +864,11 @@
       '#next-pin-banner:not([hidden])',
       'body.eco-bubble-fallback .crystal-bubble-slot',
       '.kpi-card',
-      '.impact-tab-bar',
+      '.projects-subheader',
       '.impact-panel-lead',
-      '.exp-card',
+      '.exp-sidebar-kicker',
+      '.exp-sidebar-heading',
+      '.exp-acc-row',
       '.projects-index-intro',
       '.proj-cat-heading',
       '.proj-index-row',
@@ -816,7 +876,7 @@
       '.timeline-card',
       '.map-info-card',
       '.map-quick-pills',
-      '#choose-next-pin-btn',
+      '.next-pin-cta',
       '.story-bottom-grid .card-heading',
       '.credential-list li',
       '.fw-item'
@@ -1173,7 +1233,40 @@
       });
     }
 
-    bindTabGroup(aboutTabs, 'data-about-tab', switchAboutTab);
+    /* Strictly lazy-load Leaflet + World/US/DR GeoJSON when approaching #about */
+    if (aboutSection && 'IntersectionObserver' in window) {
+      const mapObs = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        mapObs.disconnect();
+        ensureLeafletMap();
+      }, { rootMargin: '360px 0px' });
+      mapObs.observe(aboutSection);
+    }
+
+    if (expTimelineEl) {
+      expTimelineEl.addEventListener('click', function (ev) {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-exp-toggle]') : null;
+        if (!btn) return;
+        const eid = btn.getAttribute('data-exp-toggle');
+        const nextOpen = expandedExpId === eid ? null : eid;
+        expandedExpId = nextOpen;
+        playTone(493.88, 659.25, 0.08, 0.02);
+
+        expTimelineEl.querySelectorAll('.exp-acc-row').forEach(function (row) {
+          const isOpen = row.getAttribute('data-exp-id') === expandedExpId;
+          row.classList.toggle('is-open', isOpen);
+          const trigger = row.querySelector('[data-exp-toggle]');
+          const panel = row.querySelector('.exp-acc-collapse');
+          if (trigger) trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          if (panel) panel.classList.toggle('is-open', isOpen);
+        });
+
+        const item = (DATA.experienceTimeline || []).find(function (it) { return it.id === eid; });
+        if (item) syncMapToExperience(item);
+        refreshFadeTargets();
+        window.setTimeout(refreshFadeTargets, 340);
+      });
+    }
 
     if (footerEmailBtn) {
       footerEmailBtn.addEventListener('click', function () {
@@ -1197,10 +1290,14 @@
         activeMapPill = key;
         selectedOpenLayer = null;
         selectedOpenPlaceName = '';
+        highlightedRegionKeys = key === 'overview' ? ['sdo', 'scb', 'md'] : [key];
         playTone(493.88, 587.33, 0.08, 0.02);
         renderMapInfo(key === 'overview' ? 'sdo' : key, '');
         restyleGeoLayers();
-        flyToMapTarget(key);
+        ensureLeafletMap().then(function () {
+          restyleGeoLayers();
+          flyToMapTarget(key);
+        });
       });
     });
 
@@ -1299,6 +1396,10 @@
       document.body.classList.add('eco-mode');
       document.body.classList.add('eco-bubble-fallback');
       if (ecoToggleBtn) ecoToggleBtn.setAttribute('aria-pressed', 'true');
+    }
+    if (footerEmailBtn && DATA.contact && DATA.contact.email) {
+      footerEmailBtn.setAttribute('href', 'mailto:' + DATA.contact.email);
+      footerEmailBtn.setAttribute('title', 'Email — ' + DATA.contact.email);
     }
     bindEvents();
     bindSocialFallbacks();
